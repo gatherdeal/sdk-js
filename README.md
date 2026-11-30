@@ -145,7 +145,7 @@ console.log(added, duplicates);
 **Void**
 
 ```ts
-const result: void = await client.crm.contactTags.add("tag-id", {
+const result: void = await client.crm.contactTagAssignments.add("tag-id", {
   contact_id: "contact-id",
 });
 // result is undefined.
@@ -334,6 +334,60 @@ if (page.next_cursor !== undefined) {
   console.log(resumed.data.length);
 }
 ```
+
+## CRM event feed
+
+`client.crm.events.subscribe` streams contact and deal changes. Pass at least
+one entity, `"contact"` or `"deal"`. The subscription receives created,
+updated, and deleted events for each selected entity. When resuming, pass the
+last cursor your application saved for that selection.
+
+```ts
+import { isAPIError } from "@gatherdeal/sdk";
+
+const subscription = client.crm.events.subscribe(
+  ["contact", "deal"],
+  {
+    onEvent(event, cursor) {
+      console.log(event.type, event.data, cursor);
+    },
+    onCheckpoint(cursor) {
+      console.log("Checkpoint", cursor);
+    },
+    onError(error) {
+      if (isAPIError(error, "FEED_RESYNC_REQUIRED")) {
+        console.error("Reopen the feed and reload the snapshots");
+      } else {
+        console.error(error);
+      }
+    },
+  },
+  { cursor: "previously-saved-cursor" },
+);
+
+// Call subscription.abort() when finished.
+```
+
+To bootstrap or recover from HTTP 410 / `FEED_RESYNC_REQUIRED`:
+
+1. Subscribe with no cursor and take the opening checkpoint.
+2. In that first `onCheckpoint` handler, await all pages from
+   `client.crm.contactSnapshots.list()` and/or `client.crm.dealSnapshots.list()`.
+   Use the same `outlet_id` in the subscription and snapshot calls when filtering.
+3. Install the snapshots, then let the handler resolve so the SDK can deliver
+   subsequent events. Reconcile by entity revision, deduplicate by `event.id`,
+   and persist each frame’s cursor after applying or reconciling the frame.
+
+The SDK awaits each handler before advancing the resume cursor. Feed reconnects
+use their own backoff and a 60-second idle watchdog. Set `reconnect: false`
+to receive the first connection failure or close in `onError`, or pass
+`reconnect` settings to tune the backoff. Use the returned controller or pass an
+`AbortSignal` in the options to stop the feed.
+
+CRM tag assignment calls are now `client.crm.contactTagAssignments.add` and
+`client.crm.contactTagAssignments.remove`. The corresponding `contactTags`
+methods and `ContactTagAdd*` and `ContactTagRemove*` operation types remain
+available as deprecated aliases.
 
 ## Using from CommonJS
 
