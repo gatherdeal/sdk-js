@@ -1,5 +1,15 @@
-import type { CRMEvent } from "./generated/crm/v1/types.js";
-import { isPatchOp } from "./feed-patch.js";
+import { ContactSnapshotSchema, DealSnapshotSchema } from "./crm-snapshot-schemas.js";
+import { applyEntityPatch, isPatchOp } from "./feed-patch.js";
+import type { AppliedPatch } from "./feed-patch.js";
+import type { ContactSnapshot, ContactUpdated, CRMEvent, DealSnapshot, DealUpdated } from "./generated/crm/v1/types.js";
+
+export function applyContactUpdated(raw: unknown, event: ContactUpdated): AppliedPatch<ContactSnapshot> {
+  return applyEntityPatch(raw, event.data, ContactSnapshotSchema);
+}
+
+export function applyDealUpdated(raw: unknown, event: DealUpdated): AppliedPatch<DealSnapshot> {
+  return applyEntityPatch(raw, event.data, DealSnapshotSchema);
+}
 
 const lifecycleTypes = {
   contact: ["crm.contact.created", "crm.contact.updated", "crm.contact.deleted"],

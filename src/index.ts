@@ -1,5 +1,6 @@
 export { default, GatherDeal } from "./client.js";
 export type { ClientOptions } from "./client.js";
+export { applyContactUpdated, applyDealUpdated } from "./crm-feed.js";
 export { applyEntityPatch, FeedPatchMismatchError } from "./feed-patch.js";
 export type { AppliedPatch, FeedPatchOp, FeedUpdatedData } from "./feed-patch.js";
 export type { FeedOptions, SSEReconnectOptions } from "./feed.js";

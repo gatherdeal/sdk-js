@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { setImmediate as turn } from "node:timers/promises";
 import test from "node:test";
-import GatherDeal, { APIConnectionTimeoutError, applyEntityPatch, FeedPatchMismatchError, InvalidResponseError, isAPIError } from "../src/index.js";
-import type { CRMEvent } from "../src/crm.js";
+import GatherDeal, {
+  APIConnectionTimeoutError,
+  applyContactUpdated,
+  applyDealUpdated,
+  applyEntityPatch,
+  FeedPatchMismatchError,
+  InvalidResponseError,
+  isAPIError,
+} from "../src/index.js";
+import type { ContactUpdated, CRMEvent, DealUpdated } from "../src/crm.js";
 import { fakeFetch, problem } from "./helpers.js";
 
 const id = "a8bec79f-f13b-4d0e-84b1-05af064f854a";
@@ -316,4 +324,56 @@ test("patches preserve unknown wire fields and apply JSON Pointer array and scal
     FeedPatchMismatchError);
   const cause = new Error("rejected");
   assert.throws(() => applyEntityPatch(raw, data, { safeParse: () => ({ success: false, error: cause }) }), { cause });
+});
+
+test("applyContactUpdated validates the patched contact snapshot", () => {
+  const raw = { ...event.data, future_field: true };
+  const updated: ContactUpdated = {
+    ...event, type: "crm.contact.updated",
+    data: {
+      id, base_revision: 1, revision: 2,
+      patch: [
+        { op: "replace", path: "/revision", value: 2 },
+        { op: "replace", path: "/is_archived", value: true },
+      ],
+    },
+  };
+  const value = { ...event.data, revision: 2, is_archived: true };
+  assert.deepEqual(applyContactUpdated(raw, updated), { raw: { ...value, future_field: true }, value });
+  assert.deepEqual(raw, { ...event.data, future_field: true });
+
+  assert.throws(() => applyContactUpdated(raw, {
+    ...updated,
+    data: { ...updated.data, patch: [...updated.data.patch, { op: "replace", path: "/kind", value: 42 }] },
+  }), (error: unknown) => error instanceof FeedPatchMismatchError && error.cause instanceof TypeError &&
+    error.cause.message === "Invalid ContactSnapshot.kind");
+  assert.throws(() => applyContactUpdated({ ...raw, revision: 0 }, updated), {
+    name: "FeedPatchMismatchError", message: "Patch base id or revision does not match",
+  });
+});
+
+test("applyDealUpdated validates the patched deal snapshot", () => {
+  const stage = "757ca5dd-20b4-47db-885c-853d66ad915e";
+  const raw = { id, revision: 1, pipeline_id: id, stage_id: id };
+  const updated: DealUpdated = {
+    ...event, type: "crm.deal.updated",
+    data: {
+      id, base_revision: 1, revision: 2,
+      patch: [
+        { op: "replace", path: "/revision", value: 2 },
+        { op: "replace", path: "/stage_id", value: stage },
+      ],
+    },
+  };
+  const value = { ...raw, revision: 2, stage_id: stage };
+  assert.deepEqual(applyDealUpdated(raw, updated), { raw: value, value });
+
+  assert.throws(() => applyDealUpdated(raw, {
+    ...updated,
+    data: { ...updated.data, patch: [...updated.data.patch, { op: "replace", path: "/stage_id", value: "invalid" }] },
+  }), (error: unknown) => error instanceof FeedPatchMismatchError && error.cause instanceof TypeError &&
+    error.cause.message === "Invalid DealSnapshot.stage_id");
+  assert.throws(() => applyDealUpdated({ ...raw, revision: 0 }, updated), {
+    name: "FeedPatchMismatchError", message: "Patch base id or revision does not match",
+  });
 });

@@ -378,6 +378,14 @@ To bootstrap or recover from HTTP 410 / `FEED_RESYNC_REQUIRED`:
    subsequent events. Reconcile by entity revision, deduplicate by `event.id`,
    and persist each frame’s cursor after applying or reconciling the frame.
 
+For `crm.contact.updated` and `crm.deal.updated`, pass the retained raw
+snapshot and the full event to `applyContactUpdated(raw, event)` or
+`applyDealUpdated(raw, event)` from `@gatherdeal/sdk`. Store both parts of
+the result together. Use `value` as the validated snapshot and retain `raw`
+for the next patch, including any fields added by newer servers. On
+`FeedPatchMismatchError`, refetch the affected snapshot and reconcile its
+revision. If validation failed, the error’s `cause` identifies the invalid field.
+
 The SDK awaits each handler before advancing the resume cursor. Feed reconnects
 use their own backoff and a 60-second idle watchdog. Set `reconnect: false`
 to receive the first connection failure or close in `onError`, or pass
