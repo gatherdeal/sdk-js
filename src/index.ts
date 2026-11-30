@@ -25,6 +25,7 @@ export {
   isAPIError,
 } from "./errors.js";
 export type { APIErrorInit, ErrorContext, ProblemRecord, Violation } from "./errors.js";
+export type { BatchItemError, BatchRejection } from "./response.js";
 export type { RequestOptions as CallOptions } from "./generated/operation.js";
 export type {
   APIPromise,

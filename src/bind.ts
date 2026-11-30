@@ -5,7 +5,7 @@ import { subscribeFeed, type FeedOptions } from "./feed.js";
 import type { ErrorGuard, FeedOptions as GeneratedFeedOptions, Method, Operation } from "./generated/operation.js";
 import { Page } from "./page.js";
 import { serializeRequest } from "./request.js";
-import type { Execution } from "./response.js";
+import { readBatchRejection, type BatchRejection, type Execution } from "./response.js";
 import { checkCallerAbort, invoke, type ProblemTable, type TransportConfig, type TransportOptions } from "./transport.js";
 
 type FeedArgs<A extends readonly unknown[], Schema extends string> = {
@@ -18,7 +18,9 @@ type FeedArgs<A extends readonly unknown[], Schema extends string> = {
 
 type BoundMethod<O, PD> = O extends Operation<infer A, infer R, infer C> & { result: { kind: "feed"; schema: infer S extends string } }
   ? ((...args: FeedArgs<A, S>) => R) & ErrorGuard<C, PD>
-  : Method<O, PD>;
+  : Method<O, PD> & (O extends { batch: { itemErrors: readonly (infer Code extends string)[] } }
+    ? { batchRejection(error: unknown): BatchRejection<Code> | undefined }
+    : unknown);
 
 export type BoundMethods<T, PD> = {
   readonly [K in keyof T]: T[K] extends Operation ? BoundMethod<T[K], PD> : BoundMethods<T[K], PD>;
@@ -82,10 +84,12 @@ export function bindOperation<O extends Operation, PD>(op: O, binding: Binding):
     if (feed === undefined) throw new TypeError(`${op.id}: missing feed parser for ${result.schema}`);
     return subscribeFeed(binding.config, binding.baseUrl, { ...op, result }, feed.parse, args, feed.selectTypes);
   };
+  const { batch } = op;
   return Object.freeze(Object.assign(method, {
     isError: (error: unknown, code?: string) =>
       isAPIError(error) && error.operation === op.id && error.code !== undefined && op.errors.includes(error.code) &&
       (code === undefined || code === error.code) && detailsMatch(binding.problems[error.code], error.details),
+    ...(batch === undefined ? {} : { batchRejection: (error: unknown) => readBatchRejection(error, op.id, batch) }),
   })) as unknown as BoundMethod<O, PD>;
 }
 

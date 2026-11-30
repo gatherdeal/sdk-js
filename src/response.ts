@@ -1,4 +1,4 @@
-import { httpError, InvalidResponseError, type ErrorContext, type JsonObject, type JsonValue, type ResponseMetadata, type Violation } from "./errors.js";
+import { httpError, InvalidResponseError, isAPIError, type ErrorContext, type JsonObject, type JsonValue, type ResponseMetadata, type Violation } from "./errors.js";
 import type { Operation } from "./generated/operation.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -11,6 +11,26 @@ export interface BufferedResponse extends ResponseMetadata {
 export interface Execution<T> {
   readonly data: T;
   readonly response: BufferedResponse;
+}
+
+export interface BatchItemError<Code extends string = string> {
+  /** Zero-based index into the submitted items. */
+  readonly index: number;
+  readonly type: string;
+  readonly status: number;
+  readonly code: Code;
+  readonly title: string;
+  readonly detail?: string;
+  readonly details?: JsonValue;
+  readonly violations: readonly Violation[];
+  readonly retryable: boolean;
+  readonly retryAfterMs?: number;
+}
+
+export interface BatchRejection<Code extends string = string> {
+  /** Whether the server reported all the failing items it found. */
+  readonly complete: boolean;
+  readonly errors: readonly BatchItemError<Code>[];
 }
 
 export function responseMetadata(response: Response): ResponseMetadata {
@@ -68,14 +88,55 @@ function readViolations(value: JsonValue | undefined): Violation[] {
   return violations;
 }
 
+function readRetryAfterMs(value: JsonValue | undefined): number | undefined {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+}
+
+export function readBatchRejection<Code extends string>(
+  error: unknown,
+  operation: string,
+  batch: { readonly itemErrors: readonly Code[]; readonly maxItems: number },
+): BatchRejection<Code> | undefined {
+  if (!isAPIError(error, "BATCH_REJECTED") || error.status !== 422 || error.operation !== operation) return undefined;
+  const { problem } = error;
+  if (problem === undefined || !isObject(problem.details) ||
+      typeof problem.details.complete !== "boolean" || !Array.isArray(problem.errors)) {
+    return undefined;
+  }
+
+  const entries: readonly JsonValue[] = problem.errors;
+  const errors: BatchItemError<Code>[] = [];
+  const indices = new Set<number>();
+  for (const entry of entries) {
+    if (!isObject(entry)) return undefined;
+    const { index, type, status, title, retryable, detail, details } = entry;
+    const code = batch.itemErrors.find((declared) => declared === entry.code);
+    if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0 ||
+        index >= batch.maxItems || indices.has(index) || code === undefined ||
+        typeof type !== "string" || typeof status !== "number" || !Number.isInteger(status) ||
+        status < 400 || status >= 600 || typeof title !== "string" || typeof retryable !== "boolean") {
+      return undefined;
+    }
+    indices.add(index);
+    const retryAfterMs = readRetryAfterMs(entry.retry_after_ms);
+    errors.push({
+      index, type, status, code, title, retryable,
+      ...(typeof detail === "string" ? { detail } : {}),
+      ...(details === undefined ? {} : { details }),
+      violations: readViolations(entry.errors),
+      ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
+    });
+  }
+  return { complete: problem.details.complete, errors };
+}
+
 export function failure(response: ResponseMetadata, text: string, context: ErrorContext) {
   const parsed = mediaType(response) === "application/problem+json" ? parseJson(text) : undefined;
   const problem = isObject(parsed) && parsed.status === response.status &&
     typeof parsed.code === "string" && parsed.code !== "" && typeof parsed.title === "string" &&
     (parsed.retryable === undefined || typeof parsed.retryable === "boolean") ? parsed : undefined;
   const headerWait = retryAfterHeader(response.headers.get("Retry-After"));
-  const hint = problem?.retry_after_ms;
-  const bodyWait = typeof hint === "number" && Number.isSafeInteger(hint) && hint >= 0 ? hint : undefined;
+  const bodyWait = readRetryAfterMs(problem?.retry_after_ms);
   const wait = headerWait === undefined ? bodyWait : Math.max(headerWait, bodyWait ?? 0);
   const record = problem?.record;
   return httpError({
@@ -84,7 +145,7 @@ export function failure(response: ResponseMetadata, text: string, context: Error
     ...(typeof problem?.title === "string" ? { title: problem.title } : {}),
     ...(typeof problem?.detail === "string" ? { detail: problem.detail } : {}),
     details: problem?.details,
-    violations: readViolations(problem?.errors),
+    violations: readViolations(problem?.code === "BATCH_REJECTED" ? undefined : problem?.errors),
     record: isObject(record) && typeof record.kind === "string" && typeof record.id === "string" && UUID.test(record.id)
       ? { kind: record.kind, id: record.id } : undefined,
     problem,

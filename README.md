@@ -248,6 +248,15 @@ try {
 }
 ```
 
+For an HTTP 422 `BATCH_REJECTED`, call the batch method's
+`batchRejection(error)` accessor, for example
+`client.crm.contacts.batchCreate.batchRejection(error)`. The result has
+`complete` and an `errors` array with zero-based input indices, typed item
+codes, and item-relative `violations`. `complete` indicates whether the server
+reported all the failing items it found. The entire batch is uncommitted and
+unlisted items have unknown validity. The accessor returns `undefined` if the
+error is for another operation or the response lacks a valid batch rejection.
+
 ## Retries and timeouts
 
 The default is two retries after the first attempt. Each attempt has a
