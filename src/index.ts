@@ -1,5 +1,9 @@
 export { default, GatherDeal } from "./client.js";
 export type { ClientOptions } from "./client.js";
+export { applyEntityPatch, FeedPatchMismatchError } from "./feed-patch.js";
+export type { AppliedPatch, FeedPatchOp, FeedUpdatedData } from "./feed-patch.js";
+export type { FeedOptions, SSEReconnectOptions } from "./feed.js";
+export type { FeedHandlers } from "./generated/operation.js";
 export {
   APIConnectionError,
   APIConnectionTimeoutError,

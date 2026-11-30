@@ -1,5 +1,5 @@
 // Compile-time checks only.
-import { GatherDeal, type APIPromise, type Page, type PagePromise } from "../src/index.js";
+import { GatherDeal, type APIPromise, type FeedOptions, type Page, type PagePromise } from "../src/index.js";
 // @ts-expect-error descriptor types belong to the internal entry
 import type { Operation } from "../src/index.js";
 import type { Outlet } from "../src/identity.js";
@@ -34,6 +34,22 @@ export async function checks(error: unknown): Promise<void> {
   void crm.deals.update("d1", { remark: "Updated" });
   const feed: ChatMessageFeedListResponse = await whatsapp.chatMessages.list({ after_rev: 1 });
   void [id, outlet, page, feed.after_rev];
+
+  const handlers = { onEvent() {} };
+  const feedOptions: FeedOptions = { reconnect: { maxRetries: 2 } };
+  crm.events.subscribe(["contact"], handlers, { ...feedOptions, outlet_id: "o1" }).abort();
+  // @ts-expect-error feed selection requires at least one entity
+  crm.events.subscribe([], handlers);
+  // @ts-expect-error feeds select full entity lifecycles
+  crm.events.subscribe(["crm.contact.created"], handlers);
+  // @ts-expect-error feed options use a fixed idle watchdog
+  crm.events.subscribe(["contact"], handlers, { timeout: 1000 });
+  // @ts-expect-error feed retry limits belong in reconnect
+  crm.events.subscribe(["contact"], handlers, { maxRetries: 2 });
+  // @ts-expect-error timeout is absent from the exported FeedOptions
+  feedOptions.timeout = 1000;
+  // @ts-expect-error maxRetries is absent from the exported FeedOptions
+  feedOptions.maxRetries = 2;
 
   await whatsapp.chats.messages.list({ chat_id: "c1" });
   // @ts-expect-error a nested collection takes the parent ID in params

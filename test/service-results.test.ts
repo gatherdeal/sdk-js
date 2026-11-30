@@ -1,10 +1,37 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { InvalidResponseError, GatherDeal } from "../src/index.js";
+import type { ContactTagAddErrorCode, ContactTagAddParams, ContactTagRemoveErrorCode, ContactTagRemoveParams } from "../src/crm.js";
 import type { AgentDeletion, ChatMessageFeedListResponse, MessageTemplatePreviewResponse } from "../src/whatsapp.js";
-import { fakeFetch, rejection, reply } from "./helpers.js";
+import { fakeFetch, problem, rejection, reply } from "./helpers.js";
 
 const recipient = { to: "+12025550126" };
+
+it("keeps the released contact tag assignment methods and types as aliases", async () => {
+  const addCode: ContactTagAddErrorCode = "CRM_CONTACT_NOT_FOUND";
+  const removeCode: ContactTagRemoveErrorCode = "CRM_CONTACT_TAG_NOT_FOUND";
+  const addParams: ContactTagAddParams = { contact_id: "c1", outlet_id: "o1" };
+  const removeParams: ContactTagRemoveParams = { contact_id: "c1" };
+  const mock = fakeFetch(new Response(null, { status: 204 }), new Response(null, { status: 204 }),
+    problem(404, addCode), problem(404, removeCode));
+  const { contactTags, contactTagAssignments } = new GatherDeal({ apiKey: "key", fetch: mock.fetch }).crm;
+
+  assert.equal(contactTags.add, contactTagAssignments.add);
+  assert.equal(contactTags.remove, contactTagAssignments.remove);
+  assert.equal((await contactTags.add("t1", addParams).asResponse()).status, 204);
+  assert.equal(await contactTags.remove("t1", removeParams), undefined);
+  assert.ok(contactTags.add.isError(await rejection(contactTags.add("t1", addParams)), addCode));
+  assert.ok(contactTags.remove.isError(await rejection(contactTags.remove("t1", removeParams)), removeCode));
+  assert.deepEqual(mock.calls.map(({ url, init }) => {
+    const { pathname, search } = new URL(url);
+    return [init.method, pathname + search];
+  }), [
+    ["PUT", "/crm/v1/contacts/c1/tags/t1?outlet_id=o1"],
+    ["DELETE", "/crm/v1/contacts/c1/tags/t1"],
+    ["PUT", "/crm/v1/contacts/c1/tags/t1?outlet_id=o1"],
+    ["DELETE", "/crm/v1/contacts/c1/tags/t1"],
+  ]);
+});
 
 for (const maxRetries of [0, 2]) {
   describe(`CRM and WhatsApp results with maxRetries=${maxRetries}`, () => {

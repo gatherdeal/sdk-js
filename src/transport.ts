@@ -53,7 +53,7 @@ function idempotencyKeyOf(op: Operation, key?: string): string | undefined {
   return key;
 }
 
-function race<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+export function race<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const onAbort = () => reject(ABORTED);
     if (signal.aborted) onAbort();

@@ -1,25 +1,43 @@
 {
   "format_version": 1,
-  "set": "sha256:e0c43e0da2d2df4203f94934ae39944cab47352f849255870c59088a1f973c33",
+  "set": "sha256:2320762321cb70730fe73e0d7ee2153406d313eb0fd32cc6957e293b0afb291d",
   "services": [
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "a58cd29ebc1238773134db65506582862adf7a61dd32b08ecc352d4418d05d89",
+      "contract_sha256": "977d3ccb7343c98fecbf2f9ec2f81e88792970bdea10149ad328d3737b34d5f0",
       "public_ids": [
+        "crm.contact_external_events.create",
+        "crm.contact_external_events.list",
+        "crm.contact_logs.batch_create",
         "crm.contact_logs.create",
         "crm.contact_logs.list",
-        "crm.contact_tags.add",
+        "crm.contact_outlet_shares.grant_access",
+        "crm.contact_snapshots.list",
+        "crm.contact_tag_assignments.add",
+        "crm.contact_tag_assignments.batch_add",
+        "crm.contact_tag_assignments.batch_remove",
+        "crm.contact_tag_assignments.remove",
+        "crm.contact_tag_groups.create",
+        "crm.contact_tag_groups.delete",
+        "crm.contact_tag_groups.get",
+        "crm.contact_tag_groups.list",
+        "crm.contact_tag_groups.update",
+        "crm.contact_tags.batch_create",
+        "crm.contact_tags.create",
         "crm.contact_tags.list",
-        "crm.contact_tags.remove",
+        "crm.contacts.batch_create",
         "crm.contacts.create",
+        "crm.contacts.find_or_create",
         "crm.contacts.get",
         "crm.contacts.list",
         "crm.contacts.update",
+        "crm.deal_snapshots.list",
         "crm.deals.create",
         "crm.deals.get",
         "crm.deals.list",
         "crm.deals.update",
+        "crm.events.subscribe",
         "crm.sales_pipelines.list"
       ]
     },
@@ -77,23 +95,23 @@
   "files": [
     {
       "path": "crm/v1/errors.ts",
-      "sha256": "96c68b7bdfd22bb664797ff18c1874e7f8f6208284e4be7ed0bb1f74c4e0e9e2",
-      "size": 6178
+      "sha256": "1b7f3cca91f985208d78a3559b1c4c3659588b0b61db1f5d071eb841a4e2852a",
+      "size": 7360
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "ee3ecb9a13de2302ac03de7172c2bfe2c04ab8ad2e1fceff194acfbdae028ac6",
-      "size": 4017
+      "sha256": "8881555d05920dced6193b4a2f82132640f96d774766d248d26e7e9ec996adfa",
+      "size": 11575
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "42fe7a78f93c8f9ac4485304f1ab6d02c260223350252c1aecaad5b3d150f680",
-      "size": 39167
+      "sha256": "6a5f1f997a043826b3e3862015c24f15cce456d493aae34be3a47a7d29380b14",
+      "size": 79179
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "9fa87281210ed3cb2666286255c5d9f93a59a2d728b7232c02ee940a62314c0e",
-      "size": 17925
+      "sha256": "c35463c2b66d0d23b37257e542325e66ce44fa4fd0742c7ad1b0baf82ed675ac",
+      "size": 31889
     },
     {
       "path": "identity/v1/errors.ts",
@@ -117,8 +135,8 @@
     },
     {
       "path": "operation.ts",
-      "sha256": "363ed9f21b9caefbc350838d9b7e02a9990a4fd75ff757bedec03cb20292cdb0",
-      "size": 6783
+      "sha256": "7d99e6d8576a7dccef5e1470d09548b44fe2c9fc8a98895eee1bafd05d08d311",
+      "size": 7522
     },
     {
       "path": "whatsapp/v1/errors.ts",

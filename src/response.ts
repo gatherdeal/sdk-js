@@ -27,7 +27,7 @@ export function rebuildResponse(response: BufferedResponse): Response {
   return new Response(body, { status, statusText, headers });
 }
 
-function mediaType(response: ResponseMetadata): string {
+export function mediaType(response: ResponseMetadata): string {
   return (response.headers.get("Content-Type") ?? "").split(";")[0]!.trim().toLowerCase();
 }
 
@@ -97,6 +97,7 @@ export function failure(response: ResponseMetadata, text: string, context: Error
 export function success(op: Operation, response: BufferedResponse, invalid: (message: string) => InvalidResponseError): unknown {
   if (response.status !== op.success.status) throw invalid(`expected HTTP ${op.success.status}`);
   if (op.success.body === "none") return undefined;
+  if (op.success.body === "sse") throw invalid("expected a buffered operation");
 
   const type = mediaType(response);
   if (type !== "application/json") throw invalid(`unexpected content type "${type}"`);

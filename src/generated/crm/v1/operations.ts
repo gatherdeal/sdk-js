@@ -1,8 +1,245 @@
 // Generated from the GatherDeal public API contracts. Do not edit.
 
-import type { APIPromise, ConditionalRequestOptions, DelegatedAccessErrorCode, KeyedRequestOptions, Operation, PagePromise, RequestOptions } from "../../operation.js";
+import type { APIPromise, ConditionalRequestOptions, DelegatedAccessErrorCode, EmptyParams, FeedHandlers, FeedOptions, KeyedRequestOptions, Operation, PagePromise, RequestOptions } from "../../operation.js";
 import { delegatedAccessCodes } from "../../operation.js";
 import type * as T from "./types.js";
+
+export type ContactExternalEventCreateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.RecordContactExternalEventParam;
+export type ContactExternalEventCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactExternalEventCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_EXTERNAL_EVENT_CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactExternalEventsCreate = {
+  id: "crm.contact_external_events.create",
+  method: "POST",
+  path: "/v1/contact-external-events",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_EXTERNAL_EVENT_CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactExternalEventCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactExternalEventCreateResponse> },
+} as const satisfies Operation<[params: ContactExternalEventCreateParams, options?: KeyedRequestOptions], APIPromise<ContactExternalEventCreateResponse>, ContactExternalEventCreateErrorCode>;
+
+export type ContactExternalEventListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+  /**
+   * Live CRM contact whose external events to list.
+   */
+  contact_id: string;
+  /**
+   * Include events with occurred_at at or after this RFC 3339 instant.
+   */
+  "occurred_at[gte]"?: string;
+  /**
+   * Deprecated. Use occurred_at[gte], which takes precedence when both are supplied.
+   *
+   * @deprecated
+   */
+  since?: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type ContactExternalEventListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactExternalEventsList = {
+  id: "crm.contact_external_events.list",
+  method: "GET",
+  path: "/v1/contact-external-events",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "contact_id", name: "contact_id", in: "query", required: true, encoding: "scalar" },
+    { member: "occurred_at[gte]", name: "occurred_at[gte]", in: "query", required: false, encoding: "scalar" },
+    { member: "since", name: "since", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["external_events", "status"] },
+  result: { kind: "page", key: "external_events", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "external_events",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_CONTACT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactExternalEventListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactExternalEvent> },
+} as const satisfies Operation<[params: ContactExternalEventListParams, options?: RequestOptions], PagePromise<T.ContactExternalEvent>, ContactExternalEventListErrorCode>;
+
+export type ContactLogBatchCreateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & ({
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchCreateContactLogItem[] | null;
+});
+export type ContactLogBatchCreateResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.KeyedAcknowledgment[];
+};
+export type ContactLogBatchCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_LOG_NOT_FOUND"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.contact_logs.batch_create BATCH_REJECTED lists by index. */
+export type ContactLogBatchCreateItemErrorCode = "CRM_CONTACT_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const contactLogsBatchCreate = {
+  id: "crm.contact_logs.batch_create",
+  method: "POST",
+  path: "/v1/contact-logs/batch-create",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "create", maxItems: 100, itemErrors: ["CRM_CONTACT_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_LOG_NOT_FOUND",
+    "CRM_CONTACT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactLogBatchCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactLogBatchCreateResponse> },
+} as const satisfies Operation<[params: ContactLogBatchCreateParams, options?: KeyedRequestOptions], APIPromise<ContactLogBatchCreateResponse>, ContactLogBatchCreateErrorCode>;
 
 export type ContactLogCreateParams = {
   /**
@@ -175,7 +412,154 @@ export const contactLogsList = {
   "~types": undefined as unknown as { readonly args: [params: ContactLogListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactLog> },
 } as const satisfies Operation<[params: ContactLogListParams, options?: RequestOptions], PagePromise<T.ContactLog>, ContactLogListErrorCode>;
 
-export type ContactTagAddParams = {
+export type ContactOutletShareGrantAccessParams = {
+  /**
+   * Authorized receiving outlet.
+   */
+  outlet_id: string;
+} & T.ShareOutletContactParam;
+export type ContactOutletShareGrantAccessResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactOutletShareGrantAccessErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_CONTACT_PHONE_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactOutletSharesGrantAccess = {
+  id: "crm.contact_outlet_shares.grant_access",
+  method: "POST",
+  path: "/v1/outlets/{outlet_id}/share-contact",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "path", required: true, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_CONTACT_PHONE_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactOutletShareGrantAccessParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactOutletShareGrantAccessResponse> },
+} as const satisfies Operation<[params: ContactOutletShareGrantAccessParams, options?: KeyedRequestOptions], APIPromise<ContactOutletShareGrantAccessResponse>, ContactOutletShareGrantAccessErrorCode>;
+
+export type ContactSnapshotListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type ContactSnapshotListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactSnapshotsList = {
+  id: "crm.contact_snapshots.list",
+  method: "GET",
+  path: "/v1/events/contacts",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["contacts", "status"] },
+  result: { kind: "page", key: "contacts", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "contacts",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: ContactSnapshotListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactSnapshot> },
+} as const satisfies Operation<[params?: ContactSnapshotListParams, options?: RequestOptions], PagePromise<T.ContactSnapshot>, ContactSnapshotListErrorCode>;
+
+export type ContactTagAssignmentAddParams = {
   /**
    * Contact to receive the tag.
    */
@@ -185,7 +569,7 @@ export type ContactTagAddParams = {
    */
   outlet_id?: string;
 };
-export type ContactTagAddErrorCode =
+export type ContactTagAssignmentAddErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
@@ -196,8 +580,8 @@ export type ContactTagAddErrorCode =
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
-export const contactTagsAdd = {
-  id: "crm.contact_tags.add",
+export const contactTagAssignmentsAdd = {
+  id: "crm.contact_tag_assignments.add",
   method: "PUT",
   path: "/v1/contacts/{contact_id}/tags/{tag_id}",
   positional: "tag_id",
@@ -223,8 +607,541 @@ export const contactTagsAdd = {
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [tagId: string, params: ContactTagAddParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[tagId: string, params: ContactTagAddParams, options?: RequestOptions], APIPromise<void>, ContactTagAddErrorCode>;
+  "~types": undefined as unknown as { readonly args: [tagId: string, params: ContactTagAssignmentAddParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[tagId: string, params: ContactTagAssignmentAddParams, options?: RequestOptions], APIPromise<void>, ContactTagAssignmentAddErrorCode>;
+
+export type ContactTagAssignmentBatchAddParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & ({
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchAddContactTagAssignmentItem[] | null;
+});
+export type ContactTagAssignmentBatchAddResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.ContactTagAddResult[];
+};
+export type ContactTagAssignmentBatchAddErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.contact_tag_assignments.batch_add BATCH_REJECTED lists by index. */
+export type ContactTagAssignmentBatchAddItemErrorCode = "CRM_CONTACT_NOT_FOUND" | "CRM_CONTACT_TAG_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const contactTagAssignmentsBatchAdd = {
+  id: "crm.contact_tag_assignments.batch_add",
+  method: "POST",
+  path: "/v1/contact-tag-assignments/batch-add",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "add", maxItems: 100, itemErrors: ["CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_CONTACT_TAG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactTagAssignmentBatchAddParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactTagAssignmentBatchAddResponse> },
+} as const satisfies Operation<[params: ContactTagAssignmentBatchAddParams, options?: KeyedRequestOptions], APIPromise<ContactTagAssignmentBatchAddResponse>, ContactTagAssignmentBatchAddErrorCode>;
+
+export type ContactTagAssignmentBatchRemoveParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & ({
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchRemoveContactTagAssignmentItem[] | null;
+});
+export type ContactTagAssignmentBatchRemoveResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.ContactTagRemoveResult[];
+};
+export type ContactTagAssignmentBatchRemoveErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.contact_tag_assignments.batch_remove BATCH_REJECTED lists by index. */
+export type ContactTagAssignmentBatchRemoveItemErrorCode = "CRM_CONTACT_NOT_FOUND" | "CRM_CONTACT_TAG_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const contactTagAssignmentsBatchRemove = {
+  id: "crm.contact_tag_assignments.batch_remove",
+  method: "POST",
+  path: "/v1/contact-tag-assignments/batch-remove",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "remove", maxItems: 100, itemErrors: ["CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_CONTACT_TAG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactTagAssignmentBatchRemoveParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactTagAssignmentBatchRemoveResponse> },
+} as const satisfies Operation<[params: ContactTagAssignmentBatchRemoveParams, options?: KeyedRequestOptions], APIPromise<ContactTagAssignmentBatchRemoveResponse>, ContactTagAssignmentBatchRemoveErrorCode>;
+
+export type ContactTagAssignmentRemoveParams = {
+  /**
+   * Contact whose membership to remove.
+   */
+  contact_id: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type ContactTagAssignmentRemoveErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagAssignmentsRemove = {
+  id: "crm.contact_tag_assignments.remove",
+  method: "DELETE",
+  path: "/v1/contacts/{contact_id}/tags/{tag_id}",
+  positional: "tag_id",
+  parameters: [
+    { member: "contact_id", name: "contact_id", in: "path", required: true, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_CONTACT_TAG_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [tagId: string, params: ContactTagAssignmentRemoveParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[tagId: string, params: ContactTagAssignmentRemoveParams, options?: RequestOptions], APIPromise<void>, ContactTagAssignmentRemoveErrorCode>;
+
+export type ContactTagGroupCreateParams = T.CreateContactTagGroupParam;
+export type ContactTagGroupCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactTagGroupCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS"
+  | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagGroupsCreate = {
+  id: "crm.contact_tag_groups.create",
+  method: "POST",
+  path: "/v1/contact-tag-groups",
+  parameters: [],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS",
+    "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactTagGroupCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactTagGroupCreateResponse> },
+} as const satisfies Operation<[params: ContactTagGroupCreateParams, options?: KeyedRequestOptions], APIPromise<ContactTagGroupCreateResponse>, ContactTagGroupCreateErrorCode>;
+
+export type ContactTagGroupDeleteErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagGroupsDelete = {
+  id: "crm.contact_tag_groups.delete",
+  method: "DELETE",
+  path: "/v1/contact-tag-groups/{id}",
+  positional: "id",
+  parameters: [],
+  body: "none",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, ContactTagGroupDeleteErrorCode>;
+
+export type ContactTagGroupGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagGroupsGet = {
+  id: "crm.contact_tag_groups.get",
+  method: "GET",
+  path: "/v1/contact-tag-groups/{id}",
+  positional: "id",
+  parameters: [],
+  body: "none",
+  success: { status: 200, body: "json", required: ["group", "status"] },
+  result: { kind: "resource", key: "group" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<T.ContactTagGroup> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<T.ContactTagGroup>, ContactTagGroupGetErrorCode>;
+
+export type ContactTagGroupListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+};
+export type ContactTagGroupListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagGroupsList = {
+  id: "crm.contact_tag_groups.list",
+  method: "GET",
+  path: "/v1/contact-tag-groups",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["groups", "status"] },
+  result: { kind: "page", key: "groups", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "groups",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: ContactTagGroupListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactTagGroup> },
+} as const satisfies Operation<[params?: ContactTagGroupListParams, options?: RequestOptions], PagePromise<T.ContactTagGroup>, ContactTagGroupListErrorCode>;
+
+export type ContactTagGroupUpdateParams = T.UpdateContactTagGroupParam;
+export type ContactTagGroupUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS"
+  | "CRM_CONTACT_TAG_GROUP_CONFLICT"
+  | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagGroupsUpdate = {
+  id: "crm.contact_tag_groups.update",
+  method: "PATCH",
+  path: "/v1/contact-tag-groups/{id}",
+  positional: "id",
+  parameters: [],
+  body: "required",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS",
+    "CRM_CONTACT_TAG_GROUP_CONFLICT",
+    "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: ContactTagGroupUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: ContactTagGroupUpdateParams, options?: RequestOptions], APIPromise<void>, ContactTagGroupUpdateErrorCode>;
+
+export type ContactTagBatchCreateParams = ({
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchCreateContactTagItem[] | null;
+});
+export type ContactTagBatchCreateResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.KeyedAcknowledgment[];
+};
+export type ContactTagBatchCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.contact_tags.batch_create BATCH_REJECTED lists by index. */
+export type ContactTagBatchCreateItemErrorCode = "CRM_CONTACT_TAG_ALREADY_EXISTS" | "CRM_CONTACT_TAG_GROUP_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const contactTagsBatchCreate = {
+  id: "crm.contact_tags.batch_create",
+  method: "POST",
+  path: "/v1/contact-tags/batch-create",
+  parameters: [],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "create", maxItems: 100, itemErrors: ["CRM_CONTACT_TAG_ALREADY_EXISTS", "CRM_CONTACT_TAG_GROUP_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_TAG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactTagBatchCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactTagBatchCreateResponse> },
+} as const satisfies Operation<[params: ContactTagBatchCreateParams, options?: KeyedRequestOptions], APIPromise<ContactTagBatchCreateResponse>, ContactTagBatchCreateErrorCode>;
+
+export type ContactTagCreateParams = T.CreateContactTagParam;
+export type ContactTagCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactTagCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_TAG_ALREADY_EXISTS"
+  | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactTagsCreate = {
+  id: "crm.contact_tags.create",
+  method: "POST",
+  path: "/v1/contact-tags",
+  parameters: [],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_TAG_ALREADY_EXISTS",
+    "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "CRM_CONTACT_TAG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactTagCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactTagCreateResponse> },
+} as const satisfies Operation<[params: ContactTagCreateParams, options?: KeyedRequestOptions], APIPromise<ContactTagCreateResponse>, ContactTagCreateErrorCode>;
 
 export type ContactTagListParams = {
   /**
@@ -330,56 +1247,72 @@ export const contactTagsList = {
   "~types": undefined as unknown as { readonly args: [params?: ContactTagListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactTag> },
 } as const satisfies Operation<[params?: ContactTagListParams, options?: RequestOptions], PagePromise<T.ContactTag>, ContactTagListErrorCode>;
 
-export type ContactTagRemoveParams = {
-  /**
-   * Contact whose membership to remove.
-   */
-  contact_id: string;
+export type ContactBatchCreateParams = {
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
+} & ({
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchCreateContactItem[] | null;
+});
+export type ContactBatchCreateResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.KeyedAcknowledgment[];
 };
-export type ContactTagRemoveErrorCode =
+export type ContactBatchCreateErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
+  | "BATCH_REJECTED"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_CONTACT_MASTER_OUTLET_MISSING"
   | "CRM_CONTACT_NOT_FOUND"
-  | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "CRM_CONTACT_OUTLET_REQUIRED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
-export const contactTagsRemove = {
-  id: "crm.contact_tags.remove",
-  method: "DELETE",
-  path: "/v1/contacts/{contact_id}/tags/{tag_id}",
-  positional: "tag_id",
+/** Codes of the items a crm.contacts.batch_create BATCH_REJECTED lists by index. */
+export type ContactBatchCreateItemErrorCode = "CRM_CONTACT_CHILD_KIND_MISMATCH" | "CRM_CONTACT_NOT_FOUND" | "CRM_CONTACT_PHONE_OCCUPIED" | "CRM_CONTACT_TAG_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const contactsBatchCreate = {
+  id: "crm.contacts.batch_create",
+  method: "POST",
+  path: "/v1/contacts/batch-create",
   parameters: [
-    { member: "contact_id", name: "contact_id", in: "path", required: true, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
-  body: "none",
-  success: { status: 204, body: "none", required: [] },
-  result: { kind: "void" },
-  idempotency: "safe",
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "create", maxItems: 100, itemErrors: ["CRM_CONTACT_CHILD_KIND_MISMATCH", "CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_PHONE_OCCUPIED", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
   authentication: "required",
   organizationKeys: true,
   errors: [
     ...delegatedAccessCodes,
     "BAD_REQUEST",
+    "BATCH_REJECTED",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_CONTACT_MASTER_OUTLET_MISSING",
     "CRM_CONTACT_NOT_FOUND",
-    "CRM_CONTACT_TAG_NOT_FOUND",
+    "CRM_CONTACT_OUTLET_REQUIRED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [tagId: string, params: ContactTagRemoveParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[tagId: string, params: ContactTagRemoveParams, options?: RequestOptions], APIPromise<void>, ContactTagRemoveErrorCode>;
+  "~types": undefined as unknown as { readonly args: [params: ContactBatchCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactBatchCreateResponse> },
+} as const satisfies Operation<[params: ContactBatchCreateParams, options?: KeyedRequestOptions], APIPromise<ContactBatchCreateResponse>, ContactBatchCreateErrorCode>;
 
 export type ContactCreateParams = {
   /**
@@ -398,11 +1331,13 @@ export type ContactCreateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_CONTACT_CHILD_KIND_MISMATCH"
   | "CRM_CONTACT_EMAIL_OCCUPIED"
   | "CRM_CONTACT_MASTER_OUTLET_MISSING"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_OUTLET_REQUIRED"
   | "CRM_CONTACT_PHONE_OCCUPIED"
+  | "CRM_CONTACT_TAG_NOT_FOUND"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -427,11 +1362,13 @@ export const contactsCreate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_CONTACT_CHILD_KIND_MISMATCH",
     "CRM_CONTACT_EMAIL_OCCUPIED",
     "CRM_CONTACT_MASTER_OUTLET_MISSING",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_OUTLET_REQUIRED",
     "CRM_CONTACT_PHONE_OCCUPIED",
+    "CRM_CONTACT_TAG_NOT_FOUND",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -441,6 +1378,67 @@ export const contactsCreate = {
   ],
   "~types": undefined as unknown as { readonly args: [params: ContactCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactCreateResponse> },
 } as const satisfies Operation<[params: ContactCreateParams, options?: KeyedRequestOptions], APIPromise<ContactCreateResponse>, ContactCreateErrorCode>;
+
+export type ContactFindOrCreateParams = {
+  /**
+   * Home outlet for a new contact.
+   */
+  outlet_id: string;
+} & T.ResolveOutletContactParam;
+export type ContactFindOrCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactFindOrCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_MASTER_OUTLET_MISSING"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_CONTACT_OUTLET_REQUIRED"
+  | "CRM_CONTACT_PHONE_OCCUPIED"
+  | "CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactsFindOrCreate = {
+  id: "crm.contacts.find_or_create",
+  method: "POST",
+  path: "/v1/outlets/{outlet_id}/resolve-contact",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "path", required: true, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_MASTER_OUTLET_MISSING",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_CONTACT_OUTLET_REQUIRED",
+    "CRM_CONTACT_PHONE_OCCUPIED",
+    "CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactFindOrCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactFindOrCreateResponse> },
+} as const satisfies Operation<[params: ContactFindOrCreateParams, options?: KeyedRequestOptions], APIPromise<ContactFindOrCreateResponse>, ContactFindOrCreateErrorCode>;
 
 export type ContactGetParams = {
   /**
@@ -762,6 +1760,98 @@ export const contactsUpdate = {
   "~types": undefined as unknown as { readonly args: [id: string, params?: ContactUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
 } as const satisfies Operation<[id: string, params?: ContactUpdateParams, options?: RequestOptions], APIPromise<void>, ContactUpdateErrorCode>;
 
+export type DealSnapshotListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type DealSnapshotListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const dealSnapshotsList = {
+  id: "crm.deal_snapshots.list",
+  method: "GET",
+  path: "/v1/events/deals",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["deals", "status"] },
+  result: { kind: "page", key: "deals", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "deals",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: DealSnapshotListParams, options?: RequestOptions]; readonly result: PagePromise<T.DealSnapshot> },
+} as const satisfies Operation<[params?: DealSnapshotListParams, options?: RequestOptions], PagePromise<T.DealSnapshot>, DealSnapshotListErrorCode>;
+
 export type DealCreateParams = {
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
@@ -779,6 +1869,7 @@ export type DealCreateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_DEAL_CURRENCY_INVALID"
   | "CRM_DEAL_OUTLET_REQUIRED"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
@@ -807,6 +1898,7 @@ export const dealsCreate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_DEAL_CURRENCY_INVALID",
     "CRM_DEAL_OUTLET_REQUIRED",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
@@ -999,6 +2091,7 @@ export type DealUpdateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_DEAL_CURRENCY_IMMUTABLE"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
@@ -1028,6 +2121,7 @@ export const dealsUpdate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_DEAL_CURRENCY_IMMUTABLE",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
     "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",
@@ -1040,6 +2134,46 @@ export const dealsUpdate = {
   ],
   "~types": undefined as unknown as { readonly args: [id: string, params: DealUpdateParams | undefined, options: ConditionalRequestOptions]; readonly result: APIPromise<DealUpdateResponse> },
 } as const satisfies Operation<[id: string, params: DealUpdateParams | undefined, options: ConditionalRequestOptions], APIPromise<DealUpdateResponse>, DealUpdateErrorCode>;
+
+export type EventSubscribeErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FEED_RESYNC_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "UNAVAILABLE"
+  | "VALIDATION_FAILED";
+export const eventsSubscribe = {
+  id: "crm.events.subscribe",
+  method: "GET",
+  path: "/v1/events",
+  parameters: [
+    { member: "types", name: "types", in: "query", required: true, encoding: "repeated" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "sse", required: [] },
+  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FEED_RESYNC_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "UNAVAILABLE",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [types: readonly T.CRMEvent["type"][], handlers: FeedHandlers<T.CRMEvent>, options?: FeedOptions & { outlet_id?: string }]; readonly result: AbortController },
+} as const satisfies Operation<[types: readonly T.CRMEvent["type"][], handlers: FeedHandlers<T.CRMEvent>, options?: FeedOptions & { outlet_id?: string }], AbortController, EventSubscribeErrorCode>;
 
 export type SalesPipelineListParams = {
   /**
