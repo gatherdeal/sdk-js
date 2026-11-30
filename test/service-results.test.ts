@@ -102,11 +102,16 @@ for (const maxRetries of [0, 2]) {
       };
       const terminal: ChatMessageFeedListResponse = { after_rev: 42, has_more: false, messages: [] };
       const { client, calls } = setup(reply(200, result), reply(200, terminal));
-      const feed = await client.whatsapp.chatMessages.list({ after_rev: 41, limit: 1 });
+      const feed = await client.whatsapp.chatMessages.list({ agent_id: "a1", after_rev: 41, limit: 1 });
       assert.deepEqual(feed, result);
       assert.equal(calls.length, 1);
-      assert.deepEqual(await client.whatsapp.chatMessages.list({ after_rev: feed.after_rev, limit: 1 }), terminal);
-      assert.deepEqual(calls.map(({ url }) => new URL(url).searchParams.get("after_rev")), ["41", "42"]);
+      assert.deepEqual(await client.whatsapp.chatMessages.list({
+        agent_id: "a1", after_rev: feed.after_rev, limit: 1,
+      }), terminal);
+      assert.deepEqual(calls.map(({ url }) => {
+        const { searchParams } = new URL(url);
+        return [searchParams.get("agent_id"), searchParams.get("after_rev")];
+      }), [["a1", "41"], ["a1", "42"]]);
       assert.equal(calls.length, 2);
     });
 

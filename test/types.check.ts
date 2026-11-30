@@ -32,7 +32,9 @@ export async function checks(error: unknown): Promise<void> {
   await crm.deals.update("d1", { remark: "Updated" }, { ifMatch: '"r1"' });
   // @ts-expect-error If-Match is required
   void crm.deals.update("d1", { remark: "Updated" });
-  const feed: ChatMessageFeedListResponse = await whatsapp.chatMessages.list({ after_rev: 1 });
+  const feed: ChatMessageFeedListResponse = await whatsapp.chatMessages.list({ agent_id: "a1", after_rev: 1 });
+  // @ts-expect-error message feeds require an agent ID
+  void whatsapp.chatMessages.list({ after_rev: 1 });
   void [id, outlet, page, feed.after_rev];
 
   const handlers = { onEvent() {} };
@@ -50,6 +52,10 @@ export async function checks(error: unknown): Promise<void> {
   feedOptions.timeout = 1000;
   // @ts-expect-error maxRetries is absent from the exported FeedOptions
   feedOptions.maxRetries = 2;
+
+  await whatsapp.chats.list({ agent_id: "a1" });
+  // @ts-expect-error listing chats requires an agent ID
+  void whatsapp.chats.list({ limit: 1 });
 
   await whatsapp.chats.messages.list({ chat_id: "c1" });
   // @ts-expect-error a nested collection takes the parent ID in params
