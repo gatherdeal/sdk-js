@@ -342,6 +342,19 @@ test("applyContactUpdated validates the patched contact snapshot", () => {
   assert.deepEqual(applyContactUpdated(raw, updated), { raw: { ...value, future_field: true }, value });
   assert.deepEqual(raw, { ...event.data, future_field: true });
 
+  const mergedValue = { ...value, merge_count: 0 };
+  assert.deepEqual(applyContactUpdated(raw, {
+    ...updated,
+    data: { ...updated.data, patch: [...updated.data.patch, { op: "add", path: "/merge_count", value: 0 }] },
+  }), {
+    raw: { ...mergedValue, future_field: true }, value: mergedValue,
+  });
+  assert.throws(() => applyContactUpdated(raw, {
+    ...updated,
+    data: { ...updated.data, patch: [...updated.data.patch, { op: "add", path: "/merge_count", value: 1.5 }] },
+  }), (error: unknown) => error instanceof FeedPatchMismatchError && error.cause instanceof TypeError &&
+    error.cause.message === "Invalid ContactSnapshot.merge_count");
+
   assert.throws(() => applyContactUpdated(raw, {
     ...updated,
     data: { ...updated.data, patch: [...updated.data.patch, { op: "replace", path: "/kind", value: 42 }] },
