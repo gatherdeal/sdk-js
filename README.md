@@ -72,6 +72,7 @@ const outlet = await client.identity.outlets.get("outlet-id", { with_owner: true
 ```
 
 ```ts
+const chats = await client.whatsapp.chats.list({ agent_id: "agent-id" });
 const messages = await client.whatsapp.chats.messages.list({ chat_id: "chat-id" });
 ```
 
@@ -133,13 +134,13 @@ const { revision } = await client.crm.deals.update(
 console.log(revision);
 ```
 
-**Counts**
+**Batch receipts**
 
 ```ts
-const { added, duplicates } = await client.whatsapp.broadcastSuppressions.add({
-  to: ["+12025550126"],
+const { results } = await client.whatsapp.broadcastSuppressions.batchCreate({
+  items: [{ to: "+12025550126" }],
 });
-console.log(added, duplicates);
+for (const result of results) console.log(result.id);
 ```
 
 **Void**
@@ -153,15 +154,21 @@ const result: void = await client.crm.contactTagAssignments.add("tag-id", {
 
 **WhatsApp message feed**
 
-`whatsapp.chatMessages.list()` returns message changes and an `after_rev`
-watermark. Start at 0 or load your saved watermark. Drain available batches
-while `has_more` is true, then save the watermark after processing the changes
-and pass it to the next poll.
+`whatsapp.chatMessages.list({ agent_id })` returns message changes and an
+`after_rev` watermark for that agent. Start at 0 or load the agent's saved
+watermark. Drain available batches while `has_more` is true, then save the
+watermark after processing the changes and pass it to the next poll.
+A record with `merged_into_id` marks a message that was merged into another
+message.
 
 ```ts
-async function readMessageChanges(afterRev = 0): Promise<number> {
+async function readMessageChanges(agentId: string, afterRev = 0): Promise<number> {
   for (;;) {
-    const batch = await client.whatsapp.chatMessages.list({ after_rev: afterRev, limit: 100 });
+    const batch = await client.whatsapp.chatMessages.list({
+      agent_id: agentId,
+      after_rev: afterRev,
+      limit: 100,
+    });
     for (const message of batch.messages) {
       console.log(message.id, message.rev, message.merged_into_id);
     }
@@ -170,7 +177,7 @@ async function readMessageChanges(afterRev = 0): Promise<number> {
   }
 }
 
-const watermark = await readMessageChanges();
+const watermark = await readMessageChanges("agent-id");
 ```
 
 ## Raw responses
