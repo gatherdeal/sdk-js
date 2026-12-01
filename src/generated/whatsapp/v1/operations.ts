@@ -332,27 +332,68 @@ export const agentsUpdate = {
   "~types": undefined as unknown as { readonly args: [agentId: string, params: AgentUpdateParams | undefined, options: ConditionalRequestOptions]; readonly result: APIPromise<T.Agent> },
 } as const satisfies Operation<[agentId: string, params: AgentUpdateParams | undefined, options: ConditionalRequestOptions], APIPromise<T.Agent>, AgentUpdateErrorCode>;
 
-/**
- * @deprecated Deprecated since 2026-11-30.
- */
-export type BroadcastSuppressionAddParams = T.AddBroadcastSuppressionsParam;
-/**
- * @deprecated Deprecated since 2026-11-30.
- */
-export type BroadcastSuppressionAddResponse = {
+export type BroadcastSuppressionBatchCreateParams = {
   /**
-   * Recipients added.
+   * The items to write; all commit or none does. Results and item errors use their index.
    */
-  added: number;
-  /**
-   * Recipients skipped as duplicates.
-   */
-  duplicates: number;
+  items: T.BatchCreateBroadcastSuppressionItem[];
 };
-/**
- * @deprecated Deprecated since 2026-11-30.
- */
-export type BroadcastSuppressionAddErrorCode =
+export type BroadcastSuppressionBatchCreateResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.BatchCreateBroadcastSuppressionResult[];
+};
+export type BroadcastSuppressionBatchCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a whatsapp.broadcast_suppressions.batch_create BATCH_REJECTED lists by index. */
+export type BroadcastSuppressionBatchCreateItemErrorCode = "FORBIDDEN" | "VALIDATION_FAILED";
+export const broadcastSuppressionsBatchCreate = {
+  id: "whatsapp.broadcast_suppressions.batch_create",
+  method: "POST",
+  path: "/v1/broadcast-suppressions/batch-create",
+  parameters: [],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "create", maxItems: 100, itemErrors: ["FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: BroadcastSuppressionBatchCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<BroadcastSuppressionBatchCreateResponse> },
+} as const satisfies Operation<[params: BroadcastSuppressionBatchCreateParams, options?: KeyedRequestOptions], APIPromise<BroadcastSuppressionBatchCreateResponse>, BroadcastSuppressionBatchCreateErrorCode>;
+
+export type BroadcastSuppressionCreateParams = T.CreateBroadcastSuppressionParam;
+export type BroadcastSuppressionCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type BroadcastSuppressionCreateErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
@@ -363,16 +404,13 @@ export type BroadcastSuppressionAddErrorCode =
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
-/**
- * @deprecated Deprecated since 2026-11-30.
- */
-export const broadcastSuppressionsAdd = {
-  id: "whatsapp.broadcast_suppressions.add",
+export const broadcastSuppressionsCreate = {
+  id: "whatsapp.broadcast_suppressions.create",
   method: "POST",
   path: "/v1/broadcast-suppressions",
   parameters: [],
   body: "required",
-  success: { status: 200, body: "json", required: ["added", "duplicates", "status"] },
+  success: { status: 201, body: "json", required: ["id", "status"] },
   result: { kind: "object" },
   idempotency: "keyed",
   authentication: "required",
@@ -389,8 +427,8 @@ export const broadcastSuppressionsAdd = {
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [params: BroadcastSuppressionAddParams, options?: KeyedRequestOptions]; readonly result: APIPromise<BroadcastSuppressionAddResponse> },
-} as const satisfies Operation<[params: BroadcastSuppressionAddParams, options?: KeyedRequestOptions], APIPromise<BroadcastSuppressionAddResponse>, BroadcastSuppressionAddErrorCode>;
+  "~types": undefined as unknown as { readonly args: [params: BroadcastSuppressionCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<BroadcastSuppressionCreateResponse> },
+} as const satisfies Operation<[params: BroadcastSuppressionCreateParams, options?: KeyedRequestOptions], APIPromise<BroadcastSuppressionCreateResponse>, BroadcastSuppressionCreateErrorCode>;
 
 export type BroadcastSuppressionDeleteErrorCode =
   | DelegatedAccessErrorCode

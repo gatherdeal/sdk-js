@@ -239,12 +239,6 @@ export type ContactExternalEventListParams = {
    */
   "occurred_at[gte]"?: string;
   /**
-   * Deprecated. Use occurred_at[gte], which takes precedence when both are supplied.
-   *
-   * @deprecated
-   */
-  since?: string;
-  /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
@@ -273,7 +267,6 @@ export const contactExternalEventsList = {
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
     { member: "contact_id", name: "contact_id", in: "query", required: true, encoding: "scalar" },
     { member: "occurred_at[gte]", name: "occurred_at[gte]", in: "query", required: false, encoding: "scalar" },
-    { member: "since", name: "since", in: "query", required: false, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",

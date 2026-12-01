@@ -408,17 +408,18 @@ export type ContactMergeService = "agentic" | "appointment" | "billing" | "commi
 
 export type ContactMergeStatus = "completed" | "pending" | (string & {});
 
+/**
+ * ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
+ */
 export interface ContactMergedDetails {
-  /**
-   * Deprecated: use `merged_into_id` instead.
-   *
-   * @deprecated
-   */
-  merged_into?: string;
   /**
    * Identifier of the surviving contact.
    */
-  merged_into_id: string;
+  merged_into: string;
+  /**
+   * Equivalent alias for merged_into. The server always supplies it.
+   */
+  merged_into_id?: string;
 }
 
 export type ContactOutletShareReason = "customer_request" | "other" | "walk_in";

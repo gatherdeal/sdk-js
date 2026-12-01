@@ -81,17 +81,21 @@ export const operations = {
   },
   broadcastSuppressions: {
     /**
-     * Add Broadcast Suppressions
+     * Batch Create Broadcast Suppressions
      *
-     * Adds phone numbers to the organization's broadcast suppression list and suppresses their pending or queued broadcast deliveries. Use when excluding numbers from broadcast delivery, including in broadcasts already under way.
-     *
-     * Deprecated: since 2026-11-30.
+     * Adds up to 100 distinct, previously unsuppressed phone numbers to the organization’s broadcast suppression list atomically. Use when excluding numbers from current and future broadcasts. MCP requests are limited to 256 KiB.
      *
      * Requires one of the permissions `whatsapp.broadcast.write`, `whatsapp.broadcast_suppression.write`.
-     *
-     * @deprecated Deprecated since 2026-11-30.
      */
-    add: op.broadcastSuppressionsAdd,
+    batchCreate: op.broadcastSuppressionsBatchCreate,
+    /**
+     * Create a broadcast suppression.
+     *
+     * Adds a phone number to the organization's broadcast suppression list. Suppresses pending recipients and queued recipients whose sends are still pending.
+     *
+     * Requires one of the permissions `whatsapp.broadcast.write`, `whatsapp.broadcast_suppression.write`.
+     */
+    create: op.broadcastSuppressionsCreate,
     /**
      * Delete a broadcast suppression.
      *

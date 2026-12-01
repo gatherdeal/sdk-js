@@ -16,7 +16,7 @@ export const problems = {
   CRM_CONTACT_EXTERNAL_EVENT_CONFLICT: { status: 409, retryable: false },
   CRM_CONTACT_LOG_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_MASTER_OUTLET_MISSING: { status: 422, retryable: false },
-  CRM_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into_id: ["string"] } },
+  CRM_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into: ["string"] } },
   CRM_CONTACT_MERGE_ACCOUNT_CONFLICT: { status: 409, retryable: false },
   CRM_CONTACT_MERGE_IN_PROGRESS: { status: 409, retryable: false },
   CRM_CONTACT_MERGE_KIND_MISMATCH: { status: 409, retryable: false },

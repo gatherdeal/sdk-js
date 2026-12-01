@@ -7,6 +7,7 @@ import type * as T from "./types.js";
 /** Every problem code the operations of this API version declare. */
 export const problems = {
   BAD_REQUEST: { status: 400, retryable: false },
+  BATCH_REJECTED: { status: 422, retryable: false, details: { complete: ["boolean"] } },
   CLIENT_UPGRADE_REQUIRED: { status: 426, retryable: false, details: { client: ["string"], current_version: ["string"], min_version: ["string"] } },
   CONFLICT: { status: 409, retryable: false },
   [delegatedAccessCodes[0]]: { status: 403, retryable: false, details: { reason: ["string"] } },
@@ -72,6 +73,7 @@ export type ProblemCode = keyof typeof problems;
 
 /** The details member of each problem code that carries details. */
 export type ProblemDetails = {
+  BATCH_REJECTED: T.BatchRejectedDetails;
   CLIENT_UPGRADE_REQUIRED: T.ClientUpgradeRequiredDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
