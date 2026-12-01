@@ -332,6 +332,66 @@ export const agentsUpdate = {
   "~types": undefined as unknown as { readonly args: [agentId: string, params: AgentUpdateParams | undefined, options: ConditionalRequestOptions]; readonly result: APIPromise<T.Agent> },
 } as const satisfies Operation<[agentId: string, params: AgentUpdateParams | undefined, options: ConditionalRequestOptions], APIPromise<T.Agent>, AgentUpdateErrorCode>;
 
+/**
+ * @deprecated Deprecated since 2026-11-30.
+ */
+export type BroadcastSuppressionAddParams = T.AddBroadcastSuppressionsParam;
+/**
+ * @deprecated Deprecated since 2026-11-30.
+ */
+export type BroadcastSuppressionAddResponse = {
+  /**
+   * Recipients added.
+   */
+  added: number;
+  /**
+   * Recipients skipped as duplicates.
+   */
+  duplicates: number;
+};
+/**
+ * @deprecated Deprecated since 2026-11-30.
+ */
+export type BroadcastSuppressionAddErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/**
+ * @deprecated Deprecated since 2026-11-30.
+ */
+export const broadcastSuppressionsAdd = {
+  id: "whatsapp.broadcast_suppressions.add",
+  method: "POST",
+  path: "/v1/broadcast-suppressions",
+  parameters: [],
+  body: "required",
+  success: { status: 200, body: "json", required: ["added", "duplicates", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: BroadcastSuppressionAddParams, options?: KeyedRequestOptions]; readonly result: APIPromise<BroadcastSuppressionAddResponse> },
+} as const satisfies Operation<[params: BroadcastSuppressionAddParams, options?: KeyedRequestOptions], APIPromise<BroadcastSuppressionAddResponse>, BroadcastSuppressionAddErrorCode>;
+
 export type BroadcastSuppressionDeleteErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"

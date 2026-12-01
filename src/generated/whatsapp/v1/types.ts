@@ -8,6 +8,17 @@ export interface AddBroadcastRecipientsParam {
   recipients: BroadcastRecipientParam[];
 }
 
+export interface AddBroadcastSuppressionsParam {
+  /**
+   * Free-text note stored with every added number.
+   */
+  note?: string;
+  /**
+   * Up to 1000 numbers; a number already on the list is a duplicate.
+   */
+  to: Array<string | null>;
+}
+
 /**
  * A WhatsApp connection used to send messages.
  */

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "set": "sha256:896d3bd556dcf0c8971d6718c6f4efcdbdd3c6bcb7c03c53f0bead906589ce41",
+  "set": "sha256:320fff71d5c26a270f832a279564532a86caf2a66a318f794e95b0b67c9b4425",
   "services": [
     {
       "service": "crm",
@@ -65,7 +65,7 @@
     {
       "service": "whatsapp",
       "version": "v1",
-      "contract_sha256": "bc5c014633d1a37dbe2863ff4086743d6935a173ae0f1989b6251e7cd2aedcf0",
+      "contract_sha256": "1cb482a9041bb5b4dd3fac6f99c63d615efabb384507fa42bc74693d79d9c623",
       "public_ids": [
         "whatsapp.agents.create",
         "whatsapp.agents.delete",
@@ -73,6 +73,7 @@
         "whatsapp.agents.list",
         "whatsapp.agents.pairing.get",
         "whatsapp.agents.update",
+        "whatsapp.broadcast_suppressions.add",
         "whatsapp.broadcast_suppressions.delete",
         "whatsapp.broadcast_suppressions.list",
         "whatsapp.broadcasts.cancel",
@@ -156,18 +157,18 @@
     },
     {
       "path": "whatsapp/v1/index.ts",
-      "sha256": "ceb0ced76a5d7c64c77c0e045481e7b29ec94424d0127a6ac786e1eaf76265f6",
-      "size": 12511
+      "sha256": "4bb578beb339b23dec9e7ea9f8ce79ac39b7366932379ed5f7d01b58b703314d",
+      "size": 13050
     },
     {
       "path": "whatsapp/v1/operations.ts",
-      "sha256": "078c257f07c933037b3c88795741ddff1bfa14cf3dda7eab1515497097d604bc",
-      "size": 68058
+      "sha256": "df8ac8aed01672f97934c9c6500f868f15671315e7deb6d9f7b1a8c22cd8d56f",
+      "size": 69812
     },
     {
       "path": "whatsapp/v1/types.ts",
-      "sha256": "162357b47b0753bbbeb25e89424d72a1ff4e46ed81e5fe4b40903b67d645b9fb",
-      "size": 66762
+      "sha256": "5a880000a2961c41389c1daf15ccedc5f2b567ec3fe320f7f2adf19fb77253ca",
+      "size": 67005
     }
   ]
 }

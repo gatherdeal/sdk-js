@@ -81,6 +81,18 @@ export const operations = {
   },
   broadcastSuppressions: {
     /**
+     * Add Broadcast Suppressions
+     *
+     * Adds phone numbers to the organization's broadcast suppression list and suppresses their pending or queued broadcast deliveries. Use when excluding numbers from broadcast delivery, including in broadcasts already under way.
+     *
+     * Deprecated: since 2026-11-30.
+     *
+     * Requires one of the permissions `whatsapp.broadcast.write`, `whatsapp.broadcast_suppression.write`.
+     *
+     * @deprecated Deprecated since 2026-11-30.
+     */
+    add: op.broadcastSuppressionsAdd,
+    /**
      * Delete a broadcast suppression.
      *
      * Removes a number from the broadcast suppression list while leaving previously suppressed recipients suppressed. Use when allowing the number to receive future broadcasts.
