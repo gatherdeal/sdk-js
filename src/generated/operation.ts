@@ -72,13 +72,16 @@ export interface Operation<Args extends readonly unknown[] = readonly unknown[],
   readonly positional?: string;
   readonly parameters: readonly Parameter[];
   readonly body: "none" | "optional" | "required";
-  readonly success: { readonly status: number; readonly body: "json" | "none"; readonly required: readonly string[] };
+  readonly success: { readonly status: number; readonly body: "json" | "none" | "sse"; readonly required: readonly string[] };
   readonly result:
+    | { readonly kind: "feed"; readonly types: readonly string[]; readonly cursorHeader: "Last-Event-ID"; readonly schema: string }
     | { readonly kind: "void" }
     | { readonly kind: "resource"; readonly key: string }
     | { readonly kind: "page"; readonly key: string; readonly pagination: Pagination }
     | { readonly kind: "object" };
   readonly idempotency: "safe" | "keyed" | "none";
+  /** Atomic batch write: chunk by maxItems; a BATCH_REJECTED lists items with these codes by index. */
+  readonly batch?: { readonly verb: string; readonly maxItems: number; readonly itemErrors: readonly string[] };
   readonly conditional?: { readonly read: string };
   readonly authentication: "required" | "optional";
   readonly organizationKeys: boolean;
@@ -92,6 +95,19 @@ export interface RequestOptions {
   timeout?: number;
   maxRetries?: number;
   headers?: Record<string, string | null>;
+}
+
+/** Feed callbacks are awaited in frame order before advancing the cursor. */
+export interface FeedHandlers<E> {
+  onEvent(event: E, cursor: string): void | Promise<void>;
+  onCheckpoint?(cursor: string): void | Promise<void>;
+  onError?(error: unknown): void;
+  onOpen?(): void;
+}
+
+export interface FeedOptions extends RequestOptions {
+  cursor?: string;
+  reconnect?: boolean;
 }
 
 /** Options for an operation that accepts an idempotency key. */

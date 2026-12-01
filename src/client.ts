@@ -1,6 +1,6 @@
-import { bindService } from "./bind.js";
+import { bindService, type BoundMethods } from "./bind.js";
 import type * as crm from "./crm.js";
-import type { ErrorGuard, Methods } from "./generated/operation.js";
+import type { ErrorGuard } from "./generated/operation.js";
 import type * as identity from "./identity.js";
 import { operations, problems, service } from "./internal.js";
 import { isBrowserLike, readAPIKey } from "./runtime.js";
@@ -9,7 +9,16 @@ import { VERSION } from "./version.js";
 import type * as whatsapp from "./whatsapp.js";
 
 type ServiceName = keyof typeof service;
-type ServiceClient<T, Code extends string, PD> = Methods<T, PD> & ErrorGuard<Code, PD>;
+type ServiceClient<T, Code extends string, PD> = BoundMethods<T, PD> & ErrorGuard<Code, PD>;
+type CRMService = ServiceClient<typeof operations.crm, crm.ProblemCode, crm.ProblemDetails>;
+type CRMClient = CRMService & {
+  readonly contactTags: CRMService["contactTags"] & {
+    /** @deprecated Use contactTagAssignments.add. */
+    readonly add: CRMService["contactTagAssignments"]["add"];
+    /** @deprecated Use contactTagAssignments.remove. */
+    readonly remove: CRMService["contactTagAssignments"]["remove"];
+  };
+};
 type HeaderOptions = Record<string, string | null>;
 
 /** Options for a GatherDeal client. */
@@ -110,7 +119,7 @@ function checkBaseURL(where: string, value: string, allowInsecureHttp: boolean):
 }
 
 export class GatherDeal {
-  readonly crm: ServiceClient<typeof operations.crm, crm.ProblemCode, crm.ProblemDetails>;
+  readonly crm: CRMClient;
   readonly identity: ServiceClient<typeof operations.identity, identity.ProblemCode, identity.ProblemDetails>;
   readonly whatsapp: ServiceClient<typeof operations.whatsapp, whatsapp.ProblemCode, whatsapp.ProblemDetails>;
 
@@ -156,9 +165,17 @@ export class GatherDeal {
         checkBaseURL(`serviceBaseURLs.${name}`, override, allowInsecureHttp);
       return { config, baseUrl, problems: problems[name] };
     };
-    this.crm = bindService<typeof operations.crm, crm.ProblemCode, crm.ProblemDetails>(
+    const crmClient = bindService<typeof operations.crm, crm.ProblemCode, crm.ProblemDetails>(
       operations.crm, "crm", bindingFor("crm"),
     );
+    this.crm = Object.freeze({
+      ...crmClient,
+      contactTags: Object.freeze({
+        ...crmClient.contactTags,
+        add: crmClient.contactTagAssignments.add,
+        remove: crmClient.contactTagAssignments.remove,
+      }),
+    });
     this.identity = bindService<typeof operations.identity, identity.ProblemCode, identity.ProblemDetails>(
       operations.identity, "identity", bindingFor("identity"),
     );

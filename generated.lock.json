@@ -1,32 +1,62 @@
 {
   "format_version": 1,
-  "set": "sha256:e0c43e0da2d2df4203f94934ae39944cab47352f849255870c59088a1f973c33",
+  "set": "sha256:320fff71d5c26a270f832a279564532a86caf2a66a318f794e95b0b67c9b4425",
   "services": [
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "a58cd29ebc1238773134db65506582862adf7a61dd32b08ecc352d4418d05d89",
+      "contract_sha256": "9acfb7ab876b47990bb12ed8d3335d4b648560302c7eed5a4928f86524a6f0f6",
       "public_ids": [
+        "crm.contact_duplicates.dismiss",
+        "crm.contact_duplicates.list",
+        "crm.contact_external_events.create",
+        "crm.contact_external_events.list",
+        "crm.contact_logs.batch_create",
         "crm.contact_logs.create",
         "crm.contact_logs.list",
-        "crm.contact_tags.add",
+        "crm.contact_merges.create",
+        "crm.contact_merges.get",
+        "crm.contact_merges.list",
+        "crm.contact_outlet_shares.grant_access",
+        "crm.contact_snapshots.list",
+        "crm.contact_tag_assignments.add",
+        "crm.contact_tag_assignments.batch_add",
+        "crm.contact_tag_assignments.batch_remove",
+        "crm.contact_tag_assignments.remove",
+        "crm.contact_tag_groups.create",
+        "crm.contact_tag_groups.delete",
+        "crm.contact_tag_groups.get",
+        "crm.contact_tag_groups.list",
+        "crm.contact_tag_groups.update",
+        "crm.contact_tags.batch_create",
+        "crm.contact_tags.create",
         "crm.contact_tags.list",
-        "crm.contact_tags.remove",
+        "crm.contacts.batch_create",
         "crm.contacts.create",
+        "crm.contacts.find_or_create",
         "crm.contacts.get",
         "crm.contacts.list",
         "crm.contacts.update",
+        "crm.deal_snapshots.list",
         "crm.deals.create",
         "crm.deals.get",
         "crm.deals.list",
         "crm.deals.update",
-        "crm.sales_pipelines.list"
+        "crm.events.subscribe",
+        "crm.sales_pipelines.list",
+        "crm.tasks.cancel",
+        "crm.tasks.complete",
+        "crm.tasks.create",
+        "crm.tasks.get",
+        "crm.tasks.list",
+        "crm.tasks.reopen",
+        "crm.tasks.update"
       ]
     },
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "d5a5da4c14059147091fc8f8e1c8e2c24216f74b703f8f538f4eb31778d549b1",
+      "contract_sha256": "7e71058f26a58101a79d22512171106a422e81dc920bc83d990a2344b7095248",
       "public_ids": [
         "identity.outlets.get",
         "identity.outlets.list"
@@ -35,7 +65,7 @@
     {
       "service": "whatsapp",
       "version": "v1",
-      "contract_sha256": "9439c05e657753cd0ef7606641e33406ec278ab2ce4dc33eeaad46d05938b77b",
+      "contract_sha256": "1cb482a9041bb5b4dd3fac6f99c63d615efabb384507fa42bc74693d79d9c623",
       "public_ids": [
         "whatsapp.agents.create",
         "whatsapp.agents.delete",
@@ -44,8 +74,8 @@
         "whatsapp.agents.pairing.get",
         "whatsapp.agents.update",
         "whatsapp.broadcast_suppressions.add",
+        "whatsapp.broadcast_suppressions.delete",
         "whatsapp.broadcast_suppressions.list",
-        "whatsapp.broadcast_suppressions.remove",
         "whatsapp.broadcasts.cancel",
         "whatsapp.broadcasts.create",
         "whatsapp.broadcasts.get",
@@ -77,23 +107,23 @@
   "files": [
     {
       "path": "crm/v1/errors.ts",
-      "sha256": "96c68b7bdfd22bb664797ff18c1874e7f8f6208284e4be7ed0bb1f74c4e0e9e2",
-      "size": 6178
+      "sha256": "da8ff314def347bf86c1f199c8c08f97dc0b0d3dbb2b89d2ae5f49fd1de726d2",
+      "size": 7957
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "ee3ecb9a13de2302ac03de7172c2bfe2c04ab8ad2e1fceff194acfbdae028ac6",
-      "size": 4017
+      "sha256": "7db57cf600f76a982ddc46512099710c688e583d92bd3c9379e62b3007871abf",
+      "size": 15531
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "42fe7a78f93c8f9ac4485304f1ab6d02c260223350252c1aecaad5b3d150f680",
-      "size": 39167
+      "sha256": "0e265aa2705371663ebb6e555319e58295a5ca65057c97edf40aa1d90e994555",
+      "size": 104333
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "9fa87281210ed3cb2666286255c5d9f93a59a2d728b7232c02ee940a62314c0e",
-      "size": 17925
+      "sha256": "61d0fdab80f1ac7470d6914692bdd8371b649084d5fda558db1b759132431a3d",
+      "size": 36925
     },
     {
       "path": "identity/v1/errors.ts",
@@ -102,8 +132,8 @@
     },
     {
       "path": "identity/v1/index.ts",
-      "sha256": "2045b2291b88b015e8c7a795a831f209145f55d135708a870915cd8853b9ad52",
-      "size": 807
+      "sha256": "30bc49d5c7d24fe3db824e9afaa3ffb92272e9385920117595570ca8f0d0db03",
+      "size": 982
     },
     {
       "path": "identity/v1/operations.ts",
@@ -117,28 +147,28 @@
     },
     {
       "path": "operation.ts",
-      "sha256": "363ed9f21b9caefbc350838d9b7e02a9990a4fd75ff757bedec03cb20292cdb0",
-      "size": 6783
+      "sha256": "7d99e6d8576a7dccef5e1470d09548b44fe2c9fc8a98895eee1bafd05d08d311",
+      "size": 7522
     },
     {
       "path": "whatsapp/v1/errors.ts",
-      "sha256": "d2904c7c5400c042c785b03595d120dfa6bed0d174144fe71043d18951dd879b",
-      "size": 8270
+      "sha256": "4ee70d6193ef45b4e346d96a81a9e0ad3cd85fb849af0bd3b24ebcb652829509",
+      "size": 8334
     },
     {
       "path": "whatsapp/v1/index.ts",
-      "sha256": "277936be403fa2de52fec68cbe885ffb8f844a0eb0193b1cd0342d018bde4a8c",
-      "size": 7795
+      "sha256": "4bb578beb339b23dec9e7ea9f8ce79ac39b7366932379ed5f7d01b58b703314d",
+      "size": 13050
     },
     {
       "path": "whatsapp/v1/operations.ts",
-      "sha256": "3adc2c32610524ac6a7f504f702998ea1f115e89ec0fa76fe7b645e1d30e70dd",
-      "size": 69289
+      "sha256": "df8ac8aed01672f97934c9c6500f868f15671315e7deb6d9f7b1a8c22cd8d56f",
+      "size": 69812
     },
     {
       "path": "whatsapp/v1/types.ts",
-      "sha256": "d3b7630b1c089e14b4f7ef9efef04a60fbf554f862a972d083367465b4138ae3",
-      "size": 66800
+      "sha256": "5a880000a2961c41389c1daf15ccedc5f2b567ec3fe320f7f2adf19fb77253ca",
+      "size": 67005
     }
   ]
 }

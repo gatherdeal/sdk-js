@@ -15,6 +15,8 @@ export const operations = {
     /**
      * Get an outlet.
      *
+     * Retrieves one outlet by ID. Use when the outlet ID is known and its details are needed.
+     *
      * Requires the permissions `identity.outlet.read`.
      *
      * Credentials are optional.
@@ -23,7 +25,7 @@ export const operations = {
     /**
      * List outlets.
      *
-     * Lists the outlets visible to the caller.
+     * Lists the outlets the caller may access within the authorized organization. Use when finding an outlet or its ID.
      *
      * Requires the permissions `identity.outlet.read`.
      *

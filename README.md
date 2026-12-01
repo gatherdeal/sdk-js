@@ -72,6 +72,7 @@ const outlet = await client.identity.outlets.get("outlet-id", { with_owner: true
 ```
 
 ```ts
+const chats = await client.whatsapp.chats.list({ agent_id: "agent-id" });
 const messages = await client.whatsapp.chats.messages.list({ chat_id: "chat-id" });
 ```
 
@@ -133,19 +134,19 @@ const { revision } = await client.crm.deals.update(
 console.log(revision);
 ```
 
-**Counts**
+**Batch receipts**
 
 ```ts
-const { added, duplicates } = await client.whatsapp.broadcastSuppressions.add({
-  to: ["+12025550126"],
+const { results } = await client.crm.contacts.batchCreate({
+  items: [{ kind: "personal", name: "Alex Tan", phone: "+12025550126" }],
 });
-console.log(added, duplicates);
+for (const result of results) console.log(result.id);
 ```
 
 **Void**
 
 ```ts
-const result: void = await client.crm.contactTags.add("tag-id", {
+const result: void = await client.crm.contactTagAssignments.add("tag-id", {
   contact_id: "contact-id",
 });
 // result is undefined.
@@ -153,15 +154,21 @@ const result: void = await client.crm.contactTags.add("tag-id", {
 
 **WhatsApp message feed**
 
-`whatsapp.chatMessages.list()` returns message changes and an `after_rev`
-watermark. Start at 0 or load your saved watermark. Drain available batches
-while `has_more` is true, then save the watermark after processing the changes
-and pass it to the next poll.
+`whatsapp.chatMessages.list({ agent_id })` returns message changes and an
+`after_rev` watermark for that agent. Start at 0 or load the agent's saved
+watermark. Drain available batches while `has_more` is true, then save the
+watermark after processing the changes and pass it to the next poll.
+A record with `merged_into_id` marks a message that was merged into another
+message.
 
 ```ts
-async function readMessageChanges(afterRev = 0): Promise<number> {
+async function readMessageChanges(agentId: string, afterRev = 0): Promise<number> {
   for (;;) {
-    const batch = await client.whatsapp.chatMessages.list({ after_rev: afterRev, limit: 100 });
+    const batch = await client.whatsapp.chatMessages.list({
+      agent_id: agentId,
+      after_rev: afterRev,
+      limit: 100,
+    });
     for (const message of batch.messages) {
       console.log(message.id, message.rev, message.merged_into_id);
     }
@@ -170,7 +177,7 @@ async function readMessageChanges(afterRev = 0): Promise<number> {
   }
 }
 
-const watermark = await readMessageChanges();
+const watermark = await readMessageChanges("agent-id");
 ```
 
 ## Raw responses
@@ -247,6 +254,15 @@ try {
   throw error;
 }
 ```
+
+For an HTTP 422 `BATCH_REJECTED`, call the batch method's
+`batchRejection(error)` accessor, for example
+`client.crm.contacts.batchCreate.batchRejection(error)`. The result has
+`complete` and an `errors` array with zero-based input indices, typed item
+codes, and item-relative `violations`. `complete` indicates whether the server
+reported all the failing items it found. The entire batch is uncommitted and
+unlisted items have unknown validity. The accessor returns `undefined` if the
+error is for another operation or the response lacks a valid batch rejection.
 
 ## Retries and timeouts
 
@@ -334,6 +350,68 @@ if (page.next_cursor !== undefined) {
   console.log(resumed.data.length);
 }
 ```
+
+## CRM event feed
+
+`client.crm.events.subscribe` streams contact and deal changes. Pass at least
+one entity, `"contact"` or `"deal"`. The subscription receives created,
+updated, and deleted events for each selected entity. When resuming, pass the
+last cursor your application saved for that selection.
+
+```ts
+import { isAPIError } from "@gatherdeal/sdk";
+
+const subscription = client.crm.events.subscribe(
+  ["contact", "deal"],
+  {
+    onEvent(event, cursor) {
+      console.log(event.type, event.data, cursor);
+    },
+    onCheckpoint(cursor) {
+      console.log("Checkpoint", cursor);
+    },
+    onError(error) {
+      if (isAPIError(error, "FEED_RESYNC_REQUIRED")) {
+        console.error("Reopen the feed and reload the snapshots");
+      } else {
+        console.error(error);
+      }
+    },
+  },
+  { cursor: "previously-saved-cursor" },
+);
+
+// Call subscription.abort() when finished.
+```
+
+To bootstrap or recover from HTTP 410 / `FEED_RESYNC_REQUIRED`:
+
+1. Subscribe with no cursor and take the opening checkpoint.
+2. In that first `onCheckpoint` handler, await all pages from
+   `client.crm.contactSnapshots.list()` and/or `client.crm.dealSnapshots.list()`.
+   Use the same `outlet_id` in the subscription and snapshot calls when filtering.
+3. Install the snapshots, then let the handler resolve so the SDK can deliver
+   subsequent events. Reconcile by entity revision, deduplicate by `event.id`,
+   and persist each frame’s cursor after applying or reconciling the frame.
+
+For `crm.contact.updated` and `crm.deal.updated`, pass the retained raw
+snapshot and the full event to `applyContactUpdated(raw, event)` or
+`applyDealUpdated(raw, event)` from `@gatherdeal/sdk`. Store both parts of
+the result together. Use `value` as the validated snapshot and retain `raw`
+for the next patch, including any fields added by newer servers. On
+`FeedPatchMismatchError`, refetch the affected snapshot and reconcile its
+revision. If validation failed, the error’s `cause` identifies the invalid field.
+
+The SDK awaits each handler before advancing the resume cursor. Feed reconnects
+use their own backoff and a 60-second idle watchdog. Set `reconnect: false`
+to receive the first connection failure or close in `onError`, or pass
+`reconnect` settings to tune the backoff. Use the returned controller or pass an
+`AbortSignal` in the options to stop the feed.
+
+CRM tag assignment calls are now `client.crm.contactTagAssignments.add` and
+`client.crm.contactTagAssignments.remove`. The corresponding `contactTags`
+methods and `ContactTagAdd*` and `ContactTagRemove*` operation types remain
+available as deprecated aliases.
 
 ## Using from CommonJS
 

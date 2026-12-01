@@ -1,5 +1,102 @@
 // Generated from the GatherDeal public API contracts. Do not edit.
 
+export interface BatchAddContactTagAssignmentItem {
+  /**
+   * Contact whose membership to change.
+   */
+  contact_id: string;
+  /**
+   * Organization tag to add or remove.
+   */
+  tag_id: string;
+}
+
+/**
+ * BatchCreateContactItem is one contact of contacts.batch_create: the single
+ * create's fields without the profile image and attributes.
+ */
+export interface BatchCreateContactItem {
+  /**
+   * Primary email address.
+   */
+  email?: string;
+  kind: ContactKindParam;
+  /**
+   * Contact display name.
+   */
+  name: string;
+  /**
+   * Primary phone number.
+   */
+  phone?: string | null;
+  /**
+   * Preferred language code.
+   */
+  preferred_language?: string;
+  /**
+   * Contact remark.
+   */
+  remark?: string;
+}
+
+/**
+ * BatchCreateContactLogItem is one note of contact_logs.batch_create: the
+ * single create's fields without attachments.
+ */
+export interface BatchCreateContactLogItem {
+  /**
+   * Contact to record the note against.
+   */
+  contact_id: string;
+  /**
+   * Nonblank note text. Whitespace in the submitted text is preserved.
+   */
+  content: string;
+}
+
+/**
+ * BatchCreateContactTagItem is one definition of contact_tags.batch_create.
+ */
+export interface BatchCreateContactTagItem {
+  /**
+   * Optional tag description.
+   */
+  description?: string;
+  /**
+   * Same-organization group.
+   */
+  group_id?: string | null;
+  /**
+   * Unique tag name.
+   */
+  name: string;
+}
+
+/**
+ * BatchRejectedDetails are the details of BATCH_REJECTED.
+ */
+export interface BatchRejectedDetails {
+  /**
+   * Complete is true when errors lists every item the owner found failing,
+   * false when the list is partial (a write-time failure or the size
+   * budget). Every index not listed is uncommitted with validity unknown.
+   */
+  complete: boolean;
+}
+
+export interface BatchRemoveContactTagAssignmentItem {
+  /**
+   * Contact whose membership to change.
+   */
+  contact_id: string;
+  /**
+   * Organization tag to add or remove.
+   */
+  tag_id: string;
+}
+
+export type CRMEvent = ContactCreated | ContactDeleted | ContactUpdated | DealCreated | DealDeleted | DealUpdated;
+
 /**
  * ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
  */
@@ -95,12 +192,59 @@ export type ContactAttributeKind = "number" | "select" | "text" | (string & {});
  */
 export type ContactAttributeNamespace = "custom" | "system" | (string & {});
 
+export type ContactAuditActorKind = "organization" | "service" | "system" | "user" | (string & {});
+
 export interface ContactCompanyProfile {
   /**
    * Incorporation country code, when specified.
    */
   incorporation_country?: string;
 }
+
+export interface ContactCreated {
+  data: ContactSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.contact.created";
+}
+
+export interface ContactDeleted {
+  data: FeedDeleted;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.contact.deleted";
+}
+
+export interface ContactDuplicate {
+  /**
+   * First contact in the canonical candidate pair.
+   */
+  contact_a_id: string;
+  /**
+   * Second contact in the canonical candidate pair.
+   */
+  contact_b_id: string;
+  /**
+   * Recorded evidence for manual review.
+   */
+  evidence: string;
+  /**
+   * Record identifier.
+   */
+  id: string;
+  reason: ContactDuplicateReason;
+  /**
+   * Identifier of the most recent reviewer.
+   */
+  resolved_by_id?: string;
+  status: ContactDuplicateStatus;
+}
+
+export type ContactDuplicateReason = "channel_alias" | "channel_phone" | "messaging_relink" | "same_phone" | (string & {});
+
+export type ContactDuplicateStatus = "dismissed" | "merged" | "open" | (string & {});
 
 export interface ContactEmailBrief {
   /**
@@ -140,6 +284,46 @@ export interface ContactExpansionLimitDetails {
   limit: number;
 }
 
+export interface ContactExternalEvent {
+  actor: ExternalEventActor;
+  /**
+   * Contact the event belongs to.
+   */
+  contact_id: string;
+  /**
+   * Field values, indexed by schema field name.
+   */
+  data: Record<string, ExternalEventBoolean | ExternalEventNumber | ExternalEventString>;
+  /**
+   * Source system's event ID.
+   */
+  external_id: string;
+  /**
+   * Recorded event ID.
+   */
+  id: string;
+  /**
+   * When the event happened in the source system.
+   */
+  occurred_at: string;
+  /**
+   * Owning organization.
+   */
+  organization_id: string;
+  /**
+   * Contact's home when the event was recorded.
+   */
+  outlet_id?: string;
+  /**
+   * When CRM recorded the event.
+   */
+  recorded_at: string;
+  /**
+   * Tenant-defined type key.
+   */
+  type_key: string;
+}
+
 /**
  * ContactKind represents the kind of contact (personal vs company).
  */
@@ -176,6 +360,68 @@ export interface ContactLog {
    */
   update_at: string;
 }
+
+export interface ContactMerge {
+  /**
+   * Instant when local work and all acknowledgements completed.
+   */
+  completed_at?: string;
+  /**
+   * Record identifier.
+   */
+  id: string;
+  /**
+   * Identifier of the merged contact.
+   */
+  loser_id: string;
+  /**
+   * Acknowledgement state of each registered participant.
+   */
+  participants: ContactMergeParticipant[];
+  /**
+   * Identifier of the requesting user.
+   */
+  requested_by_id: string;
+  status: ContactMergeStatus;
+  /**
+   * Identifier of the surviving contact.
+   */
+  survivor_id: string;
+}
+
+export interface ContactMergeParticipant {
+  /**
+   * Instant when the participant applied the merge.
+   */
+  applied_at?: string;
+  /**
+   * Number of references moved by the participant.
+   */
+  moved: number;
+  service: ContactMergeService;
+  status: ContactMergeParticipantStatus;
+}
+
+export type ContactMergeParticipantStatus = "applied" | "pending" | "rejected" | (string & {});
+
+export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "ecommerce" | "marketing" | "messaging" | "pos" | (string & {});
+
+export type ContactMergeStatus = "completed" | "pending" | (string & {});
+
+export interface ContactMergedDetails {
+  /**
+   * Deprecated: use `merged_into_id` instead.
+   *
+   * @deprecated
+   */
+  merged_into?: string;
+  /**
+   * Identifier of the surviving contact.
+   */
+  merged_into_id: string;
+}
+
+export type ContactOutletShareReason = "customer_request" | "other" | "walk_in";
 
 export interface ContactPersonProfile {
   /**
@@ -224,6 +470,53 @@ export interface ContactPhoneBrief {
   update_at: string;
 }
 
+export interface ContactPhoneOccupiedShareAvailableDetails {
+  /**
+   * Whether the caller may share the contact to the selected outlet.
+   */
+  is_outlet_share_available: boolean;
+}
+
+export interface ContactResolvePhoneMatch {
+  /**
+   * Phone number to resolve.
+   */
+  phone: string;
+  type: "phone";
+}
+
+export interface ContactSnapshot {
+  /**
+   * Contact identifier.
+   */
+  id: string;
+  /**
+   * Whether the contact is archived.
+   */
+  is_archived: boolean;
+  kind: ContactKind;
+  /**
+   * Number of merges directly into this contact.
+   */
+  merge_count?: number;
+  /**
+   * Monotonic feed revision.
+   */
+  revision: number;
+}
+
+/**
+ * ContactTagAddOutcome is what contact_tag_assignments.batch_add did to one pair.
+ */
+export type ContactTagAddOutcome = "added" | "unchanged" | (string & {});
+
+/**
+ * ContactTagAddResult reports one pair of contact_tag_assignments.batch_add.
+ */
+export interface ContactTagAddResult {
+  outcome: ContactTagAddOutcome;
+}
+
 export interface ContactTagAssignment {
   /**
    * When the tag was assigned.
@@ -239,6 +532,49 @@ export interface ContactTagAssignment {
   name: string;
 }
 
+export interface ContactTagGroup {
+  /**
+   * When the group was created.
+   */
+  create_at: string;
+  /**
+   * Group identifier.
+   */
+  id: string;
+  /**
+   * Whether the group is archived.
+   */
+  is_archive: boolean;
+  /**
+   * Name of the group.
+   */
+  name: string;
+  /**
+   * Organization that owns the group.
+   */
+  organization_id: string;
+  selection: ContactTagGroupSelection;
+  /**
+   * Position in the group list. Lower numbers appear first.
+   */
+  sort: number;
+  /**
+   * When the group was last updated.
+   */
+  update_at: string;
+}
+
+export interface ContactTagGroupConflictDetails {
+  /**
+   * Contacts holding more than one tag that would be in the single-selection group.
+   */
+  conflicting_contacts: number;
+}
+
+export type ContactTagGroupSelection = "multiple" | "single" | (string & {});
+
+export type ContactTagGroupSelectionParam = "multiple" | "single";
+
 export interface ContactTag {
   /**
    * When the tag was created.
@@ -248,6 +584,11 @@ export interface ContactTag {
    * Tag description, or empty when unset.
    */
   description: string;
+  /**
+   * Group identifier, when the tag belongs to a group.
+   */
+  group_id?: string;
+  group_selection?: ContactTagGroupSelection;
   /**
    * Tag identifier.
    */
@@ -264,6 +605,26 @@ export interface ContactTag {
    * When the tag was last updated.
    */
   update_at: string;
+}
+
+/**
+ * ContactTagRemoveOutcome is what contact_tag_assignments.batch_remove did to one pair.
+ */
+export type ContactTagRemoveOutcome = "removed" | "unchanged" | (string & {});
+
+/**
+ * ContactTagRemoveResult reports one pair of contact_tag_assignments.batch_remove.
+ */
+export interface ContactTagRemoveResult {
+  outcome: ContactTagRemoveOutcome;
+}
+
+export interface ContactUpdated {
+  data: UpdatedContactSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.contact.updated";
 }
 
 /**
@@ -447,11 +808,54 @@ export interface CreateContactLogParam {
   content: string;
 }
 
+export interface CreateContactMergeParam {
+  /**
+   * Live contact to redirect.
+   */
+  loser_id: string;
+  /**
+   * Additional authorized outlets from the losing contact.
+   */
+  share_outlet_ids?: string[] | null;
+  /**
+   * Live contact to keep.
+   */
+  survivor_id: string;
+}
+
+export interface CreateContactTagGroupParam {
+  /**
+   * Group name, unique in the organization.
+   */
+  name: string;
+  selection: ContactTagGroupSelectionParam;
+  /**
+   * Lower numbers appear first.
+   */
+  sort?: number;
+}
+
+export interface CreateContactTagParam {
+  /**
+   * Optional tag description.
+   */
+  description?: string;
+  /**
+   * Same-organization group.
+   */
+  group_id?: string | null;
+  /**
+   * Unique tag name.
+   */
+  name: string;
+}
+
 /**
  * The deal is homed at the selected outlet, or at the caller's only deal-write
  * outlet when none is selected.
  */
 export interface CreateSalesPipelineDealParam {
+  currency?: CurrencyParam | null;
   /**
    * Pipeline that holds the deal.
    */
@@ -468,11 +872,57 @@ export interface CreateSalesPipelineDealParam {
   type?: SalesPipelineDealTypeParam;
 }
 
+export interface CreateTaskParam {
+  /**
+   * User ID of a staff member in the task's scope.
+   */
+  assignee_user_id?: string | null;
+  /**
+   * Live contact to link. Mutually exclusive with deal_id.
+   */
+  contact_id?: string | null;
+  /**
+   * Deal to link. Mutually exclusive with contact_id.
+   */
+  deal_id?: string | null;
+  /**
+   * Deadline for the follow-up.
+   */
+  due_at?: string | null;
+  /**
+   * Optional follow-up details.
+   */
+  note?: string | null;
+  /**
+   * Home outlet for unlinked tasks.
+   */
+  outlet_id?: string | null;
+  /**
+   * Requested reminder time, on or before the deadline.
+   */
+  remind_at?: string | null;
+  /**
+   * Follow-up title.
+   */
+  title: string;
+}
+
+/**
+ * Currency represents an ISO 4217 currency code.
+ */
+export type Currency = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL" | (string & {});
+
+/**
+ * Currency represents an ISO 4217 currency code.
+ */
+export type CurrencyParam = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL";
+
 export interface Deal {
   /**
    * Creation time in UTC.
    */
   create_at: string;
+  currency: Currency;
   /**
    * Deal identifier.
    */
@@ -514,6 +964,7 @@ export interface DealSummary {
    * Creation time in UTC.
    */
   create_at: string;
+  currency: Currency;
   /**
    * Deal identifier.
    */
@@ -546,6 +997,22 @@ export interface DealSummary {
   update_at: string;
 }
 
+export interface DealCreated {
+  data: DealSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.deal.created";
+}
+
+export interface DealDeleted {
+  data: FeedDeleted;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.deal.deleted";
+}
+
 export interface DealPipeline {
   /**
    * ID of the deal's pipeline.
@@ -555,6 +1022,25 @@ export interface DealPipeline {
    * Current pipeline name.
    */
   name: string;
+}
+
+export interface DealSnapshot {
+  /**
+   * Deal identifier.
+   */
+  id: string;
+  /**
+   * Pipeline holding the deal.
+   */
+  pipeline_id: string;
+  /**
+   * Monotonic feed revision.
+   */
+  revision: number;
+  /**
+   * Current stage in that pipeline.
+   */
+  stage_id: string;
 }
 
 export interface DealStage {
@@ -570,6 +1056,14 @@ export interface DealStage {
    * Zero-based position within the pipeline.
    */
   sequence: number;
+}
+
+export interface DealUpdated {
+  data: UpdatedDealSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.deal.updated";
 }
 
 /**
@@ -613,6 +1107,51 @@ export interface DelegatedAccessUnsupportedDetails {
   contract_version: number;
 }
 
+export interface DismissContactDuplicateParam {
+  /**
+   * Reason for dismissing this candidate.
+   */
+  evidence: string;
+}
+
+export interface ExternalEventActor {
+  kind: ExternalEventActorKind;
+}
+
+export type ExternalEventActorKind = "organization" | "user" | (string & {});
+
+export interface ExternalEventBoolean {
+  /**
+   * Boolean value.
+   */
+  is_true: boolean;
+  kind: "boolean";
+}
+
+export interface ExternalEventNumber {
+  kind: "number";
+  /**
+   * Exact JSON number represented as decimal text.
+   */
+  value: string;
+}
+
+export interface ExternalEventString {
+  kind: "string";
+  /**
+   * Text, enum choice, or ISO calendar date.
+   */
+  value: string;
+}
+
+/**
+ * Deleted is the data of a deleted event: the entity's last revision + 1.
+ */
+export interface FeedDeleted {
+  id: string;
+  revision: number;
+}
+
 /**
  * Group combines `rules` and nested `groups` using `conjunction` (`AND` or
  * `OR`). Set `negated` to true to reverse the result of the whole group.
@@ -628,6 +1167,18 @@ export interface Group {
   negated?: boolean;
   quantifier?: Quantifier;
   rules?: Array<Rule | null> | null;
+}
+
+/**
+ * KeyedAcknowledgment confirms a keyed write and names the resource it
+ * affected. Retrying the write with the same idempotency key returns the same
+ * acknowledgment.
+ */
+export interface KeyedAcknowledgment {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
 }
 
 /**
@@ -691,6 +1242,43 @@ export interface PartialUpdateContactByIDParam {
 }
 
 /**
+ * One RFC 6902 operation: add, remove or replace (no move, copy or test). Apply the ops in order.
+ */
+export type PatchOp = PatchOpAdd | PatchOpRemove | PatchOpReplace;
+
+export interface PatchOpAdd {
+  op: "add";
+  /**
+   * RFC 6901 JSON Pointer into the entity document.
+   */
+  path: string;
+  /**
+   * Any JSON value, null included.
+   */
+  value: unknown;
+}
+
+export interface PatchOpRemove {
+  op: "remove";
+  /**
+   * RFC 6901 JSON Pointer into the entity document.
+   */
+  path: string;
+}
+
+export interface PatchOpReplace {
+  op: "replace";
+  /**
+   * RFC 6901 JSON Pointer into the entity document.
+   */
+  path: string;
+  /**
+   * Any JSON value, null included.
+   */
+  value: unknown;
+}
+
+/**
  * PersonGender records the contact's reported gender.
  */
 export type PersonGender = "female" | "male" | "non_binary" | "other" | "prefer_not_to_say" | (string & {});
@@ -740,6 +1328,45 @@ export interface SalesPipelineStage {
  */
 export type Quantifier = "EVERY" | "NONE" | "SOME";
 
+export interface RecordContactExternalEventParam {
+  /**
+   * Live CRM contact that the source event belongs to.
+   */
+  contact_id: string;
+  /**
+   * Object of source event values, validated against the selected type. Maximum 16 KiB.
+   */
+  data: Record<string, unknown>;
+  /**
+   * Event identifier assigned by the source system.
+   */
+  external_id: string;
+  /**
+   * Time the source event occurred, as an RFC 3339 instant.
+   */
+  occurred_at: string;
+  /**
+   * Tenant-defined event type key.
+   */
+  type_key: string;
+}
+
+export interface ResolveOutletContactParam {
+  /**
+   * Primary email for a new contact.
+   */
+  email?: string;
+  match: ContactResolvePhoneMatch;
+  /**
+   * Name for a new person. Defaults to Unnamed contact.
+   */
+  name?: string;
+  /**
+   * Preferred language code for a new contact.
+   */
+  preferred_language?: string;
+}
+
 /**
  * Rule is a single filter condition. Set `field` to the field name and `op`
  * to the comparison operator. Supply a JSON `value` if the operator takes one.
@@ -783,16 +1410,115 @@ export interface SalesPipelineStageLimitDetails {
   limit: number;
 }
 
+export interface ShareOutletContactParam {
+  /**
+   * Optional note recorded in contact history.
+   */
+  note?: string;
+  /**
+   * Phone number of the existing contact.
+   */
+  phone: string;
+  reason: ContactOutletShareReason;
+}
+
+export interface Task {
+  /**
+   * Durable Agentic operation that created the task.
+   */
+  agent_operation_id?: string;
+  /**
+   * Agent execution that created the task.
+   */
+  agent_run_id?: string;
+  /**
+   * Assigned staff user.
+   */
+  assignee_user_id?: string;
+  /**
+   * When the task was completed.
+   */
+  completed_at?: string;
+  completed_by?: TaskActor;
+  /**
+   * Linked contact.
+   */
+  contact_id?: string;
+  /**
+   * Creation time.
+   */
+  create_at: string;
+  created_by: TaskActor;
+  /**
+   * Linked deal.
+   */
+  deal_id?: string;
+  /**
+   * Follow-up deadline.
+   */
+  due_at?: string;
+  /**
+   * Task identifier.
+   */
+  id: string;
+  /**
+   * Follow-up details.
+   */
+  note?: string;
+  /**
+   * Organization that owns the task.
+   */
+  organization_id: string;
+  /**
+   * Home outlet, when applicable.
+   */
+  outlet_id?: string;
+  /**
+   * Scheduled assignee reminder.
+   */
+  remind_at?: string;
+  status: TaskStatus;
+  /**
+   * Follow-up title.
+   */
+  title: string;
+  /**
+   * Last modification time.
+   */
+  update_at: string;
+}
+
+export interface TaskActor {
+  kind: ContactAuditActorKind;
+}
+
+export type TaskStatus = "cancelled" | "done" | "open" | (string & {});
+
+export type TaskStatusParam = "cancelled" | "done" | "open";
+
 /**
  * TotalMode selects whether a list response counts its rows.
  */
 export type TotalMode = "exact" | "none";
+
+export interface UpdateContactTagGroupParam {
+  /**
+   * New group name.
+   */
+  name?: string;
+  selection?: ContactTagGroupSelectionParam;
+  /**
+   * New sort order.
+   */
+  sort?: number;
+}
 
 /**
  * An omitted field keeps its value and null clears it. A remark keeps 1 to 500
  * characters after trimming each line.
  */
 export interface UpdateDealParam {
+  currency?: CurrencyParam | null;
   priority?: SalesPipelineDealPriorityParam | null;
   /**
    * Deal remark; null clears it.
@@ -803,4 +1529,61 @@ export interface UpdateDealParam {
    */
   stage_id?: string;
   type?: SalesPipelineDealTypeParam | null;
+}
+
+export interface UpdateTaskParam {
+  /**
+   * New staff user ID or null to unassign.
+   */
+  assignee_user_id?: string | null;
+  /**
+   * New contact link or null to clear.
+   */
+  contact_id?: string | null;
+  /**
+   * Replacement deal link or null to clear it.
+   */
+  deal_id?: string | null;
+  /**
+   * Replacement deadline or null to clear it.
+   */
+  due_at?: string | null;
+  /**
+   * Replacement note or null to clear it.
+   */
+  note?: string | null;
+  /**
+   * New reminder time or null to clear.
+   */
+  remind_at?: string | null;
+  /**
+   * Replacement title.
+   */
+  title?: string;
+}
+
+/**
+ * Updated is the data of an updated event: a patch from the document at
+ * BaseRevision to the document at Revision. T is the entity DTO the patch
+ * applies to. Object is the full DTO after the change, set on webhooks only.
+ */
+export interface UpdatedContactSnapshot {
+  base_revision: number;
+  id: string;
+  object?: ContactSnapshot;
+  patch: PatchOp[];
+  revision: number;
+}
+
+/**
+ * Updated is the data of an updated event: a patch from the document at
+ * BaseRevision to the document at Revision. T is the entity DTO the patch
+ * applies to. Object is the full DTO after the change, set on webhooks only.
+ */
+export interface UpdatedDealSnapshot {
+  base_revision: number;
+  id: string;
+  object?: DealSnapshot;
+  patch: PatchOp[];
+  revision: number;
 }

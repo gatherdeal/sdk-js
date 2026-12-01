@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, it } from "node:test";
-import { APIError, InvalidResponseError, UnprocessableEntityError, GatherDeal, isAPIError } from "../src/index.js";
+import { APIError, InvalidResponseError, UnprocessableEntityError, GatherDeal, isAPIError, type BatchRejection } from "../src/index.js";
+import type { ContactBatchCreateItemErrorCode } from "../src/crm.js";
 import { fakeFetch, problem, rejection } from "./helpers.js";
 
 interface Fixture {
@@ -117,4 +118,76 @@ it("narrows marked HTTP errors across prototypes and validates declared detail k
   assert.equal(identity.outlets.list.isError(unknown), false);
   assert.equal(isAPIError({ status: 400, operation: "identity.outlets.list", code }), false);
   assert.equal(f.calls.length, 3);
+});
+
+const rejectedContact = {
+  index: 2,
+  type: "https://docs.gatherdeal.ai/errors/VALIDATION_FAILED",
+  status: 422,
+  code: "VALIDATION_FAILED",
+  title: "Some fields are invalid",
+  retryable: false,
+};
+
+it("reads typed item problems by their submitted batch indices", async () => {
+  const violation = { pointer: "#/name", rule: "min_length", params: { min_length: 1 }, detail: "Enter a name" };
+  const conflict = {
+    index: 0,
+    type: "https://docs.gatherdeal.ai/errors/CRM_CONTACT_PHONE_OCCUPIED",
+    status: 409,
+    code: "CRM_CONTACT_PHONE_OCCUPIED",
+    title: "Phone number is already in use",
+    retryable: false,
+    detail: "Use another phone number",
+    details: { phone: "+60123456789" },
+  };
+  const f = fakeFetch(problem(422, "BATCH_REJECTED", {
+    details: { complete: true },
+    errors: [conflict, { ...rejectedContact, errors: [violation] }],
+  }));
+  const { crm } = new GatherDeal({ apiKey: null, fetch: f.fetch });
+  const batch = crm.contacts.batchCreate;
+  const error = await rejection(batch({ items: [
+    { kind: "personal", name: "Alex", phone: "+60123456789" },
+    { kind: "company", name: "Kopi" },
+    { kind: "personal", name: "" },
+  ] }));
+  assert.ok(error instanceof UnprocessableEntityError);
+  assert.ok(batch.isError(error, "BATCH_REJECTED"));
+  assert.deepEqual(error.violations, []);
+  const result: BatchRejection<ContactBatchCreateItemErrorCode> | undefined = batch.batchRejection(error);
+  assert.deepEqual(result, {
+    complete: true,
+    errors: [{ ...conflict, violations: [] }, { ...rejectedContact, violations: [violation] }],
+  });
+  assert.equal(crm.contactTags.batchCreate.batchRejection(error), undefined);
+  assert.equal(f.calls.length, 1);
+});
+
+it("preserves incomplete batch results, including an empty truncated list", async () => {
+  const f = fakeFetch(problem(422, "BATCH_REJECTED", { details: { complete: false }, errors: [] }));
+  const batch = new GatherDeal({ apiKey: null, fetch: f.fetch }).crm.contacts.batchCreate;
+  const error = await rejection(batch({ items: [{ kind: "personal", name: "" }] }));
+  assert.deepEqual(batch.batchRejection(error), { complete: false, errors: [] });
+});
+
+it("leaves ordinary and malformed rejections accessible through APIError", async () => {
+  const responses = [
+    problem(422, "VALIDATION_FAILED", { errors: [{ rule: "required", detail: "Enter items", pointer: "#/items" }] }),
+    problem(400, "BATCH_REJECTED", { details: { complete: true }, errors: [rejectedContact] }),
+    problem(422, "BATCH_REJECTED", { details: { complete: "true" }, errors: [rejectedContact] }),
+    problem(422, "BATCH_REJECTED", { details: { complete: true }, errors: [{ ...rejectedContact, index: -1 }] }),
+    problem(422, "BATCH_REJECTED", { details: { complete: true }, errors: [rejectedContact, rejectedContact] }),
+    problem(422, "BATCH_REJECTED", { details: { complete: true }, errors: [{ ...rejectedContact, code: "FUTURE_CODE" }] }),
+  ];
+  const f = fakeFetch(...responses);
+  const batch = new GatherDeal({ apiKey: null, fetch: f.fetch }).crm.contacts.batchCreate;
+  for (const response of responses) {
+    const error = await rejection(batch({ items: [{ kind: "personal", name: "" }] }));
+    assert.equal(batch.batchRejection(error), undefined);
+    assert.ok(isAPIError(error));
+    assert.equal(error.status, response.status);
+    assert.ok(error.problem);
+    if (error.code === "VALIDATION_FAILED") assert.equal(error.violations[0]?.pointer, "#/items");
+  }
 });

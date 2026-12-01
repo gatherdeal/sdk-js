@@ -10,7 +10,7 @@ export async function consumer(token: () => Promise<string>): Promise<string[]> 
   const descriptor: Operation = operations.crm.deals.update;
   void descriptor;
   const update: DealUpdateResponse = await client.crm.deals.update("d1", { remark: "Updated" }, { ifMatch: '"r1"' });
-  const feed: ChatMessageFeedListResponse = await client.whatsapp.chatMessages.list({ after_rev: 0 });
+  const feed: ChatMessageFeedListResponse = await client.whatsapp.chatMessages.list({ agent_id: "a1", after_rev: 0 });
   void [update.revision, feed.after_rev];
   const outlet: Outlet = await client.identity.outlets.get("o1");
   try {
