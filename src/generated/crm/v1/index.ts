@@ -11,6 +11,26 @@ export const service = {
 
 /** Operations by member path. */
 export const operations = {
+  contactDuplicates: {
+    /**
+     * Dismiss Contact Duplicate
+     *
+     * Dismisses an open duplicate candidate and records the review evidence.
+     *
+     * Requires one of the permissions `crm.contact_duplicate.write`, `crm.contact_merge.write`.
+     */
+    dismiss: op.contactDuplicatesDismiss,
+    /**
+     * List contact duplicates.
+     *
+     * Lists open contact duplicate candidates for review.
+     *
+     * Requires one of the permissions `crm.contact_duplicate.read`, `crm.contact_merge.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.contactDuplicatesList,
+  },
   contactExternalEvents: {
     /**
      * Create a contact external event.
@@ -59,6 +79,34 @@ export const operations = {
      */
     list: op.contactLogsList,
   },
+  contactMerges: {
+    /**
+     * Create a contact merge.
+     *
+     * Merges two live contacts of the same kind. Keep the linked account as the survivor and use share_outlet_ids for explicit outlet grants. The acknowledgement identifies the merge.
+     *
+     * Requires the permissions `crm.contact.write`, `crm.contact_merge.write`.
+     */
+    create: op.contactMergesCreate,
+    /**
+     * Get a contact merge.
+     *
+     * Retrieves one contact merge and its participant acknowledgements.
+     *
+     * Requires the permissions `crm.contact_merge.read`.
+     */
+    get: op.contactMergesGet,
+    /**
+     * List contact merges.
+     *
+     * Lists contact merges and their participant acknowledgements.
+     *
+     * Requires the permissions `crm.contact_merge.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.contactMergesList,
+  },
   contactOutletShares: {
     /**
      * Share Outlet Contact
@@ -87,7 +135,7 @@ export const operations = {
      *
      * Attaches one existing, unarchived tag to one contact; an existing assignment is left unchanged. Use when labeling a single contact with a single tag.
      *
-     * Requires the permissions `crm.contact.write`.
+     * Requires the permissions `crm.contact.write` and one of the permissions `crm.contact.read`, `crm.contact_tag.read`.
      */
     add: op.contactTagAssignmentsAdd,
     /**
@@ -95,7 +143,7 @@ export const operations = {
      *
      * Attaches existing, unarchived tags in one atomic batch of up to 100 distinct contact-and-tag pairs. Use when several assignments must be applied together.
      *
-     * Requires the permissions `crm.contact.write`.
+     * Requires the permissions `crm.contact.write` and one of the permissions `crm.contact.read`, `crm.contact_tag.read`.
      */
     batchAdd: op.contactTagAssignmentsBatchAdd,
     /**
@@ -103,7 +151,7 @@ export const operations = {
      *
      * Detaches tags in one atomic batch of up to 100 distinct contact-and-tag pairs. Use when several assignments must be removed together.
      *
-     * Requires the permissions `crm.contact.write`.
+     * Requires the permissions `crm.contact.write` and one of the permissions `crm.contact.read`, `crm.contact_tag.read`.
      */
     batchRemove: op.contactTagAssignmentsBatchRemove,
     /**
@@ -111,7 +159,7 @@ export const operations = {
      *
      * Detaches one tag from one contact. Use when a single contact should no longer carry that tag.
      *
-     * Requires the permissions `crm.contact.write`.
+     * Requires the permissions `crm.contact.write` and one of the permissions `crm.contact.read`, `crm.contact_tag.read`.
      */
     remove: op.contactTagAssignmentsRemove,
   },
@@ -318,5 +366,79 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.salesPipelinesList,
+  },
+  tasks: {
+    /**
+     * Cancel Task
+     *
+     * Cancels an open follow-up task. Use it when the follow-up is no longer needed.
+     *
+     * Requires the permissions `crm.task.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    cancel: op.tasksCancel,
+    /**
+     * Complete Task
+     *
+     * Completes an open task and records the completion actor and time. Use it when the follow-up work is finished.
+     *
+     * Requires the permissions `crm.task.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    complete: op.tasksComplete,
+    /**
+     * Create a task.
+     *
+     * Opens a follow-up task with optional assignment and reminder. Use it to schedule new work for a contact, deal, or outlet.
+     *
+     * Requires the permissions `crm.task.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    create: op.tasksCreate,
+    /**
+     * Get a task.
+     *
+     * Returns one follow-up task and its provenance. Use it when you know the task ID and need its current state or linked records.
+     *
+     * Requires the permissions `crm.task.read`.
+     *
+     * Organization API keys are not accepted.
+     */
+    get: op.tasksGet,
+    /**
+     * List tasks.
+     *
+     * Lists follow-up tasks in the selected scope. Use it to find work by assignee, status, deadline, or linked record.
+     *
+     * Requires the permissions `crm.task.read`.
+     *
+     * Organization API keys are not accepted.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.tasksList,
+    /**
+     * Reopen Task
+     *
+     * Reopens a completed task and clears its completion details. Use it when a completed follow-up needs more work.
+     *
+     * Requires the permissions `crm.task.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    reopen: op.tasksReopen,
+    /**
+     * Update a task.
+     *
+     * Changes the supplied fields of a follow-up task. Use it to revise details, reschedule the deadline, or change the assignee.
+     *
+     * Requires the permissions `crm.task.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    update: op.tasksUpdate,
   },
 } as const;

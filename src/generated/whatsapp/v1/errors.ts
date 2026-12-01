@@ -38,6 +38,7 @@ export const problems = {
   UNAVAILABLE: { status: 503, retryable: true },
   VALIDATION_FAILED: { status: 422, retryable: false },
   WHATSAPP_AGENTS_FENCED: { status: 503, retryable: true },
+  WHATSAPP_AGENT_LOGGED_OUT: { status: 409, retryable: false },
   WHATSAPP_AGENT_NOT_FOUND: { status: 404, retryable: false, details: { agent_id: ["string"] } },
   WHATSAPP_AGENT_NOT_READY: { status: 409, retryable: false },
   WHATSAPP_AGENT_OUTLET_INVALID: { status: 422, retryable: false },

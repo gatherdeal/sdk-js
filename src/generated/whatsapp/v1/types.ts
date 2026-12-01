@@ -5,18 +5,7 @@ export interface AddBroadcastRecipientsParam {
    * Up to 1000 recipients; a number the broadcast already has is a
    * duplicate (the first wins).
    */
-  recipients: BroadcastRecipientParam[] | null;
-}
-
-export interface AddBroadcastSuppressionsParam {
-  /**
-   * Free-text note stored with every added number.
-   */
-  note?: string;
-  /**
-   * Up to 1000 numbers; a number already on the list is a duplicate.
-   */
-  to: Array<string | null> | null;
+  recipients: BroadcastRecipientParam[];
 }
 
 /**
@@ -263,6 +252,7 @@ export interface Broadcast {
    */
   priority_offset: number;
   progress: BroadcastProgress;
+  purpose: SendPurpose;
   send_window?: SendWindowOutput;
   /**
    * The most broadcast messages each sender sends in a rolling 24 hours,
@@ -493,7 +483,7 @@ export interface BroadcastRecipientParam {
   /**
    * The recipient's phone number.
    */
-  to: string | null;
+  to: string;
 }
 
 export type BroadcastRecipientStatus = "canceled" | "delivered" | "expired" | "failed" | "pending" | "queued" | "suppressed" | (string & {});
@@ -858,307 +848,307 @@ export type Content = {
   video?: ContentVideo;
 } & ({
   audio: ContentAudio;
-  call?: unknown;
-  contacts?: unknown;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "audio";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
+  audio?: never;
   call: ContentCall;
-  contacts?: unknown;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "call";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
+  audio?: never;
+  call?: never;
   contacts: ContentContacts;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "contacts";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
   document: ContentDocument;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "document";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
+  document?: never;
   image: ContentImage;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "image";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
+  document?: never;
+  image?: never;
   interactive: ContentInteractive;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "interactive";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
   interactive_reply: ContentInteractiveReply;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "interactive_reply";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
   location: ContentLocation;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "location";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
   poll: ContentPoll;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "poll";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
   poll_vote: ContentPollVote;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "poll_vote";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
   sticker: ContentSticker;
-  system?: unknown;
-  text?: unknown;
+  system?: never;
+  text?: never;
   type: "sticker";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
   system: ContentSystem;
-  text?: unknown;
+  text?: never;
   type: "system";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
   text: ContentText;
   type: "text";
-  unavailable?: unknown;
-  unsupported?: unknown;
-  video?: unknown;
+  unavailable?: never;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "unavailable";
   unavailable: ContentUnavailable;
-  unsupported?: unknown;
-  video?: unknown;
+  unsupported?: never;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "unsupported";
-  unavailable?: unknown;
+  unavailable?: never;
   unsupported: ContentUnsupported;
-  video?: unknown;
+  video?: never;
 } | {
-  audio?: unknown;
-  call?: unknown;
-  contacts?: unknown;
+  audio?: never;
+  call?: never;
+  contacts?: never;
   context?: ContentContext;
-  document?: unknown;
-  image?: unknown;
-  interactive?: unknown;
-  interactive_reply?: unknown;
-  location?: unknown;
-  poll?: unknown;
-  poll_vote?: unknown;
-  sticker?: unknown;
-  system?: unknown;
-  text?: unknown;
+  document?: never;
+  image?: never;
+  interactive?: never;
+  interactive_reply?: never;
+  location?: never;
+  poll?: never;
+  poll_vote?: never;
+  sticker?: never;
+  system?: never;
+  text?: never;
   type: "video";
-  unavailable?: unknown;
-  unsupported?: unknown;
+  unavailable?: never;
+  unsupported?: never;
   video: ContentVideo;
 });
 
@@ -1550,10 +1540,14 @@ export interface CreateBroadcastParam {
    * Orders the broadcast's messages within the broadcast class.
    */
   priority_offset?: number;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
   send_window?: SendWindow | null;
   /**
    * Up to 20 sender agents. Setting them, start and resume require
-   * whatsapp.message.create on every sender.
+   * whatsapp.message.send on every sender.
    */
   sender_agent_ids?: string[] | null;
   /**
@@ -1586,11 +1580,15 @@ export type CreateMessageParam = {
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
   reaction?: MessageReaction | null;
   /**
    * Makes a text or template send a reply quoting that chat message (a
    * direct chat only); quoting a received message also requires
-   * whatsapp.inbound.read.
+   * whatsapp.chat.read.
    */
   reply_to_id?: string;
   revoke?: MessageRevoke | null;
@@ -1629,18 +1627,22 @@ export type CreateMessageParam = {
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
-  reaction?: unknown;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
+  reaction?: never;
   /**
    * Makes a text or template send a reply quoting that chat message (a
    * direct chat only); quoting a received message also requires
-   * whatsapp.inbound.read.
+   * whatsapp.chat.read.
    */
   reply_to_id?: string;
-  revoke?: unknown;
+  revoke?: never;
   send_window?: SendWindow | null;
   strategy?: SendMessageStrategy;
-  template?: unknown;
-  text?: unknown;
+  template?: never;
+  text?: never;
   /**
    * The recipient. Required unless reply_to_id or an operation (reaction,
    * edit, revoke) names a chat message: the send then goes to that
@@ -1656,7 +1658,7 @@ export type CreateMessageParam = {
    * it to select an available sender.
    */
   agent_id?: string;
-  edit?: unknown;
+  edit?: never;
   /**
    * After this time the service stops trying to send the message and it
    * ends expired. Must be in the future, after not_before, and after the
@@ -1672,18 +1674,22 @@ export type CreateMessageParam = {
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
   reaction: MessageReaction;
   /**
    * Makes a text or template send a reply quoting that chat message (a
    * direct chat only); quoting a received message also requires
-   * whatsapp.inbound.read.
+   * whatsapp.chat.read.
    */
   reply_to_id?: string;
-  revoke?: unknown;
+  revoke?: never;
   send_window?: SendWindow | null;
   strategy?: SendMessageStrategy;
-  template?: unknown;
-  text?: unknown;
+  template?: never;
+  text?: never;
   /**
    * The recipient. Required unless reply_to_id or an operation (reaction,
    * edit, revoke) names a chat message: the send then goes to that
@@ -1699,7 +1705,7 @@ export type CreateMessageParam = {
    * it to select an available sender.
    */
   agent_id?: string;
-  edit?: unknown;
+  edit?: never;
   /**
    * After this time the service stops trying to send the message and it
    * ends expired. Must be in the future, after not_before, and after the
@@ -1715,18 +1721,22 @@ export type CreateMessageParam = {
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
-  reaction?: unknown;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
+  reaction?: never;
   /**
    * Makes a text or template send a reply quoting that chat message (a
    * direct chat only); quoting a received message also requires
-   * whatsapp.inbound.read.
+   * whatsapp.chat.read.
    */
   reply_to_id?: string;
   revoke: MessageRevoke;
   send_window?: SendWindow | null;
   strategy?: SendMessageStrategy;
-  template?: unknown;
-  text?: unknown;
+  template?: never;
+  text?: never;
   /**
    * The recipient. Required unless reply_to_id or an operation (reaction,
    * edit, revoke) names a chat message: the send then goes to that
@@ -1742,7 +1752,7 @@ export type CreateMessageParam = {
    * it to select an available sender.
    */
   agent_id?: string;
-  edit?: unknown;
+  edit?: never;
   /**
    * After this time the service stops trying to send the message and it
    * ends expired. Must be in the future, after not_before, and after the
@@ -1758,18 +1768,22 @@ export type CreateMessageParam = {
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
-  reaction?: unknown;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
+  reaction?: never;
   /**
    * Makes a text or template send a reply quoting that chat message (a
    * direct chat only); quoting a received message also requires
-   * whatsapp.inbound.read.
+   * whatsapp.chat.read.
    */
   reply_to_id?: string;
-  revoke?: unknown;
+  revoke?: never;
   send_window?: SendWindow | null;
   strategy?: SendMessageStrategy;
   template: SendMessageTemplate;
-  text?: unknown;
+  text?: never;
   /**
    * The recipient. Required unless reply_to_id or an operation (reaction,
    * edit, revoke) names a chat message: the send then goes to that
@@ -1785,7 +1799,7 @@ export type CreateMessageParam = {
    * it to select an available sender.
    */
   agent_id?: string;
-  edit?: unknown;
+  edit?: never;
   /**
    * After this time the service stops trying to send the message and it
    * ends expired. Must be in the future, after not_before, and after the
@@ -1801,17 +1815,21 @@ export type CreateMessageParam = {
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
-  reaction?: unknown;
+  /**
+   * will become required; send it explicitly
+   */
+  purpose?: SendPurposeParam;
+  reaction?: never;
   /**
    * Makes a text or template send a reply quoting that chat message (a
    * direct chat only); quoting a received message also requires
-   * whatsapp.inbound.read.
+   * whatsapp.chat.read.
    */
   reply_to_id?: string;
-  revoke?: unknown;
+  revoke?: never;
   send_window?: SendWindow | null;
   strategy?: SendMessageStrategy;
-  template?: unknown;
+  template?: never;
   text: MessageText;
   /**
    * The recipient. Required unless reply_to_id or an operation (reaction,
@@ -1835,7 +1853,7 @@ export interface CreateMessageTemplateParam {
   /**
    * The parameters each send supplies, at most 20.
    */
-  params: TemplateParam[] | null;
+  params: TemplateParam[];
   /**
    * IANA timezone that date and datetime values render in.
    */
@@ -1843,7 +1861,7 @@ export interface CreateMessageTemplateParam {
   /**
    * The text variants, at most 20; at least one must be enabled.
    */
-  variants: TemplateVariantParam[] | null;
+  variants: TemplateVariantParam[];
 }
 
 export type CreateMessageType = "edit" | "reaction" | "revoke" | "template" | "text";
@@ -1972,6 +1990,7 @@ export interface Message {
    * Priority offset within the class the message was accepted with.
    */
   priority_offset: number;
+  purpose: SendPurpose;
   reaction?: MessageReactionEmoji;
   receipt?: MessageReceipt;
   /**
@@ -2076,7 +2095,7 @@ export interface MessageReaction {
   /**
    * ID of the chat message to react to. A message sent through the API
    * can be identified by its message ID. Reacting to a received message
-   * requires `whatsapp.inbound.read`.
+   * requires `whatsapp.chat.read`.
    */
   target_id: string;
 }
@@ -2278,7 +2297,7 @@ export interface PreviewMessageTemplateParam {
   /**
    * A value for every template parameter, by parameter name.
    */
-  params: Record<string, TemplateDateValue | TemplateDatetimeValue | TemplateMoneyValue | TemplateTextValue> | null;
+  params: Record<string, TemplateDateValue | TemplateDatetimeValue | TemplateMoneyValue | TemplateTextValue>;
 }
 
 export interface RenderedTemplateVariant {
@@ -2318,7 +2337,7 @@ export interface ReplaceMessageTemplateParam {
   /**
    * The parameters each send supplies, at most 20.
    */
-  params: TemplateParam[] | null;
+  params: TemplateParam[];
   /**
    * IANA timezone that date and datetime values render in.
    */
@@ -2327,7 +2346,7 @@ export interface ReplaceMessageTemplateParam {
    * The complete set of text variants, at most 20; at least one must be
    * enabled. Variants absent from the list are removed.
    */
-  variants: ReplaceTemplateVariantParam[] | null;
+  variants: ReplaceTemplateVariantParam[];
 }
 
 export interface ReplaceTemplateVariantParam {
@@ -2362,7 +2381,7 @@ export interface SendMessageTemplate {
   /**
    * A value for every template parameter, by parameter name.
    */
-  params: Record<string, TemplateDateValue | TemplateDatetimeValue | TemplateMoneyValue | TemplateTextValue> | null;
+  params: Record<string, TemplateDateValue | TemplateDatetimeValue | TemplateMoneyValue | TemplateTextValue>;
 }
 
 /**
@@ -2394,6 +2413,10 @@ export type SendPriorityClass = "background" | "broadcast" | "critical" | "inter
  * within the selected class.
  */
 export type SendPriorityClassParam = "background" | "broadcast" | "critical" | "interaction" | "normal";
+
+export type SendPurpose = "marketing" | "service" | "utility" | (string & {});
+
+export type SendPurposeParam = "marketing" | "service" | "utility";
 
 /**
  * SendWindow is a recurring local wall-clock window in which a message may be
@@ -2637,7 +2660,7 @@ export interface UpdateBroadcastParam {
   priority_offset?: number;
   send_window?: SendWindow | null;
   /**
-   * New sender agents, up to 20; replaces the list. Requires whatsapp.message.create on every sender.
+   * New sender agents, up to 20; replaces the list. Requires whatsapp.message.send on every sender.
    */
   sender_agent_ids?: string[] | null;
   /**

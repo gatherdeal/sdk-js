@@ -4,6 +4,146 @@ import type { APIPromise, ConditionalRequestOptions, DelegatedAccessErrorCode, E
 import { delegatedAccessCodes } from "../../operation.js";
 import type * as T from "./types.js";
 
+export type ContactDuplicateDismissParams = T.DismissContactDuplicateParam;
+export type ContactDuplicateDismissResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactDuplicateDismissErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "NOT_FOUND"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactDuplicatesDismiss = {
+  id: "crm.contact_duplicates.dismiss",
+  method: "POST",
+  path: "/v1/contact-duplicates/{id}/dismiss",
+  positional: "id",
+  parameters: [],
+  body: "required",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "NOT_FOUND",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params: ContactDuplicateDismissParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactDuplicateDismissResponse> },
+} as const satisfies Operation<[id: string, params: ContactDuplicateDismissParams, options?: KeyedRequestOptions], APIPromise<ContactDuplicateDismissResponse>, ContactDuplicateDismissErrorCode>;
+
+export type ContactDuplicateListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+};
+export type ContactDuplicateListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactDuplicatesList = {
+  id: "crm.contact_duplicates.list",
+  method: "GET",
+  path: "/v1/contact-duplicates",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["contact_duplicates", "status"] },
+  result: { kind: "page", key: "contact_duplicates", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "contact_duplicates",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: ContactDuplicateListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactDuplicate> },
+} as const satisfies Operation<[params?: ContactDuplicateListParams, options?: RequestOptions], PagePromise<T.ContactDuplicate>, ContactDuplicateListErrorCode>;
+
 export type ContactExternalEventCreateParams = {
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
@@ -181,12 +321,12 @@ export type ContactLogBatchCreateParams = {
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
-} & ({
+} & {
   /**
    * The items to write; all commit or none does. Results and item errors use their index.
    */
-  items: T.BatchCreateContactLogItem[] | null;
-});
+  items: T.BatchCreateContactLogItem[];
+};
 export type ContactLogBatchCreateResponse = {
   /**
    * One result per submitted item in input order.
@@ -412,6 +552,194 @@ export const contactLogsList = {
   "~types": undefined as unknown as { readonly args: [params: ContactLogListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactLog> },
 } as const satisfies Operation<[params: ContactLogListParams, options?: RequestOptions], PagePromise<T.ContactLog>, ContactLogListErrorCode>;
 
+export type ContactMergeCreateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.CreateContactMergeParam;
+export type ContactMergeCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type ContactMergeCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT"
+  | "CRM_CONTACT_MERGE_IN_PROGRESS"
+  | "CRM_CONTACT_MERGE_KIND_MISMATCH"
+  | "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactMergesCreate = {
+  id: "crm.contact_merges.create",
+  method: "POST",
+  path: "/v1/contact-merges",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT",
+    "CRM_CONTACT_MERGE_IN_PROGRESS",
+    "CRM_CONTACT_MERGE_KIND_MISMATCH",
+    "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
+    "CRM_CONTACT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ContactMergeCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactMergeCreateResponse> },
+} as const satisfies Operation<[params: ContactMergeCreateParams, options?: KeyedRequestOptions], APIPromise<ContactMergeCreateResponse>, ContactMergeCreateErrorCode>;
+
+export type ContactMergeGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "NOT_FOUND"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactMergesGet = {
+  id: "crm.contact_merges.get",
+  method: "GET",
+  path: "/v1/contact-merges/{id}",
+  positional: "id",
+  parameters: [],
+  body: "none",
+  success: { status: 200, body: "json", required: ["contact_merge", "status"] },
+  result: { kind: "resource", key: "contact_merge" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "NOT_FOUND",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<T.ContactMerge> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<T.ContactMerge>, ContactMergeGetErrorCode>;
+
+export type ContactMergeListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+};
+export type ContactMergeListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const contactMergesList = {
+  id: "crm.contact_merges.list",
+  method: "GET",
+  path: "/v1/contact-merges",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["contact_merges", "status"] },
+  result: { kind: "page", key: "contact_merges", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "contact_merges",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: ContactMergeListParams, options?: RequestOptions]; readonly result: PagePromise<T.ContactMerge> },
+} as const satisfies Operation<[params?: ContactMergeListParams, options?: RequestOptions], PagePromise<T.ContactMerge>, ContactMergeListErrorCode>;
+
 export type ContactOutletShareGrantAccessParams = {
   /**
    * Authorized receiving outlet.
@@ -615,12 +943,12 @@ export type ContactTagAssignmentBatchAddParams = {
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
-} & ({
+} & {
   /**
    * The items to write; all commit or none does. Results and item errors use their index.
    */
-  items: T.BatchAddContactTagAssignmentItem[] | null;
-});
+  items: T.BatchAddContactTagAssignmentItem[];
+};
 export type ContactTagAssignmentBatchAddResponse = {
   /**
    * One result per submitted item in input order.
@@ -680,12 +1008,12 @@ export type ContactTagAssignmentBatchRemoveParams = {
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
-} & ({
+} & {
   /**
    * The items to write; all commit or none does. Results and item errors use their index.
    */
-  items: T.BatchRemoveContactTagAssignmentItem[] | null;
-});
+  items: T.BatchRemoveContactTagAssignmentItem[];
+};
 export type ContactTagAssignmentBatchRemoveResponse = {
   /**
    * One result per submitted item in input order.
@@ -1037,12 +1365,12 @@ export const contactTagGroupsUpdate = {
   "~types": undefined as unknown as { readonly args: [id: string, params?: ContactTagGroupUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
 } as const satisfies Operation<[id: string, params?: ContactTagGroupUpdateParams, options?: RequestOptions], APIPromise<void>, ContactTagGroupUpdateErrorCode>;
 
-export type ContactTagBatchCreateParams = ({
+export type ContactTagBatchCreateParams = {
   /**
    * The items to write; all commit or none does. Results and item errors use their index.
    */
-  items: T.BatchCreateContactTagItem[] | null;
-});
+  items: T.BatchCreateContactTagItem[];
+};
 export type ContactTagBatchCreateResponse = {
   /**
    * One result per submitted item in input order.
@@ -1252,12 +1580,12 @@ export type ContactBatchCreateParams = {
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
-} & ({
+} & {
   /**
    * The items to write; all commit or none does. Results and item errors use their index.
    */
-  items: T.BatchCreateContactItem[] | null;
-});
+  items: T.BatchCreateContactItem[];
+};
 export type ContactBatchCreateResponse = {
   /**
    * One result per submitted item in input order.
@@ -1467,6 +1795,7 @@ export type ContactGetErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_CONTACT_EXPANSION_LIMIT"
+  | "CRM_CONTACT_MERGED"
   | "CRM_CONTACT_NOT_FOUND"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
@@ -1495,6 +1824,7 @@ export const contactsGet = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_CONTACT_EXPANSION_LIMIT",
+    "CRM_CONTACT_MERGED",
     "CRM_CONTACT_NOT_FOUND",
     "FORBIDDEN",
     "INTERNAL_ERROR",
@@ -1713,6 +2043,7 @@ export type ContactUpdateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_CHILD_KIND_MISMATCH"
   | "CRM_CONTACT_EMAIL_OCCUPIED"
+  | "CRM_CONTACT_MERGED"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_PHONE_OCCUPIED"
   | "CRM_CONTACT_REFERRAL_CIRCULAR"
@@ -1745,6 +2076,7 @@ export const contactsUpdate = {
     "CONFLICT",
     "CRM_CONTACT_CHILD_KIND_MISMATCH",
     "CRM_CONTACT_EMAIL_OCCUPIED",
+    "CRM_CONTACT_MERGED",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_PHONE_OCCUPIED",
     "CRM_CONTACT_REFERRAL_CIRCULAR",
@@ -2285,3 +2617,449 @@ export const salesPipelinesList = {
   ],
   "~types": undefined as unknown as { readonly args: [params?: SalesPipelineListParams, options?: RequestOptions]; readonly result: PagePromise<T.SalesPipeline> },
 } as const satisfies Operation<[params?: SalesPipelineListParams, options?: RequestOptions], PagePromise<T.SalesPipeline>, SalesPipelineListErrorCode>;
+
+export type TaskCancelParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type TaskCancelResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type TaskCancelErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_TASK_INVALID_STATE"
+  | "CRM_TASK_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksCancel = {
+  id: "crm.tasks.cancel",
+  method: "POST",
+  path: "/v1/tasks/{id}/cancel",
+  positional: "id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_TASK_INVALID_STATE",
+    "CRM_TASK_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: TaskCancelParams, options?: KeyedRequestOptions]; readonly result: APIPromise<TaskCancelResponse> },
+} as const satisfies Operation<[id: string, params?: TaskCancelParams, options?: KeyedRequestOptions], APIPromise<TaskCancelResponse>, TaskCancelErrorCode>;
+
+export type TaskCompleteParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type TaskCompleteResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type TaskCompleteErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_TASK_INVALID_STATE"
+  | "CRM_TASK_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksComplete = {
+  id: "crm.tasks.complete",
+  method: "POST",
+  path: "/v1/tasks/{id}/complete",
+  positional: "id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_TASK_INVALID_STATE",
+    "CRM_TASK_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: TaskCompleteParams, options?: KeyedRequestOptions]; readonly result: APIPromise<TaskCompleteResponse> },
+} as const satisfies Operation<[id: string, params?: TaskCompleteParams, options?: KeyedRequestOptions], APIPromise<TaskCompleteResponse>, TaskCompleteErrorCode>;
+
+export type TaskCreateParams = T.CreateTaskParam;
+export type TaskCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type TaskCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "CRM_TASK_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksCreate = {
+  id: "crm.tasks.create",
+  method: "POST",
+  path: "/v1/tasks",
+  parameters: [],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "CRM_TASK_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: TaskCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<TaskCreateResponse> },
+} as const satisfies Operation<[params: TaskCreateParams, options?: KeyedRequestOptions], APIPromise<TaskCreateResponse>, TaskCreateErrorCode>;
+
+export type TaskGetParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type TaskGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_TASK_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksGet = {
+  id: "crm.tasks.get",
+  method: "GET",
+  path: "/v1/tasks/{id}",
+  positional: "id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["status", "task"] },
+  result: { kind: "resource", key: "task" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_TASK_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: TaskGetParams, options?: RequestOptions]; readonly result: APIPromise<T.Task> },
+} as const satisfies Operation<[id: string, params?: TaskGetParams, options?: RequestOptions], APIPromise<T.Task>, TaskGetErrorCode>;
+
+export type TaskListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+  /**
+   * Filter by lifecycle state.
+   */
+  status?: T.TaskStatusParam;
+  /**
+   * Include tasks due strictly before this instant.
+   */
+  "due_at[lt]"?: string | null;
+  /**
+   * Include tasks due strictly after this instant.
+   */
+  "due_at[gt]"?: string | null;
+  /**
+   * Filter by assigned staff user ID.
+   */
+  assignee_user_id?: string | null;
+  /**
+   * Filter by linked contact.
+   */
+  contact_id?: string | null;
+  /**
+   * Filter by linked deal.
+   */
+  deal_id?: string | null;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type TaskListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksList = {
+  id: "crm.tasks.list",
+  method: "GET",
+  path: "/v1/tasks",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "status", name: "status", in: "query", required: false, encoding: "scalar" },
+    { member: "due_at[lt]", name: "due_at[lt]", in: "query", required: false, encoding: "scalar" },
+    { member: "due_at[gt]", name: "due_at[gt]", in: "query", required: false, encoding: "scalar" },
+    { member: "assignee_user_id", name: "assignee_user_id", in: "query", required: false, encoding: "scalar" },
+    { member: "contact_id", name: "contact_id", in: "query", required: false, encoding: "scalar" },
+    { member: "deal_id", name: "deal_id", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["status", "tasks"] },
+  result: { kind: "page", key: "tasks", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "tasks",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: TaskListParams, options?: RequestOptions]; readonly result: PagePromise<T.Task> },
+} as const satisfies Operation<[params?: TaskListParams, options?: RequestOptions], PagePromise<T.Task>, TaskListErrorCode>;
+
+export type TaskReopenParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type TaskReopenResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type TaskReopenErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_TASK_INVALID_STATE"
+  | "CRM_TASK_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksReopen = {
+  id: "crm.tasks.reopen",
+  method: "POST",
+  path: "/v1/tasks/{id}/reopen",
+  positional: "id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_TASK_INVALID_STATE",
+    "CRM_TASK_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: TaskReopenParams, options?: KeyedRequestOptions]; readonly result: APIPromise<TaskReopenResponse> },
+} as const satisfies Operation<[id: string, params?: TaskReopenParams, options?: KeyedRequestOptions], APIPromise<TaskReopenResponse>, TaskReopenErrorCode>;
+
+export type TaskUpdateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.UpdateTaskParam;
+export type TaskUpdateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type TaskUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "CRM_TASK_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const tasksUpdate = {
+  id: "crm.tasks.update",
+  method: "PATCH",
+  path: "/v1/tasks/{id}",
+  positional: "id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "CRM_TASK_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: TaskUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<TaskUpdateResponse> },
+} as const satisfies Operation<[id: string, params?: TaskUpdateParams, options?: KeyedRequestOptions], APIPromise<TaskUpdateResponse>, TaskUpdateErrorCode>;

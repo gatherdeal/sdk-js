@@ -192,6 +192,8 @@ export type ContactAttributeKind = "number" | "select" | "text" | (string & {});
  */
 export type ContactAttributeNamespace = "custom" | "system" | (string & {});
 
+export type ContactAuditActorKind = "organization" | "service" | "system" | "user" | (string & {});
+
 export interface ContactCompanyProfile {
   /**
    * Incorporation country code, when specified.
@@ -214,6 +216,35 @@ export interface ContactDeleted {
   timestamp: string;
   type: "crm.contact.deleted";
 }
+
+export interface ContactDuplicate {
+  /**
+   * First contact in the canonical candidate pair.
+   */
+  contact_a_id: string;
+  /**
+   * Second contact in the canonical candidate pair.
+   */
+  contact_b_id: string;
+  /**
+   * Recorded evidence for manual review.
+   */
+  evidence: string;
+  /**
+   * Record identifier.
+   */
+  id: string;
+  reason: ContactDuplicateReason;
+  /**
+   * Identifier of the most recent reviewer.
+   */
+  resolved_by_id?: string;
+  status: ContactDuplicateStatus;
+}
+
+export type ContactDuplicateReason = "channel_alias" | "channel_phone" | "messaging_relink" | "same_phone" | (string & {});
+
+export type ContactDuplicateStatus = "dismissed" | "merged" | "open" | (string & {});
 
 export interface ContactEmailBrief {
   /**
@@ -330,6 +361,66 @@ export interface ContactLog {
   update_at: string;
 }
 
+export interface ContactMerge {
+  /**
+   * Instant when local work and all acknowledgements completed.
+   */
+  completed_at?: string;
+  /**
+   * Record identifier.
+   */
+  id: string;
+  /**
+   * Identifier of the merged contact.
+   */
+  loser_id: string;
+  /**
+   * Acknowledgement state of each registered participant.
+   */
+  participants: ContactMergeParticipant[];
+  /**
+   * Identifier of the requesting user.
+   */
+  requested_by_id: string;
+  status: ContactMergeStatus;
+  /**
+   * Identifier of the surviving contact.
+   */
+  survivor_id: string;
+}
+
+export interface ContactMergeParticipant {
+  /**
+   * Instant when the participant applied the merge.
+   */
+  applied_at?: string;
+  /**
+   * Number of references moved by the participant.
+   */
+  moved: number;
+  service: ContactMergeService;
+  status: ContactMergeParticipantStatus;
+}
+
+export type ContactMergeParticipantStatus = "applied" | "pending" | "rejected" | (string & {});
+
+export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "ecommerce" | "marketing" | "messaging" | "pos" | (string & {});
+
+export type ContactMergeStatus = "completed" | "pending" | (string & {});
+
+export interface ContactMergedDetails {
+  /**
+   * Deprecated: use `merged_into_id` instead.
+   *
+   * @deprecated
+   */
+  merged_into?: string;
+  /**
+   * Identifier of the surviving contact.
+   */
+  merged_into_id: string;
+}
+
 export type ContactOutletShareReason = "customer_request" | "other" | "walk_in";
 
 export interface ContactPersonProfile {
@@ -379,11 +470,6 @@ export interface ContactPhoneBrief {
   update_at: string;
 }
 
-/**
- * KnowledgeRebuildRunningDetails are the public details of
- * ErrKnowledgeRebuildRunning: when the running rebuild started, and when it
- * becomes restartable if it makes no further progress.
- */
 export interface ContactPhoneOccupiedShareAvailableDetails {
   /**
    * Whether the caller may share the contact to the selected outlet.
@@ -395,7 +481,7 @@ export interface ContactResolvePhoneMatch {
   /**
    * Phone number to resolve.
    */
-  phone: string | null;
+  phone: string;
   type: "phone";
 }
 
@@ -409,6 +495,10 @@ export interface ContactSnapshot {
    */
   is_archived: boolean;
   kind: ContactKind;
+  /**
+   * Number of merges directly into this contact.
+   */
+  merge_count?: number;
   /**
    * Monotonic feed revision.
    */
@@ -718,6 +808,21 @@ export interface CreateContactLogParam {
   content: string;
 }
 
+export interface CreateContactMergeParam {
+  /**
+   * Live contact to redirect.
+   */
+  loser_id: string;
+  /**
+   * Additional authorized outlets from the losing contact.
+   */
+  share_outlet_ids?: string[] | null;
+  /**
+   * Live contact to keep.
+   */
+  survivor_id: string;
+}
+
 export interface CreateContactTagGroupParam {
   /**
    * Group name, unique in the organization.
@@ -765,6 +870,41 @@ export interface CreateSalesPipelineDealParam {
    */
   stage_id: string;
   type?: SalesPipelineDealTypeParam;
+}
+
+export interface CreateTaskParam {
+  /**
+   * User ID of a staff member in the task's scope.
+   */
+  assignee_user_id?: string | null;
+  /**
+   * Live contact to link. Mutually exclusive with deal_id.
+   */
+  contact_id?: string | null;
+  /**
+   * Deal to link. Mutually exclusive with contact_id.
+   */
+  deal_id?: string | null;
+  /**
+   * Deadline for the follow-up.
+   */
+  due_at?: string | null;
+  /**
+   * Optional follow-up details.
+   */
+  note?: string | null;
+  /**
+   * Home outlet for unlinked tasks.
+   */
+  outlet_id?: string | null;
+  /**
+   * Requested reminder time, on or before the deadline.
+   */
+  remind_at?: string | null;
+  /**
+   * Follow-up title.
+   */
+  title: string;
 }
 
 /**
@@ -965,6 +1105,13 @@ export type DelegatedAccessInactiveReason = "expired" | "idle" | "revoked" | (st
  */
 export interface DelegatedAccessUnsupportedDetails {
   contract_version: number;
+}
+
+export interface DismissContactDuplicateParam {
+  /**
+   * Reason for dismissing this candidate.
+   */
+  evidence: string;
 }
 
 export interface ExternalEventActor {
@@ -1189,7 +1336,7 @@ export interface RecordContactExternalEventParam {
   /**
    * Object of source event values, validated against the selected type. Maximum 16 KiB.
    */
-  data: Record<string, unknown> | null;
+  data: Record<string, unknown>;
   /**
    * Event identifier assigned by the source system.
    */
@@ -1271,9 +1418,83 @@ export interface ShareOutletContactParam {
   /**
    * Phone number of the existing contact.
    */
-  phone: string | null;
+  phone: string;
   reason: ContactOutletShareReason;
 }
+
+export interface Task {
+  /**
+   * Durable Agentic operation that created the task.
+   */
+  agent_operation_id?: string;
+  /**
+   * Agent execution that created the task.
+   */
+  agent_run_id?: string;
+  /**
+   * Assigned staff user.
+   */
+  assignee_user_id?: string;
+  /**
+   * When the task was completed.
+   */
+  completed_at?: string;
+  completed_by?: TaskActor;
+  /**
+   * Linked contact.
+   */
+  contact_id?: string;
+  /**
+   * Creation time.
+   */
+  create_at: string;
+  created_by: TaskActor;
+  /**
+   * Linked deal.
+   */
+  deal_id?: string;
+  /**
+   * Follow-up deadline.
+   */
+  due_at?: string;
+  /**
+   * Task identifier.
+   */
+  id: string;
+  /**
+   * Follow-up details.
+   */
+  note?: string;
+  /**
+   * Organization that owns the task.
+   */
+  organization_id: string;
+  /**
+   * Home outlet, when applicable.
+   */
+  outlet_id?: string;
+  /**
+   * Scheduled assignee reminder.
+   */
+  remind_at?: string;
+  status: TaskStatus;
+  /**
+   * Follow-up title.
+   */
+  title: string;
+  /**
+   * Last modification time.
+   */
+  update_at: string;
+}
+
+export interface TaskActor {
+  kind: ContactAuditActorKind;
+}
+
+export type TaskStatus = "cancelled" | "done" | "open" | (string & {});
+
+export type TaskStatusParam = "cancelled" | "done" | "open";
 
 /**
  * TotalMode selects whether a list response counts its rows.
@@ -1308,6 +1529,37 @@ export interface UpdateDealParam {
    */
   stage_id?: string;
   type?: SalesPipelineDealTypeParam | null;
+}
+
+export interface UpdateTaskParam {
+  /**
+   * New staff user ID or null to unassign.
+   */
+  assignee_user_id?: string | null;
+  /**
+   * New contact link or null to clear.
+   */
+  contact_id?: string | null;
+  /**
+   * Replacement deal link or null to clear it.
+   */
+  deal_id?: string | null;
+  /**
+   * Replacement deadline or null to clear it.
+   */
+  due_at?: string | null;
+  /**
+   * Replacement note or null to clear it.
+   */
+  note?: string | null;
+  /**
+   * New reminder time or null to clear.
+   */
+  remind_at?: string | null;
+  /**
+   * Replacement title.
+   */
+  title?: string;
 }
 
 /**

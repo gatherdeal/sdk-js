@@ -332,37 +332,26 @@ export const agentsUpdate = {
   "~types": undefined as unknown as { readonly args: [agentId: string, params: AgentUpdateParams | undefined, options: ConditionalRequestOptions]; readonly result: APIPromise<T.Agent> },
 } as const satisfies Operation<[agentId: string, params: AgentUpdateParams | undefined, options: ConditionalRequestOptions], APIPromise<T.Agent>, AgentUpdateErrorCode>;
 
-export type BroadcastSuppressionAddParams = T.AddBroadcastSuppressionsParam;
-export type BroadcastSuppressionAddResponse = {
-  /**
-   * Recipients added.
-   */
-  added: number;
-  /**
-   * Recipients skipped as duplicates.
-   */
-  duplicates: number;
-};
-export type BroadcastSuppressionAddErrorCode =
+export type BroadcastSuppressionDeleteErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "FORBIDDEN"
-  | "IDEMPOTENCY_KEY_CONFLICT"
-  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
-  | "VALIDATION_FAILED";
-export const broadcastSuppressionsAdd = {
-  id: "whatsapp.broadcast_suppressions.add",
-  method: "POST",
-  path: "/v1/broadcast-suppressions",
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND";
+export const broadcastSuppressionsDelete = {
+  id: "whatsapp.broadcast_suppressions.delete",
+  method: "DELETE",
+  path: "/v1/broadcast-suppressions/{suppression_id}",
+  positional: "suppression_id",
   parameters: [],
-  body: "required",
-  success: { status: 200, body: "json", required: ["added", "duplicates", "status"] },
-  result: { kind: "object" },
-  idempotency: "keyed",
+  body: "none",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -371,14 +360,13 @@ export const broadcastSuppressionsAdd = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "FORBIDDEN",
-    "IDEMPOTENCY_KEY_CONFLICT",
-    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
+    "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND",
   ],
-  "~types": undefined as unknown as { readonly args: [params: BroadcastSuppressionAddParams, options?: KeyedRequestOptions]; readonly result: APIPromise<BroadcastSuppressionAddResponse> },
-} as const satisfies Operation<[params: BroadcastSuppressionAddParams, options?: KeyedRequestOptions], APIPromise<BroadcastSuppressionAddResponse>, BroadcastSuppressionAddErrorCode>;
+  "~types": undefined as unknown as { readonly args: [suppressionId: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[suppressionId: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, BroadcastSuppressionDeleteErrorCode>;
 
 export type BroadcastSuppressionListParams = {
   /**
@@ -477,42 +465,6 @@ export const broadcastSuppressionsList = {
   ],
   "~types": undefined as unknown as { readonly args: [params?: BroadcastSuppressionListParams, options?: RequestOptions]; readonly result: PagePromise<T.BroadcastSuppression> },
 } as const satisfies Operation<[params?: BroadcastSuppressionListParams, options?: RequestOptions], PagePromise<T.BroadcastSuppression>, BroadcastSuppressionListErrorCode>;
-
-export type BroadcastSuppressionRemoveErrorCode =
-  | DelegatedAccessErrorCode
-  | "BAD_REQUEST"
-  | "CLIENT_UPGRADE_REQUIRED"
-  | "CONFLICT"
-  | "FORBIDDEN"
-  | "INTERNAL_ERROR"
-  | "UNAUTHORIZED"
-  | "VALIDATION_FAILED"
-  | "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND";
-export const broadcastSuppressionsRemove = {
-  id: "whatsapp.broadcast_suppressions.remove",
-  method: "DELETE",
-  path: "/v1/broadcast-suppressions/{suppression_id}",
-  positional: "suppression_id",
-  parameters: [],
-  body: "none",
-  success: { status: 204, body: "none", required: [] },
-  result: { kind: "void" },
-  idempotency: "safe",
-  authentication: "required",
-  organizationKeys: true,
-  errors: [
-    ...delegatedAccessCodes,
-    "BAD_REQUEST",
-    "CLIENT_UPGRADE_REQUIRED",
-    "CONFLICT",
-    "FORBIDDEN",
-    "INTERNAL_ERROR",
-    "UNAUTHORIZED",
-    "VALIDATION_FAILED",
-    "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND",
-  ],
-  "~types": undefined as unknown as { readonly args: [suppressionId: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[suppressionId: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, BroadcastSuppressionRemoveErrorCode>;
 
 export type BroadcastCancelErrorCode =
   | DelegatedAccessErrorCode
@@ -1195,7 +1147,7 @@ export type ChatMessageFeedListParams = {
   /**
    * The WhatsApp connection whose chat messages to list.
    */
-  agent_id?: string;
+  agent_id: string;
   /**
    * Return messages whose revision is above this one; 0 starts from the
    * beginning.
@@ -1239,7 +1191,7 @@ export const chatMessagesList = {
   method: "GET",
   path: "/v1/chat-messages",
   parameters: [
-    { member: "agent_id", name: "agent_id", in: "query", required: false, encoding: "scalar" },
+    { member: "agent_id", name: "agent_id", in: "query", required: true, encoding: "scalar" },
     { member: "after_rev", name: "after_rev", in: "query", required: false, encoding: "scalar" },
     { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
@@ -1260,8 +1212,8 @@ export const chatMessagesList = {
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_NOT_FOUND",
   ],
-  "~types": undefined as unknown as { readonly args: [params?: ChatMessageFeedListParams, options?: RequestOptions]; readonly result: APIPromise<ChatMessageFeedListResponse> },
-} as const satisfies Operation<[params?: ChatMessageFeedListParams, options?: RequestOptions], APIPromise<ChatMessageFeedListResponse>, ChatMessageFeedListErrorCode>;
+  "~types": undefined as unknown as { readonly args: [params: ChatMessageFeedListParams, options?: RequestOptions]; readonly result: APIPromise<ChatMessageFeedListResponse> },
+} as const satisfies Operation<[params: ChatMessageFeedListParams, options?: RequestOptions], APIPromise<ChatMessageFeedListResponse>, ChatMessageFeedListErrorCode>;
 
 export type ChatGetParams = {
   /**
@@ -1309,7 +1261,7 @@ export type ChatListParams = {
   /**
    * The agent whose chats to list.
    */
-  agent_id?: string;
+  agent_id: string;
   /**
    * Page number (1-based). Selects page mode; mutually exclusive with after
    * and before.
@@ -1361,7 +1313,7 @@ export const chatsList = {
   method: "GET",
   path: "/v1/chats",
   parameters: [
-    { member: "agent_id", name: "agent_id", in: "query", required: false, encoding: "scalar" },
+    { member: "agent_id", name: "agent_id", in: "query", required: true, encoding: "scalar" },
     { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
     { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
     { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
@@ -1407,8 +1359,8 @@ export const chatsList = {
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_NOT_FOUND",
   ],
-  "~types": undefined as unknown as { readonly args: [params?: ChatListParams, options?: RequestOptions]; readonly result: PagePromise<T.Chat> },
-} as const satisfies Operation<[params?: ChatListParams, options?: RequestOptions], PagePromise<T.Chat>, ChatListErrorCode>;
+  "~types": undefined as unknown as { readonly args: [params: ChatListParams, options?: RequestOptions]; readonly result: PagePromise<T.Chat> },
+} as const satisfies Operation<[params: ChatListParams, options?: RequestOptions], PagePromise<T.Chat>, ChatListErrorCode>;
 
 export type ChatMessageListParams = {
   /**
@@ -1441,6 +1393,11 @@ export type ChatMessageListParams = {
    */
   total?: T.TotalMode;
   /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+  /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
@@ -1467,6 +1424,7 @@ export const chatsMessagesList = {
     { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
     { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
@@ -1818,6 +1776,7 @@ export type MessageCreateErrorCode =
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_LOGGED_OUT"
   | "WHATSAPP_AGENT_NOT_READY"
   | "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED"
   | "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED"
@@ -1853,6 +1812,7 @@ export const messagesCreate = {
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_LOGGED_OUT",
     "WHATSAPP_AGENT_NOT_READY",
     "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED",
     "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED",

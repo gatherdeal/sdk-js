@@ -15,6 +15,8 @@ export const operations = {
     /**
      * Create an agent.
      *
+     * Creates a WhatsApp agent for the specified outlet and starts its pairing process. Use when setting up a new WhatsApp connection for an outlet.
+     *
      * Requires the permissions `whatsapp.agent.create`.
      *
      * Organization API keys are not accepted.
@@ -22,6 +24,8 @@ export const operations = {
     create: op.agentsCreate,
     /**
      * Delete an agent.
+     *
+     * Deletes a WhatsApp agent by ID and initiates background logout if its account is still linked. Use when retiring an agent and disconnecting its WhatsApp account.
      *
      * Requires the permissions `whatsapp.agent.delete`.
      *
@@ -31,6 +35,8 @@ export const operations = {
     /**
      * Get an agent.
      *
+     * Retrieves one WhatsApp agent by ID. Use when checking the details or connection status of a known agent.
+     *
      * Requires the permissions `whatsapp.agent.read`.
      *
      * Organization API keys are not accepted.
@@ -38,6 +44,8 @@ export const operations = {
     get: op.agentsGet,
     /**
      * List agents.
+     *
+     * Lists WhatsApp agents visible to the caller with their connection status. Use when finding an agent, or checking which agents are assigned to an outlet and connected.
      *
      * Requires the permissions `whatsapp.agent.read`.
      *
@@ -50,7 +58,9 @@ export const operations = {
       /**
        * Get an agent pairing.
        *
-       * Requires the permissions `whatsapp.agent.create`.
+       * Retrieves an agent's current WhatsApp pairing state, including a QR code or linking code when available. Use when linking a WhatsApp account or checking whether pairing has finished.
+       *
+       * Requires one of the permissions `whatsapp.agent.create`, `whatsapp.agent_pairing.read`.
        *
        * Organization API keys are not accepted.
        */
@@ -58,6 +68,8 @@ export const operations = {
     },
     /**
      * Update an agent.
+     *
+     * Changes or clears a WhatsApp agent's outlet assignment and returns the updated agent. Use when reassigning an agent or removing its outlet assignment.
      *
      * Requires the permissions `whatsapp.agent.update`.
      *
@@ -69,35 +81,29 @@ export const operations = {
   },
   broadcastSuppressions: {
     /**
-     * Add Broadcast Suppressions
+     * Delete a broadcast suppression.
      *
-     * Adds numbers to the organization's broadcast suppression list; broadcasts skip them from then on. A number already on the list is counted as a duplicate.
+     * Removes a number from the broadcast suppression list while leaving previously suppressed recipients suppressed. Use when allowing the number to receive future broadcasts.
      *
-     * Requires the permissions `whatsapp.broadcast.write`.
+     * Requires one of the permissions `whatsapp.broadcast.write`, `whatsapp.broadcast_suppression.delete`.
      */
-    add: op.broadcastSuppressionsAdd,
+    delete: op.broadcastSuppressionsDelete,
     /**
      * List broadcast suppressions.
      *
-     * Requires the permissions `whatsapp.broadcast.read`.
+     * Lists broadcast suppression entries visible to the caller, optionally filtered by phone number. Use when checking which numbers are excluded from broadcast delivery.
+     *
+     * Requires one of the permissions `whatsapp.broadcast.read`, `whatsapp.broadcast_suppression.read`.
      *
      * Use `for await` to iterate over all results.
      */
     list: op.broadcastSuppressionsList,
-    /**
-     * Delete Broadcast Suppression
-     *
-     * Removes a suppression entry. Recipients it already suppressed stay suppressed.
-     *
-     * Requires the permissions `whatsapp.broadcast.write`.
-     */
-    remove: op.broadcastSuppressionsRemove,
   },
   broadcasts: {
     /**
      * Cancel Broadcast
      *
-     * Cancels a broadcast in any state but completed, a draft included. Every recipient not yet sent becomes canceled; a send already in flight still settles.
+     * Cancels a broadcast, cancels pending recipients, and recalls sends still waiting to be handed to WhatsApp. Use when ending a broadcast early or discarding a draft.
      *
      * Requires the permissions `whatsapp.broadcast.write`.
      */
@@ -105,17 +111,23 @@ export const operations = {
     /**
      * Create a broadcast.
      *
-     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.create`.
+     * Creates a draft WhatsApp broadcast with the supplied message content and delivery settings. Use when preparing a broadcast before adding recipients and starting delivery.
+     *
+     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.send`.
      */
     create: op.broadcastsCreate,
     /**
      * Get a broadcast.
+     *
+     * Retrieves a broadcast by ID with its configuration, status, and recipient counts. Use when checking the settings or delivery progress of a known broadcast.
      *
      * Requires the permissions `whatsapp.broadcast.read`.
      */
     get: op.broadcastsGet,
     /**
      * List broadcasts.
+     *
+     * Lists broadcasts visible to the caller, optionally filtered by status. Use when finding a draft or reviewing broadcasts by delivery state.
      *
      * Requires the permissions `whatsapp.broadcast.read`.
      *
@@ -125,7 +137,7 @@ export const operations = {
     /**
      * Pause Broadcast
      *
-     * Pauses a scheduled or running broadcast. Messages not yet handed to WhatsApp are recalled and their recipients wait again.
+     * Pauses a scheduled or running broadcast and recalls sends still waiting to be handed to WhatsApp. Use when temporarily suspending broadcast delivery while allowing in-flight sends to finish.
      *
      * Requires the permissions `whatsapp.broadcast.write`.
      */
@@ -134,13 +146,15 @@ export const operations = {
       /**
        * Add Broadcast Recipients
        *
-       * Adds recipients to a draft broadcast. A number the broadcast already has is counted as a duplicate (the first wins) and not added again.
+       * Adds recipients to a draft broadcast and returns counts of additions and skipped duplicates. Use when building the recipient list before the broadcast starts.
        *
        * Requires the permissions `whatsapp.broadcast.write`.
        */
       add: op.broadcastsRecipientsAdd,
       /**
        * List broadcast recipients.
+       *
+       * Lists recipients of a broadcast with optional filters for status, sender agent, and phone number. Use when checking who is included or how delivery is progressing for specific recipients.
        *
        * Requires the permissions `whatsapp.broadcast.read`.
        *
@@ -150,7 +164,7 @@ export const operations = {
       /**
        * Delete Broadcast Recipient
        *
-       * Removes a recipient from a draft broadcast.
+       * Removes a recipient from a draft broadcast. Use when taking a recipient off the list before the broadcast starts.
        *
        * Requires the permissions `whatsapp.broadcast.write`.
        */
@@ -159,23 +173,25 @@ export const operations = {
     /**
      * Resume Broadcast
      *
-     * Resumes a paused broadcast; it becomes scheduled or running again. A sender that is no longer usable is marked lost.
+     * Returns a paused broadcast to scheduled or running status and marks unavailable senders as lost. Use when continuing delivery after a broadcast has been paused.
      *
-     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.create`.
+     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.send`.
      */
     resume: op.broadcastsResume,
     /**
      * Start Broadcast
      *
-     * Starts a draft broadcast: it becomes scheduled until not_before, then running. Content, senders and recipients cannot change afterwards.
+     * Moves a draft broadcast to scheduled or running status and locks its content, senders, and recipient list. Use when starting delivery for a broadcast with its content, senders, and recipients ready.
      *
-     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.create`.
+     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.send`.
      */
     start: op.broadcastsStart,
     /**
      * Update a broadcast.
      *
-     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.create`.
+     * Updates the supplied settings of a draft broadcast and returns the updated broadcast. Use when changing content, sender agents, or delivery settings before sending starts.
+     *
+     * Requires the permissions `whatsapp.broadcast.write`, `whatsapp.message.send`.
      */
     update: op.broadcastsUpdate,
   },
@@ -183,13 +199,17 @@ export const operations = {
     /**
      * Get a chat message.
      *
-     * Requires one of the permissions `whatsapp.inbound.read`, `whatsapp.message.read`.
+     * Retrieves one WhatsApp chat message record by ID. Use when checking the content or details of a known chat message.
+     *
+     * Requires one of the permissions `whatsapp.chat.read`, `whatsapp.chat_message.read`, `whatsapp.message.read`.
      */
     get: op.chatMessagesGet,
     /**
      * List chat message feeds.
      *
-     * Requires one of the permissions `whatsapp.inbound.read`, `whatsapp.message.read`.
+     * Returns an agent's visible chat message records after a given revision, including updates and records marked as merged. Use when keeping a local copy of an agent's chat messages in sync.
+     *
+     * Requires one of the permissions `whatsapp.chat.read`, `whatsapp.chat_message.read`, `whatsapp.message.read`.
      */
     list: op.chatMessagesList,
   },
@@ -197,13 +217,17 @@ export const operations = {
     /**
      * Get a chat.
      *
-     * Requires the permissions `whatsapp.inbound.read`.
+     * Retrieves one WhatsApp chat by ID. Use when checking the details of a known conversation.
+     *
+     * Requires the permissions `whatsapp.chat.read`.
      */
     get: op.chatsGet,
     /**
      * List chats.
      *
-     * Requires the permissions `whatsapp.inbound.read`.
+     * Lists WhatsApp chats for a given agent that are visible to the caller. Use when finding a conversation associated with a known agent.
+     *
+     * Requires the permissions `whatsapp.chat.read`.
      *
      * Use `for await` to iterate over all results.
      */
@@ -212,7 +236,9 @@ export const operations = {
       /**
        * List chat messages.
        *
-       * Requires one of the permissions `whatsapp.inbound.read`, `whatsapp.message.read`.
+       * Lists messages visible to the caller in one WhatsApp chat. Use when reviewing the message history of a known conversation.
+       *
+       * Requires one of the permissions `whatsapp.chat.read`, `whatsapp.chat_message.read`, `whatsapp.message.read`.
        *
        * Use `for await` to iterate over all results.
        */
@@ -223,25 +249,33 @@ export const operations = {
     /**
      * Create a message template.
      *
-     * Requires the permissions `whatsapp.template.write`.
+     * Creates a reusable message template with parameter definitions and text variants. Use when saving wording and placeholders for future WhatsApp messages.
+     *
+     * Requires the permissions `whatsapp.message_template.write`.
      */
     create: op.messageTemplatesCreate,
     /**
      * Delete a message template.
      *
-     * Requires the permissions `whatsapp.template.delete`.
+     * Deletes a saved message template by ID. Use when removing a template that is no longer needed.
+     *
+     * Requires the permissions `whatsapp.message_template.delete`.
      */
     delete: op.messageTemplatesDelete,
     /**
      * Get a message template.
      *
-     * Requires one of the permissions `whatsapp.message.create`, `whatsapp.template.read`.
+     * Retrieves a message template by ID with its parameter definitions and text variants. Use when checking the inputs or wording of a known template.
+     *
+     * Requires one of the permissions `whatsapp.message.send`, `whatsapp.message_template.read`.
      */
     get: op.messageTemplatesGet,
     /**
      * List message templates.
      *
-     * Requires one of the permissions `whatsapp.message.create`, `whatsapp.template.read`.
+     * Lists message templates visible to the caller, optionally filtered by name prefix. Use when finding a reusable template by name.
+     *
+     * Requires one of the permissions `whatsapp.message.send`, `whatsapp.message_template.read`.
      *
      * Use `for await` to iterate over all results.
      */
@@ -249,13 +283,17 @@ export const operations = {
     /**
      * Preview Message Template
      *
-     * Requires one of the permissions `whatsapp.message.create`, `whatsapp.template.read`.
+     * Renders every variant of a saved message template with the supplied parameter values and flags text that exceeds the message length limit. Use when checking the rendered wording and length before sending.
+     *
+     * Requires one of the permissions `whatsapp.message.send`, `whatsapp.message_template.read`.
      */
     preview: op.messageTemplatesPreview,
     /**
      * Replace Message Template
      *
-     * Requires the permissions `whatsapp.template.write`.
+     * Replaces a message template's settings, parameter definitions, and complete set of text variants. Use when revising a saved template, including removing variants omitted from the replacement.
+     *
+     * Requires the permissions `whatsapp.message_template.write`.
      */
     replace: op.messageTemplatesReplace,
   },
@@ -263,17 +301,23 @@ export const operations = {
     /**
      * Create a message.
      *
-     * Requires the permissions `whatsapp.message.create`.
+     * Submits a WhatsApp text or template message, reply, reaction, edit, or revocation for delivery to one recipient and returns the outbound message record with its ID. Use when sending or replying to a message, reacting to a message, or editing or revoking a message sent by the agent.
+     *
+     * Requires the permissions `whatsapp.message.send`.
      */
     create: op.messagesCreate,
     /**
      * Get a message.
+     *
+     * Retrieves one outbound WhatsApp message record by ID. Use when checking the status or details of a known message.
      *
      * Requires the permissions `whatsapp.message.read`.
      */
     get: op.messagesGet,
     /**
      * List messages.
+     *
+     * Lists outbound WhatsApp message records visible to the caller, including pending and failed sends. Use when reviewing outbound messages by agent, recipient, status or creation time.
      *
      * Requires the permissions `whatsapp.message.read`.
      *

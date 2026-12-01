@@ -16,6 +16,11 @@ export const problems = {
   CRM_CONTACT_EXTERNAL_EVENT_CONFLICT: { status: 409, retryable: false },
   CRM_CONTACT_LOG_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_MASTER_OUTLET_MISSING: { status: 422, retryable: false },
+  CRM_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into_id: ["string"] } },
+  CRM_CONTACT_MERGE_ACCOUNT_CONFLICT: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_IN_PROGRESS: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_KIND_MISMATCH: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED: { status: 409, retryable: false },
   CRM_CONTACT_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_OUTLET_REQUIRED: { status: 422, retryable: false },
   CRM_CONTACT_PHONE_NOT_FOUND: { status: 404, retryable: false },
@@ -38,6 +43,8 @@ export const problems = {
   CRM_SALES_PIPELINE_NOT_FOUND: { status: 404, retryable: false },
   CRM_SALES_PIPELINE_STAGE_LIMIT: { status: 422, retryable: false, details: { expansion: ["string"], limit: ["number"] } },
   CRM_SALES_PIPELINE_STAGE_NOT_FOUND: { status: 404, retryable: false },
+  CRM_TASK_INVALID_STATE: { status: 409, retryable: false },
+  CRM_TASK_NOT_FOUND: { status: 404, retryable: false },
   [delegatedAccessCodes[0]]: { status: 403, retryable: false, details: { reason: ["string"] } },
   [delegatedAccessCodes[1]]: { status: 401, retryable: false, details: { reason: ["string"] } },
   [delegatedAccessCodes[2]]: { status: 403, retryable: false, details: { reason: ["string"] } },
@@ -60,6 +67,7 @@ export const problems = {
   IDEMPOTENCY_KEY_CONFLICT: { status: 409, retryable: false },
   IDEMPOTENCY_KEY_REQUIRED: { status: 400, retryable: false },
   INTERNAL_ERROR: { status: 500, retryable: false },
+  NOT_FOUND: { status: 404, retryable: false },
   PAGINATION_CURSOR_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
   PAGINATION_PARAMS_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
   PRECONDITION_FAILED: { status: 412, retryable: false },
@@ -77,6 +85,7 @@ export type ProblemDetails = {
   BATCH_REJECTED: T.BatchRejectedDetails;
   CLIENT_UPGRADE_REQUIRED: T.ClientUpgradeRequiredDetails;
   CRM_CONTACT_EXPANSION_LIMIT: T.ContactExpansionLimitDetails;
+  CRM_CONTACT_MERGED: T.ContactMergedDetails;
   CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE: T.ContactPhoneOccupiedShareAvailableDetails;
   CRM_CONTACT_TAG_GROUP_CONFLICT: T.ContactTagGroupConflictDetails;
   CRM_SALES_PIPELINE_STAGE_LIMIT: T.SalesPipelineStageLimitDetails;
