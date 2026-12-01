@@ -8,17 +8,6 @@ export interface AddBroadcastRecipientsParam {
   recipients: BroadcastRecipientParam[];
 }
 
-export interface AddBroadcastSuppressionsParam {
-  /**
-   * Free-text note stored with every added number.
-   */
-  note?: string;
-  /**
-   * Up to 1000 numbers; a number already on the list is a duplicate.
-   */
-  to: Array<string | null>;
-}
-
 /**
  * A WhatsApp connection used to send messages.
  */
@@ -223,6 +212,36 @@ export type AgentStatus = "error" | "exiting" | "initializing" | "logged_out" | 
  * the wait for connection capacity expired.
  */
 export type AgentStopReason = "EXIT_COMMAND_RECEIVED" | "LOGGED_OUT" | "NATS_CONNECTION_CLOSED" | "PAIRING_FAILED" | "PAIRING_TIMEOUT" | "SHUTDOWN" | "UNKNOWN_ERROR" | "WHATSAPP_CONNECTION_TIMEOUT" | "WHATSAPP_RECONNECTION_TIMEOUT" | "WHATSAPP_TERMINAL_FAILURE" | "capacity_timeout" | (string & {});
+
+export interface BatchCreateBroadcastSuppressionItem {
+  /**
+   * Note recorded when the number is first added.
+   */
+  note?: string;
+  /**
+   * Phone number to exclude from broadcast delivery.
+   */
+  to: string;
+}
+
+export interface BatchCreateBroadcastSuppressionResult {
+  /**
+   * ID of the suppression created for the corresponding input item.
+   */
+  id: string;
+}
+
+/**
+ * BatchRejectedDetails are the details of BATCH_REJECTED.
+ */
+export interface BatchRejectedDetails {
+  /**
+   * Complete is true when errors lists every item the owner found failing,
+   * false when the list is partial (a write-time failure or the size
+   * budget). Every index not listed is uncommitted with validity unknown.
+   */
+  complete: boolean;
+}
 
 export interface Broadcast {
   affinity_fallback: BroadcastAffinityFallback;
@@ -1565,6 +1584,17 @@ export interface CreateBroadcastParam {
    * Default 500, at most 2000.
    */
   sender_daily_limit?: number;
+}
+
+export interface CreateBroadcastSuppressionParam {
+  /**
+   * Note recorded when the number is first added.
+   */
+  note?: string;
+  /**
+   * Phone number to exclude from broadcast delivery.
+   */
+  to: string;
 }
 
 export type CreateMessageParam = {

@@ -95,6 +95,12 @@ const pairing = await userClient.whatsapp.agents.pairing.get({ agent_id: "agent-
 const broadcast = await client.whatsapp.broadcasts.cancel("broadcast-id");
 ```
 
+Add a single phone number to your organization's broadcast suppression list.
+
+```ts
+await client.whatsapp.broadcastSuppressions.create({ to: "+12025550126" });
+```
+
 ## Results
 
 Await a call to get its typed result. Resource, parameter, and operation-specific
