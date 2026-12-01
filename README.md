@@ -137,8 +137,8 @@ console.log(revision);
 **Batch receipts**
 
 ```ts
-const { results } = await client.whatsapp.broadcastSuppressions.batchCreate({
-  items: [{ to: "+12025550126" }],
+const { results } = await client.crm.contacts.batchCreate({
+  items: [{ kind: "personal", name: "Alex Tan", phone: "+12025550126" }],
 });
 for (const result of results) console.log(result.id);
 ```
