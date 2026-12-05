@@ -287,6 +287,22 @@ export const operations = {
      */
     update: op.contactsUpdate,
   },
+  dealFields: {
+    /**
+     * Update a deal field.
+     *
+     * Changes a deal's priority, type and remark. If-Match must carry the revision from the deal's latest read; a stale revision fails with 412 and the caller rereads the deal before retrying. Values equal to the stored ones change nothing.
+     *
+     * Deprecated: since 2026-11-25; use `crm.deals.update` instead.
+     *
+     * Requires the permissions `crm.deal.read`, `crm.deal.write`.
+     *
+     * Pass the revision from `crm.deals.get` as the `ifMatch` request option. A stale revision fails with `PRECONDITION_FAILED`: read again, reapply the change, and retry.
+     *
+     * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+     */
+    update: op.dealFieldsUpdate,
+  },
   dealSnapshots: {
     /**
      * List deal snapshots.
@@ -326,6 +342,20 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.dealsList,
+    /**
+     * Move Deal Stage
+     *
+     * Moves a deal to another stage of its current pipeline. If-Match must carry the revision from the deal's latest read; a stale revision fails with 412 and the caller rereads the deal before retrying. Moving to the current stage changes nothing.
+     *
+     * Deprecated: since 2026-11-25; use `crm.deals.update` instead.
+     *
+     * Requires the permissions `crm.deal.read`, `crm.deal.write`.
+     *
+     * Pass the revision from `crm.deals.get` as the `ifMatch` request option. A stale revision fails with `PRECONDITION_FAILED`: read again, reapply the change, and retry.
+     *
+     * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+     */
+    moveStage: op.dealsMoveStage,
     /**
      * Update a deal.
      *

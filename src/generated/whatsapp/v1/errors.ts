@@ -59,6 +59,7 @@ export const problems = {
   WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED: { status: 409, retryable: false },
   WHATSAPP_MESSAGE_TARGET_NOT_FOUND: { status: 404, retryable: false, details: { target_id: ["string"] } },
   WHATSAPP_MESSAGE_TARGET_NOT_SENT: { status: 409, retryable: false, details: { target_id: ["string"] } },
+  WHATSAPP_RECIPIENT_SUPPRESSED: { status: 409, retryable: false },
   WHATSAPP_REGISTRATION_QUEUE_FULL: { status: 503, retryable: true },
   WHATSAPP_SENDER_AGENT_NOT_FOUND: { status: 404, retryable: false },
   WHATSAPP_SYSTEM_AGENT_UNASSIGNABLE: { status: 409, retryable: false },
