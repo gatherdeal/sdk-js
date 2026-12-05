@@ -1182,6 +1182,13 @@ export interface KeyedAcknowledgment {
   id: string;
 }
 
+export interface MoveDealStageParam {
+  /**
+   * Target stage; it must belong to the deal's current pipeline.
+   */
+  stage_id: string;
+}
+
 /**
  * Operator represents a comparison operator used in a filter Rule.
  */
@@ -1352,6 +1359,16 @@ export interface RecordContactExternalEventParam {
   type_key: string;
 }
 
+/**
+ * ReferenceNotFoundDetails locates a failed reference supplied in the request.
+ */
+export interface ReferenceNotFoundDetails {
+  /**
+   * JSON pointer fragment locating the unavailable reference in the request body.
+   */
+  pointer?: string;
+}
+
 export interface ResolveOutletContactParam {
   /**
    * Primary email for a new contact.
@@ -1436,6 +1453,7 @@ export interface Task {
    * Assigned staff user.
    */
   assignee_user_id?: string;
+  capabilities: TaskCapabilities;
   /**
    * When the task was completed.
    */
@@ -1493,6 +1511,21 @@ export interface TaskActor {
   kind: ContactAuditActorKind;
 }
 
+/**
+ * TaskCapabilities exposes the update authorization shared by editing and
+ * status transitions. Lifecycle checks still apply.
+ */
+export interface TaskCapabilities {
+  /**
+   * Whether the caller is authorized to edit or change the status of this task.
+   */
+  can_update: boolean;
+  /**
+   * Identifier of the task this decision applies to.
+   */
+  id: string;
+}
+
 export type TaskStatus = "cancelled" | "done" | "open" | (string & {});
 
 export type TaskStatusParam = "cancelled" | "done" | "open";
@@ -1512,6 +1545,19 @@ export interface UpdateContactTagGroupParam {
    * New sort order.
    */
   sort?: number;
+}
+
+/**
+ * An omitted field keeps its value and null clears it. A remark keeps 1 to 500
+ * characters after trimming each line.
+ */
+export interface UpdateDealFieldsParam {
+  priority?: SalesPipelineDealPriorityParam | null;
+  /**
+   * Deal remark; null clears it.
+   */
+  remark?: string | null;
+  type?: SalesPipelineDealTypeParam | null;
 }
 
 /**

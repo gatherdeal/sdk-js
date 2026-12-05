@@ -1,11 +1,72 @@
 {
   "format_version": 1,
-  "set": "sha256:46dfcd001ca2c4af0300d6fbdb607dc8f84342d0182a98a8c429db5efb77fe6f",
+  "set": "sha256:10ec349a1b46cdbd8b748540b22dc7c3d06ddd6a87761e7e0a7b64a8d68089b1",
   "services": [
+    {
+      "service": "agentic",
+      "version": "v1",
+      "contract_sha256": "6b82eed576572d3c55157efea94a7d0fb8513747a7eaf9dcc5303a2efb5e95a5",
+      "public_ids": [
+        "agentic.agent_activity_metrics.get",
+        "agentic.agent_activity_metrics.turns.list",
+        "agentic.agent_bindings.effective_config.get",
+        "agentic.agent_bindings.list",
+        "agentic.agent_changesets.create",
+        "agentic.agent_changesets.discard",
+        "agentic.agent_changesets.get",
+        "agentic.agent_changesets.items.get",
+        "agentic.agent_changesets.items.list",
+        "agentic.agent_changesets.list",
+        "agentic.agent_changesets.prepare",
+        "agentic.agent_changesets.publish",
+        "agentic.agent_changesets.put_instruction",
+        "agentic.agent_changesets.put_knowledge_entry",
+        "agentic.agent_changesets.put_skill",
+        "agentic.agent_changesets.remove_item",
+        "agentic.agent_changesets.resume_publish",
+        "agentic.agent_changesets.rollback",
+        "agentic.agent_executions.get",
+        "agentic.agent_executions.list",
+        "agentic.agent_executions.trace.get",
+        "agentic.agent_instructions.get",
+        "agentic.agent_instructions.list",
+        "agentic.agent_sessions.list",
+        "agentic.agent_simulations.cancel_turn",
+        "agentic.agent_simulations.get",
+        "agentic.agent_simulations.list",
+        "agentic.agent_simulations.send",
+        "agentic.agent_simulations.start",
+        "agentic.agent_skills.get",
+        "agentic.agent_skills.list",
+        "agentic.agent_steps.get",
+        "agentic.ai_staff.get",
+        "agentic.ai_staff.list",
+        "agentic.knowledge_entries.create",
+        "agentic.knowledge_entries.delete",
+        "agentic.knowledge_entries.get",
+        "agentic.knowledge_entries.list",
+        "agentic.knowledge_entries.publish",
+        "agentic.knowledge_entries.reindex",
+        "agentic.knowledge_entries.search",
+        "agentic.knowledge_entries.unpublish",
+        "agentic.knowledge_entries.update",
+        "agentic.knowledge_entry_revisions.get",
+        "agentic.knowledge_entry_revisions.list",
+        "agentic.knowledge_entry_revisions.restore",
+        "agentic.knowledge_index.get",
+        "agentic.knowledge_publications.get",
+        "agentic.knowledge_publications.list",
+        "agentic.knowledge_topics.create",
+        "agentic.knowledge_topics.delete",
+        "agentic.knowledge_topics.get",
+        "agentic.knowledge_topics.list",
+        "agentic.knowledge_topics.update"
+      ]
+    },
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "5a384233e2cd49e957b5439206c1b200fe3aabe10d811ee44a78102e9b5b0053",
+      "contract_sha256": "0bc6e07c04c5584842976485d3409bba1ad671099eb59f1afca59c6a00107577",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
         "crm.contact_duplicates.list",
@@ -37,10 +98,12 @@
         "crm.contacts.get",
         "crm.contacts.list",
         "crm.contacts.update",
+        "crm.deal_fields.update",
         "crm.deal_snapshots.list",
         "crm.deals.create",
         "crm.deals.get",
         "crm.deals.list",
+        "crm.deals.move_stage",
         "crm.deals.update",
         "crm.events.subscribe",
         "crm.sales_pipelines.list",
@@ -56,7 +119,7 @@
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "7e71058f26a58101a79d22512171106a422e81dc920bc83d990a2344b7095248",
+      "contract_sha256": "463a656997bbf0aac907632ea9c9850d35cd8f8d413fed97ba50e658718cb279",
       "public_ids": [
         "identity.outlets.get",
         "identity.outlets.list"
@@ -65,7 +128,7 @@
     {
       "service": "whatsapp",
       "version": "v1",
-      "contract_sha256": "276e1df13ecfa7cdad8dd996765ec750f482cd908ce7e5c59bbc5a7c724087bb",
+      "contract_sha256": "9d8ebb61749c156d49e101a381f9cb9446cc08bed11b482d56e9496c15f497a8",
       "public_ids": [
         "whatsapp.agents.create",
         "whatsapp.agents.delete",
@@ -101,30 +164,52 @@
         "whatsapp.message_templates.replace",
         "whatsapp.messages.create",
         "whatsapp.messages.get",
-        "whatsapp.messages.list"
+        "whatsapp.messages.list",
+        "whatsapp.messages.preview_sender",
+        "whatsapp.messages.send_text"
       ]
     }
   ],
   "files": [
     {
+      "path": "agentic/v1/errors.ts",
+      "sha256": "5948283d1220162bf001db5e4966b7c3fa017f170b4696d05527ef5c3ff3bc8a",
+      "size": 9900
+    },
+    {
+      "path": "agentic/v1/index.ts",
+      "sha256": "591d1383b0333210aff1ab3544cb2f719e3c53f6a1428c0e71b0b0128745f80a",
+      "size": 17900
+    },
+    {
+      "path": "agentic/v1/operations.ts",
+      "sha256": "13565ca19edcfe9ce7350515e406ff219e9a0f505d929ec04da94ab3dc754873",
+      "size": 145557
+    },
+    {
+      "path": "agentic/v1/types.ts",
+      "sha256": "5e211c3018d3d1ab4fc3236489c6e1d435d8df1b8f698f2a7ac81cca016a8e7e",
+      "size": 87623
+    },
+    {
       "path": "crm/v1/errors.ts",
-      "sha256": "1293e22592290f737be96c08f5bb99aaacef0b7bb06718e97d38375c2f5c9203",
-      "size": 7954
+      "sha256": "5e32a19e7137f274e26ab124f490bda708e81436313147654fcd2e11784c06cb",
+      "size": 8238
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "7db57cf600f76a982ddc46512099710c688e583d92bd3c9379e62b3007871abf",
-      "size": 15531
+      "sha256": "2340eacdebe51377a11dbac4740d63452529d59b419406c6b118fd3fa7834b9b",
+      "size": 17042
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "0d62a5a0b3bfb270e1e7fd01a863c8800cb9c6867382df6a6600686d71c17505",
-      "size": 104105
+      "sha256": "f6308a5f240bffa5aba9fd34183a8d77abc67ee71982eafae32acdd862d43113",
+      "size": 109070
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "89c782824baa0085b25710ce102e07eee70051793a3f1264065db03253c7b951",
-      "size": 37015
+      "sha256": "1fa43640a6c59a40876e1d1ac38afd810cb1f3c4c2804a47d4993f95e7de9521",
+      "size": 38149
     },
     {
       "path": "identity/v1/errors.ts",
@@ -153,23 +238,23 @@
     },
     {
       "path": "whatsapp/v1/errors.ts",
-      "sha256": "4af7e1c1b6cafa087ac624693b481b919761ab70cf315381903fd3c27ec11d3b",
-      "size": 8465
+      "sha256": "561d7c48ffc4a12244834e6e5bbedc46f6f9a5016f42937ecce3fe1e828c653e",
+      "size": 8533
     },
     {
       "path": "whatsapp/v1/index.ts",
-      "sha256": "cd08e2fc27262730e24dc5164a51769be5e445d90138be0593e5643ce3df9482",
-      "size": 13358
+      "sha256": "e443642b566e12f0f5f7629c4d27048d317cf751cc893f54764eb2107fce5147",
+      "size": 13939
     },
     {
       "path": "whatsapp/v1/operations.ts",
-      "sha256": "e2dbe0b7d43755020b8dd0996446dfbdcccf9d224e15c0eb2526d8786d810e5a",
-      "size": 71640
+      "sha256": "c5a40ca7a5716899ef0d2297030be17662de0ac1c122c3b9eb1d736c045fb35b",
+      "size": 76169
     },
     {
       "path": "whatsapp/v1/types.ts",
-      "sha256": "93a4c1d42a1eb5b024b9b4674274f17256bb5cbd495f55c059d526bc8414868d",
-      "size": 67713
+      "sha256": "0b71ab7d7366fc5bd136b74872ff6d8b9ad929320b850dbc3367515815ee0a82",
+      "size": 68568
     }
   ]
 }

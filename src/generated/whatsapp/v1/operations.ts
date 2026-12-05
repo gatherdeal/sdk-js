@@ -570,6 +570,8 @@ export type BroadcastCancelErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
@@ -593,6 +595,8 @@ export const broadcastsCancel = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -789,6 +793,8 @@ export type BroadcastPauseErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
@@ -812,6 +818,8 @@ export const broadcastsPause = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -1061,6 +1069,8 @@ export type BroadcastResumeErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
@@ -1087,6 +1097,8 @@ export const broadcastsResume = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -1109,6 +1121,8 @@ export type BroadcastStartErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
@@ -1137,6 +1151,8 @@ export const broadcastsStart = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -1161,6 +1177,8 @@ export type BroadcastUpdateErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
@@ -1188,6 +1206,8 @@ export const broadcastsUpdate = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -2095,3 +2115,115 @@ export const messagesList = {
   ],
   "~types": undefined as unknown as { readonly args: [params?: MessageListParams, options?: RequestOptions]; readonly result: PagePromise<T.Message> },
 } as const satisfies Operation<[params?: MessageListParams, options?: RequestOptions], PagePromise<T.Message>, MessageListErrorCode>;
+
+export type MessagePreviewSenderParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type MessagePreviewSenderErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_LOGGED_OUT"
+  | "WHATSAPP_AGENT_NOT_READY"
+  | "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED"
+  | "WHATSAPP_SENDER_AGENT_NOT_FOUND";
+export const messagesPreviewSender = {
+  id: "whatsapp.messages.preview_sender",
+  method: "POST",
+  path: "/v1/agents/{agent_id}/preview-sender",
+  positional: "agent_id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["sender", "status"] },
+  result: { kind: "resource", key: "sender" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_LOGGED_OUT",
+    "WHATSAPP_AGENT_NOT_READY",
+    "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",
+    "WHATSAPP_SENDER_AGENT_NOT_FOUND",
+  ],
+  "~types": undefined as unknown as { readonly args: [agentId: string, params?: MessagePreviewSenderParams, options?: RequestOptions]; readonly result: APIPromise<T.SenderBrief> },
+} as const satisfies Operation<[agentId: string, params?: MessagePreviewSenderParams, options?: RequestOptions], APIPromise<T.SenderBrief>, MessagePreviewSenderErrorCode>;
+
+export type MessageSendTextParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.SendAgentTextParam;
+export type MessageSendTextResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type MessageSendTextErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_LOGGED_OUT"
+  | "WHATSAPP_AGENT_NOT_READY"
+  | "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED"
+  | "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED"
+  | "WHATSAPP_RECIPIENT_SUPPRESSED"
+  | "WHATSAPP_SENDER_AGENT_NOT_FOUND";
+export const messagesSendText = {
+  id: "whatsapp.messages.send_text",
+  method: "POST",
+  path: "/v1/agents/{agent_id}/send-text",
+  positional: "agent_id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 202, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_LOGGED_OUT",
+    "WHATSAPP_AGENT_NOT_READY",
+    "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED",
+    "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",
+    "WHATSAPP_RECIPIENT_SUPPRESSED",
+    "WHATSAPP_SENDER_AGENT_NOT_FOUND",
+  ],
+  "~types": undefined as unknown as { readonly args: [agentId: string, params: MessageSendTextParams, options?: KeyedRequestOptions]; readonly result: APIPromise<MessageSendTextResponse> },
+} as const satisfies Operation<[agentId: string, params: MessageSendTextParams, options?: KeyedRequestOptions], APIPromise<MessageSendTextResponse>, MessageSendTextErrorCode>;
