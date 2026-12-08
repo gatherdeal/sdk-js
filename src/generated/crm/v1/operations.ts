@@ -2085,6 +2085,77 @@ export const contactsUpdate = {
   "~types": undefined as unknown as { readonly args: [id: string, params?: ContactUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
 } as const satisfies Operation<[id: string, params?: ContactUpdateParams, options?: RequestOptions], APIPromise<void>, ContactUpdateErrorCode>;
 
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export type DealFieldUpdateParams = {
+  /**
+   * Deal identifier.
+   */
+  id: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.UpdateDealFieldsParam;
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export type DealFieldUpdateResponse = {
+  /**
+   * The deal's revision after the request, for the next If-Match.
+   */
+  revision: string;
+};
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export type DealFieldUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PRECONDITION_FAILED"
+  | "PRECONDITION_REQUIRED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export const dealFieldsUpdate = {
+  id: "crm.deal_fields.update",
+  method: "PATCH",
+  path: "/v1/deals/{id}/fields",
+  parameters: [
+    { member: "id", name: "id", in: "path", required: true, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["revision", "status"] },
+  result: { kind: "object" },
+  idempotency: "safe",
+  conditional: { read: "crm.deals.get" },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PRECONDITION_FAILED",
+    "PRECONDITION_REQUIRED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: DealFieldUpdateParams, options: ConditionalRequestOptions]; readonly result: APIPromise<DealFieldUpdateResponse> },
+} as const satisfies Operation<[params: DealFieldUpdateParams, options: ConditionalRequestOptions], APIPromise<DealFieldUpdateResponse>, DealFieldUpdateErrorCode>;
+
 export type DealSnapshotListParams = {
   /**
    * Page number (1-based). Selects page mode; mutually exclusive with after
@@ -2194,8 +2265,11 @@ export type DealCreateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_DEAL_CONTACT_NOT_FOUND"
   | "CRM_DEAL_CURRENCY_INVALID"
   | "CRM_DEAL_OUTLET_REQUIRED"
+  | "CRM_FILE_NOT_FOUND"
+  | "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
@@ -2223,8 +2297,11 @@ export const dealsCreate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_DEAL_CONTACT_NOT_FOUND",
     "CRM_DEAL_CURRENCY_INVALID",
     "CRM_DEAL_OUTLET_REQUIRED",
+    "CRM_FILE_NOT_FOUND",
+    "CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
     "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",
@@ -2399,6 +2476,81 @@ export const dealsList = {
   "~types": undefined as unknown as { readonly args: [params?: DealListParams, options?: RequestOptions]; readonly result: PagePromise<T.DealSummary> },
 } as const satisfies Operation<[params?: DealListParams, options?: RequestOptions], PagePromise<T.DealSummary>, DealListErrorCode>;
 
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export type DealMoveStageParams = {
+  /**
+   * Deal identifier.
+   */
+  id: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.MoveDealStageParam;
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export type DealMoveStageResponse = {
+  /**
+   * The deal's revision after the request, for the next If-Match.
+   */
+  revision: string;
+};
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export type DealMoveStageErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "CRM_SALES_PIPELINE_NOT_FOUND"
+  | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PRECONDITION_FAILED"
+  | "PRECONDITION_REQUIRED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/**
+ * @deprecated Deprecated since 2026-11-25. Use `crm.deals.update` instead.
+ */
+export const dealsMoveStage = {
+  id: "crm.deals.move_stage",
+  method: "PUT",
+  path: "/v1/deals/{id}/stage",
+  parameters: [
+    { member: "id", name: "id", in: "path", required: true, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["revision", "status"] },
+  result: { kind: "object" },
+  idempotency: "safe",
+  conditional: { read: "crm.deals.get" },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "CRM_SALES_PIPELINE_NOT_FOUND",
+    "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PRECONDITION_FAILED",
+    "PRECONDITION_REQUIRED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: DealMoveStageParams, options: ConditionalRequestOptions]; readonly result: APIPromise<DealMoveStageResponse> },
+} as const satisfies Operation<[params: DealMoveStageParams, options: ConditionalRequestOptions], APIPromise<DealMoveStageResponse>, DealMoveStageErrorCode>;
+
 export type DealUpdateParams = {
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
@@ -2416,7 +2568,9 @@ export type DealUpdateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_DEAL_CONTACT_NOT_FOUND"
   | "CRM_DEAL_CURRENCY_IMMUTABLE"
+  | "CRM_FILE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
@@ -2446,7 +2600,9 @@ export const dealsUpdate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_DEAL_CONTACT_NOT_FOUND",
     "CRM_DEAL_CURRENCY_IMMUTABLE",
+    "CRM_FILE_NOT_FOUND",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
     "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",

@@ -101,7 +101,7 @@ export const operations = {
      *
      * Removes a number from the broadcast suppression list while leaving previously suppressed recipients suppressed. Use when allowing the number to receive future broadcasts.
      *
-     * Requires one of the permissions `whatsapp.broadcast.write`, `whatsapp.broadcast_suppression.delete`.
+     * Requires the permissions `whatsapp.broadcast_suppression.delete`.
      */
     delete: op.broadcastSuppressionsDelete,
     /**
@@ -340,5 +340,25 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.messagesList,
+    /**
+     * Preview Sender
+     *
+     * Returns the eligible sender and selected outlet for a send confirmation.
+     *
+     * Requires the permissions `whatsapp.message.send`.
+     *
+     * Organization API keys are not accepted.
+     */
+    previewSender: op.messagesPreviewSender,
+    /**
+     * Send Agent Text
+     *
+     * Queues one WhatsApp text message from the selected agent. Confirm the sender, recipient and exact message before sending.
+     *
+     * Requires the permissions `whatsapp.message.send`.
+     *
+     * Organization API keys are not accepted.
+     */
+    sendText: op.messagesSendText,
   },
 } as const;
