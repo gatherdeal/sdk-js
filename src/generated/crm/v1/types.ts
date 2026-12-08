@@ -1182,13 +1182,6 @@ export interface KeyedAcknowledgment {
   id: string;
 }
 
-export interface MoveDealStageParam {
-  /**
-   * Target stage; it must belong to the deal's current pipeline.
-   */
-  stage_id: string;
-}
-
 /**
  * Operator represents a comparison operator used in a filter Rule.
  */
@@ -1545,19 +1538,6 @@ export interface UpdateContactTagGroupParam {
    * New sort order.
    */
   sort?: number;
-}
-
-/**
- * An omitted field keeps its value and null clears it. A remark keeps 1 to 500
- * characters after trimming each line.
- */
-export interface UpdateDealFieldsParam {
-  priority?: SalesPipelineDealPriorityParam | null;
-  /**
-   * Deal remark; null clears it.
-   */
-  remark?: string | null;
-  type?: SalesPipelineDealTypeParam | null;
 }
 
 /**

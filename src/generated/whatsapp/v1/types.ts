@@ -2034,14 +2034,6 @@ export interface Message {
   reaction?: MessageReactionEmoji;
   receipt?: MessageReceipt;
   /**
-   * Whether the message text is withheld from this response; equals is_redacted.
-   *
-   * Deprecated: use `is_redacted` instead.
-   *
-   * @deprecated
-   */
-  redacted?: boolean;
-  /**
    * The chat message a reply quotes.
    */
   reply_to_id?: string;

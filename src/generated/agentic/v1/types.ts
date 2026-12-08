@@ -2678,12 +2678,6 @@ export interface KnowledgeEntry {
    */
   outlet_id?: string;
   /**
-   * Alias for purge_at.
-   *
-   * @deprecated
-   */
-  purge_after?: string;
-  /**
    * End of the restore window for a soft-deleted entry.
    */
   purge_at?: string;
@@ -2762,12 +2756,6 @@ export interface KnowledgeEntryBrief {
    * Owning outlet for an outlet-specific entry.
    */
   outlet_id?: string;
-  /**
-   * Alias for purge_at.
-   *
-   * @deprecated
-   */
-  purge_after?: string;
   /**
    * End of the restore window for a soft-deleted entry.
    */
