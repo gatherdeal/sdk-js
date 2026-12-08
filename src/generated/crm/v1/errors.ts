@@ -34,11 +34,13 @@ export const problems = {
   CRM_CONTACT_TAG_GROUP_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_TAG_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_VERIFIED_IMMUTABLE: { status: 422, retryable: false },
+  CRM_DEAL_CONTACT_NOT_FOUND: { status: 404, retryable: false, details: {} },
   CRM_DEAL_CURRENCY_IMMUTABLE: { status: 422, retryable: false },
   CRM_DEAL_CURRENCY_INVALID: { status: 422, retryable: false },
   CRM_DEAL_OUTLET_REQUIRED: { status: 422, retryable: false },
-  CRM_FILE_NOT_FOUND: { status: 404, retryable: false },
+  CRM_FILE_NOT_FOUND: { status: 404, retryable: false, details: {} },
   CRM_RELATED_CONTACT_NOT_ALLOWED: { status: 403, retryable: false },
+  CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS: { status: 409, retryable: false },
   CRM_SALES_PIPELINE_DEAL_NOT_FOUND: { status: 404, retryable: false },
   CRM_SALES_PIPELINE_NOT_FOUND: { status: 404, retryable: false },
   CRM_SALES_PIPELINE_STAGE_LIMIT: { status: 422, retryable: false, details: { expansion: ["string"], limit: ["number"] } },
@@ -88,6 +90,8 @@ export type ProblemDetails = {
   CRM_CONTACT_MERGED: T.ContactMergedDetails;
   CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE: T.ContactPhoneOccupiedShareAvailableDetails;
   CRM_CONTACT_TAG_GROUP_CONFLICT: T.ContactTagGroupConflictDetails;
+  CRM_DEAL_CONTACT_NOT_FOUND: T.ReferenceNotFoundDetails;
+  CRM_FILE_NOT_FOUND: T.ReferenceNotFoundDetails;
   CRM_SALES_PIPELINE_STAGE_LIMIT: T.SalesPipelineStageLimitDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;

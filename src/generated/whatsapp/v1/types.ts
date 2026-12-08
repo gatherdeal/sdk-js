@@ -27,9 +27,10 @@ export interface Agent {
   distribution_id?: string;
   egress?: AgentEgress;
   /**
-   * Error from the agent's last failure; absent when there is none.
+   * Safe explanation of the agent's last failure; absent when there is none.
    */
   error_message?: string;
+  error_reason?: AgentFailureReason;
   /**
    * Agent ID.
    */
@@ -88,10 +89,6 @@ export interface Agent {
    * Time when the connection status last changed.
    */
   status_changed_at?: string;
-  /**
-   * Error text from the last stop; visible only to platform operators.
-   */
-  stop_detail?: string;
   stop_reason?: AgentStopReason;
   /**
    * When the agent was last changed.
@@ -155,6 +152,8 @@ export interface AgentEgress {
    */
   shard_id?: string;
 }
+
+export type AgentFailureReason = "LOCAL_LAUNCH_FAILED" | "LOCAL_RESTART_FAILED" | "LOGGED_OUT" | "PAIRING_TIMEOUT" | "UNKNOWN_FAILURE" | (string & {});
 
 /**
  * Identifies the agent that cannot be found.
@@ -409,7 +408,7 @@ export interface BroadcastNotFoundDetails {
 /**
  * BroadcastPauseReason says why a broadcast is paused; set iff paused.
  */
-export type BroadcastPauseReason = "failure_rate" | "no_senders" | "requested" | "sender_lost" | (string & {});
+export type BroadcastPauseReason = "authority_lost" | "failure_rate" | "no_senders" | "requested" | "sender_lost" | "sender_outlet_changed" | (string & {});
 
 /**
  * BroadcastProgress counts the recipients by status.
@@ -2090,6 +2089,7 @@ export interface MessageError {
    * Human-readable failure description.
    */
   detail: string;
+  reason?: SendFailureReason;
 }
 
 /**
@@ -2409,6 +2409,19 @@ export interface ReplaceTemplateVariantParam {
 
 export type RunCapacityState = "admitted" | "queued" | "released" | "running" | "starting" | (string & {});
 
+export interface SendAgentTextParam {
+  /**
+   * The exact text to send. It must be nonempty and at most 262144 UTF-8 bytes.
+   */
+  text: string;
+  /**
+   * One phone number in compact international E.164 form, such as +60123456789.
+   */
+  to: string;
+}
+
+export type SendFailureReason = "authority_lost" | "sender_outlet_changed" | (string & {});
+
 /**
  * How the recipient is resolved before sending a message.
  */
@@ -2505,6 +2518,25 @@ export interface SendWindowOutput {
    * Closing time, "HH:MM", exclusive; earlier than from wraps past midnight. Must differ from from.
    */
   to: string;
+}
+
+export interface SenderBrief {
+  /**
+   * The sender agent's identifier.
+   */
+  id: string;
+  /**
+   * The sender agent's display name.
+   */
+  name: string;
+  /**
+   * The sender agent's current outlet.
+   */
+  outlet_id: string;
+  /**
+   * The selected outlet name resolved by Identity for this request.
+   */
+  outlet_name: string;
 }
 
 export interface TemplateDateValue {
