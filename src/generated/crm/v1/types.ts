@@ -38,6 +38,10 @@ export interface BatchCreateContactItem {
   fields?: Record<string, TextFieldValue> | null;
   kind: ContactKindParam;
   /**
+   * Five-digit MSIC code; company contacts only.
+   */
+  lhdn_msic?: string;
+  /**
    * Contact display name.
    */
   name: string;
@@ -378,6 +382,16 @@ export interface ContactFieldValueOccupiedDetails {
   field_key: string;
 }
 
+export interface ContactIdentifierNotApplicableDetails {
+  identifier_type: ContactIdentifierType;
+  state: IdentifierState;
+}
+
+/**
+ * ContactIdentifierType names a sealed platform-defined identifier.
+ */
+export type ContactIdentifierType = "my_brn" | "my_lhdn_tin" | "my_nric" | "my_passport" | (string & {});
+
 /**
  * ContactKind represents the kind of contact (personal vs company).
  */
@@ -706,10 +720,6 @@ export interface Contact {
    */
   create_by_user_id?: string;
   /**
-   * Business customer code, absent until assigned.
-   */
-  customer_code?: string;
-  /**
    * When the contact was deleted, if applicable.
    */
   delete_at?: string;
@@ -732,6 +742,10 @@ export interface Contact {
    */
   is_verified: boolean;
   kind: ContactKind;
+  /**
+   * Five-digit MSIC code; company contacts only, absent when unset.
+   */
+  lhdn_msic?: string;
   /**
    * Contact display name: the organization's label for the contact.
    */
@@ -844,7 +858,12 @@ export interface CreateContactParam {
    * needs a value.
    */
   fields?: Record<string, TextFieldValue> | null;
+  identifiers?: IdentifierParam | null;
   kind: ContactKindParam;
+  /**
+   * Five-digit MSIC code; company contacts only.
+   */
+  lhdn_msic?: string;
   /**
    * Contact display name.
    */
@@ -1369,6 +1388,58 @@ export interface GroupParam {
 }
 
 /**
+ * IdentifierInput holds the sensitive identifiers to set on create. Needs
+ * crm.sensitive_field.write; responses never carry the values.
+ */
+export interface IdentifierParam {
+  /**
+   * Malaysian business registration number.
+   */
+  my_brn?: string | null;
+  /**
+   * LHDN tax identification number.
+   */
+  my_lhdn_tin?: string | null;
+  /**
+   * Malaysian NRIC number.
+   */
+  my_nric?: string | null;
+  /**
+   * Passport number, as COUNTRY:NUMBER.
+   */
+  my_passport?: string | null;
+}
+
+/**
+ * IdentifierPatchInput is the merge patch of the identifiers: a value sets its
+ * type and a member null clears it.
+ */
+export interface IdentifierPatchParam {
+  /**
+   * Malaysian business registration number.
+   */
+  my_brn?: string | null;
+  /**
+   * LHDN tax identification number.
+   */
+  my_lhdn_tin?: string | null;
+  /**
+   * Malaysian NRIC number.
+   */
+  my_nric?: string | null;
+  /**
+   * Passport number, as COUNTRY:NUMBER.
+   */
+  my_passport?: string | null;
+}
+
+/**
+ * IdentifierState is a type's applicability to one contact: applicable,
+ * insufficient_data or not_applicable.
+ */
+export type IdentifierState = "applicable" | "insufficient_data" | "not_applicable" | (string & {});
+
+/**
  * KeyedAcknowledgment confirms a keyed write and names the resource it
  * affected. Retrying the write with the same idempotency key returns the same
  * acknowledgment.
@@ -1432,6 +1503,11 @@ export interface PartialUpdateContactByIDParam {
    * their values; a key cannot also appear in unset_fields.
    */
   fields?: Record<string, TextFieldValue> | null;
+  identifiers?: IdentifierPatchParam | null;
+  /**
+   * Company MSIC code. Pass null to clear.
+   */
+  lhdn_msic?: string | null;
   /**
    * Nonempty contact display name.
    */
