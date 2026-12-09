@@ -1601,7 +1601,7 @@ export type ContactBatchCreateErrorCode =
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 /** Codes of the items a crm.contacts.batch_create BATCH_REJECTED lists by index. */
-export type ContactBatchCreateItemErrorCode = "CRM_CONTACT_CHILD_KIND_MISMATCH" | "CRM_CONTACT_NOT_FOUND" | "CRM_CONTACT_PHONE_OCCUPIED" | "CRM_CONTACT_TAG_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export type ContactBatchCreateItemErrorCode = "CRM_CONTACT_CHILD_KIND_MISMATCH" | "CRM_CONTACT_FIELD_ARCHIVED" | "CRM_CONTACT_FIELD_VALUE_OCCUPIED" | "CRM_CONTACT_NOT_FOUND" | "CRM_CONTACT_PHONE_OCCUPIED" | "CRM_CONTACT_TAG_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
 export const contactsBatchCreate = {
   id: "crm.contacts.batch_create",
   method: "POST",
@@ -1613,7 +1613,7 @@ export const contactsBatchCreate = {
   success: { status: 200, body: "json", required: ["results", "status"] },
   result: { kind: "object" },
   idempotency: "keyed",
-  batch: { verb: "create", maxItems: 100, itemErrors: ["CRM_CONTACT_CHILD_KIND_MISMATCH", "CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_PHONE_OCCUPIED", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  batch: { verb: "create", maxItems: 100, itemErrors: ["CRM_CONTACT_CHILD_KIND_MISMATCH", "CRM_CONTACT_FIELD_ARCHIVED", "CRM_CONTACT_FIELD_VALUE_OCCUPIED", "CRM_CONTACT_NOT_FOUND", "CRM_CONTACT_PHONE_OCCUPIED", "CRM_CONTACT_TAG_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1654,6 +1654,8 @@ export type ContactCreateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_CHILD_KIND_MISMATCH"
   | "CRM_CONTACT_EMAIL_OCCUPIED"
+  | "CRM_CONTACT_FIELD_ARCHIVED"
+  | "CRM_CONTACT_FIELD_VALUE_OCCUPIED"
   | "CRM_CONTACT_MASTER_OUTLET_MISSING"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_OUTLET_REQUIRED"
@@ -1685,6 +1687,8 @@ export const contactsCreate = {
     "CONFLICT",
     "CRM_CONTACT_CHILD_KIND_MISMATCH",
     "CRM_CONTACT_EMAIL_OCCUPIED",
+    "CRM_CONTACT_FIELD_ARCHIVED",
+    "CRM_CONTACT_FIELD_VALUE_OCCUPIED",
     "CRM_CONTACT_MASTER_OUTLET_MISSING",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_OUTLET_REQUIRED",
@@ -1717,6 +1721,8 @@ export type ContactFindOrCreateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_CONTACT_FIELD_ARCHIVED"
+  | "CRM_CONTACT_FIELD_VALUE_OCCUPIED"
   | "CRM_CONTACT_MASTER_OUTLET_MISSING"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_OUTLET_REQUIRED"
@@ -1746,6 +1752,8 @@ export const contactsFindOrCreate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_CONTACT_FIELD_ARCHIVED",
+    "CRM_CONTACT_FIELD_VALUE_OCCUPIED",
     "CRM_CONTACT_MASTER_OUTLET_MISSING",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_OUTLET_REQUIRED",
@@ -2036,6 +2044,8 @@ export type ContactUpdateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_CHILD_KIND_MISMATCH"
   | "CRM_CONTACT_EMAIL_OCCUPIED"
+  | "CRM_CONTACT_FIELD_ARCHIVED"
+  | "CRM_CONTACT_FIELD_VALUE_OCCUPIED"
   | "CRM_CONTACT_MERGED"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_PHONE_OCCUPIED"
@@ -2069,6 +2079,8 @@ export const contactsUpdate = {
     "CONFLICT",
     "CRM_CONTACT_CHILD_KIND_MISMATCH",
     "CRM_CONTACT_EMAIL_OCCUPIED",
+    "CRM_CONTACT_FIELD_ARCHIVED",
+    "CRM_CONTACT_FIELD_VALUE_OCCUPIED",
     "CRM_CONTACT_MERGED",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_PHONE_OCCUPIED",
@@ -2491,7 +2503,7 @@ export const eventsSubscribe = {
   ],
   body: "none",
   success: { status: 200, body: "sse", required: [] },
-  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
+  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated", "crm.segment_membership.created", "crm.segment_membership.deleted", "crm.segment_membership.updated"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
   idempotency: "safe",
   authentication: "required",
   organizationKeys: true,
@@ -2509,6 +2521,203 @@ export const eventsSubscribe = {
   ],
   "~types": undefined as unknown as { readonly args: [types: readonly T.CRMEvent["type"][], handlers: FeedHandlers<T.CRMEvent>, options?: FeedOptions & { outlet_id?: string }]; readonly result: AbortController },
 } as const satisfies Operation<[types: readonly T.CRMEvent["type"][], handlers: FeedHandlers<T.CRMEvent>, options?: FeedOptions & { outlet_id?: string }], AbortController, EventSubscribeErrorCode>;
+
+export type FieldDefinitionArchiveErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_FIELD_DEFINITION_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const fieldDefinitionsArchive = {
+  id: "crm.field_definitions.archive",
+  method: "POST",
+  path: "/v1/field-definitions/{id}/archive",
+  positional: "id",
+  parameters: [],
+  body: "none",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_FIELD_DEFINITION_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, FieldDefinitionArchiveErrorCode>;
+
+export type FieldDefinitionCreateParams = T.CreateFieldDefinitionParam;
+export type FieldDefinitionCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type FieldDefinitionCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_FIELD_DEFINITION_LIMIT"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const fieldDefinitionsCreate = {
+  id: "crm.field_definitions.create",
+  method: "POST",
+  path: "/v1/field-definitions",
+  parameters: [],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_FIELD_DEFINITION_LIMIT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: FieldDefinitionCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<FieldDefinitionCreateResponse> },
+} as const satisfies Operation<[params: FieldDefinitionCreateParams, options?: KeyedRequestOptions], APIPromise<FieldDefinitionCreateResponse>, FieldDefinitionCreateErrorCode>;
+
+export type FieldDefinitionUnarchiveErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_FIELD_DEFINITION_LIMIT"
+  | "CRM_FIELD_DEFINITION_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const fieldDefinitionsUnarchive = {
+  id: "crm.field_definitions.unarchive",
+  method: "POST",
+  path: "/v1/field-definitions/{id}/unarchive",
+  positional: "id",
+  parameters: [],
+  body: "none",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_FIELD_DEFINITION_LIMIT",
+    "CRM_FIELD_DEFINITION_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, FieldDefinitionUnarchiveErrorCode>;
+
+export type FieldDefinitionUpdateParams = T.UpdateFieldDefinitionParam;
+export type FieldDefinitionUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_FIELD_DEFINITION_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const fieldDefinitionsUpdate = {
+  id: "crm.field_definitions.update",
+  method: "PATCH",
+  path: "/v1/field-definitions/{id}",
+  positional: "id",
+  parameters: [],
+  body: "required",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_FIELD_DEFINITION_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [id: string, params?: FieldDefinitionUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: FieldDefinitionUpdateParams, options?: RequestOptions], APIPromise<void>, FieldDefinitionUpdateErrorCode>;
+
+export type FieldSchemaGetParams = {
+  /**
+   * Also return archived definitions. Requires crm.field_schema.read.
+   */
+  with_archived?: boolean;
+};
+export type FieldSchemaGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const fieldSchemasGet = {
+  id: "crm.field_schemas.get",
+  method: "GET",
+  path: "/v1/field-schemas/{object_type}",
+  positional: "object_type",
+  parameters: [
+    { member: "with_archived", name: "with_archived", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["schema", "status"] },
+  result: { kind: "resource", key: "schema" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [objectType: T.FieldObjectTypeParam, params?: FieldSchemaGetParams, options?: RequestOptions]; readonly result: APIPromise<T.FieldSchema> },
+} as const satisfies Operation<[objectType: T.FieldObjectTypeParam, params?: FieldSchemaGetParams, options?: RequestOptions], APIPromise<T.FieldSchema>, FieldSchemaGetErrorCode>;
 
 export type SalesPipelineListParams = {
   /**
@@ -2620,6 +2829,772 @@ export const salesPipelinesList = {
   ],
   "~types": undefined as unknown as { readonly args: [params?: SalesPipelineListParams, options?: RequestOptions]; readonly result: PagePromise<T.SalesPipeline> },
 } as const satisfies Operation<[params?: SalesPipelineListParams, options?: RequestOptions], PagePromise<T.SalesPipeline>, SalesPipelineListErrorCode>;
+
+export type SegmentMembershipBatchAddParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & {
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchAddSegmentMembershipItem[];
+};
+export type SegmentMembershipBatchAddResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.SegmentMembershipAddResult[];
+};
+export type SegmentMembershipBatchAddErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_KIND_MISMATCH"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.segment_memberships.batch_add BATCH_REJECTED lists by index. */
+export type SegmentMembershipBatchAddItemErrorCode = "CRM_CONTACT_NOT_FOUND" | "CRM_SEGMENT_KIND_MISMATCH" | "CRM_SEGMENT_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const segmentMembershipsBatchAdd = {
+  id: "crm.segment_memberships.batch_add",
+  method: "POST",
+  path: "/v1/segment-memberships/batch-add",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "add", maxItems: 100, itemErrors: ["CRM_CONTACT_NOT_FOUND", "CRM_SEGMENT_KIND_MISMATCH", "CRM_SEGMENT_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_KIND_MISMATCH",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: SegmentMembershipBatchAddParams, options?: KeyedRequestOptions]; readonly result: APIPromise<SegmentMembershipBatchAddResponse> },
+} as const satisfies Operation<[params: SegmentMembershipBatchAddParams, options?: KeyedRequestOptions], APIPromise<SegmentMembershipBatchAddResponse>, SegmentMembershipBatchAddErrorCode>;
+
+export type SegmentMembershipSnapshotBatchRemoveParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & {
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchRemoveSegmentMembershipItem[];
+};
+export type SegmentMembershipSnapshotBatchRemoveResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.SegmentMembershipRemoveResult[];
+};
+export type SegmentMembershipSnapshotBatchRemoveErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_KIND_MISMATCH"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.segment_memberships.batch_remove BATCH_REJECTED lists by index. */
+export type SegmentMembershipSnapshotBatchRemoveItemErrorCode = "CRM_CONTACT_NOT_FOUND" | "CRM_SEGMENT_KIND_MISMATCH" | "CRM_SEGMENT_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const segmentMembershipsBatchRemove = {
+  id: "crm.segment_memberships.batch_remove",
+  method: "POST",
+  path: "/v1/segment-memberships/batch-remove",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "remove", maxItems: 100, itemErrors: ["CRM_CONTACT_NOT_FOUND", "CRM_SEGMENT_KIND_MISMATCH", "CRM_SEGMENT_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_KIND_MISMATCH",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: SegmentMembershipSnapshotBatchRemoveParams, options?: KeyedRequestOptions]; readonly result: APIPromise<SegmentMembershipSnapshotBatchRemoveResponse> },
+} as const satisfies Operation<[params: SegmentMembershipSnapshotBatchRemoveParams, options?: KeyedRequestOptions], APIPromise<SegmentMembershipSnapshotBatchRemoveResponse>, SegmentMembershipSnapshotBatchRemoveErrorCode>;
+
+export type SegmentMembershipSnapshotListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Only memberships of this segment.
+   */
+  segment_id?: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type SegmentMembershipSnapshotListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentMembershipsList = {
+  id: "crm.segment_memberships.list",
+  method: "GET",
+  path: "/v1/segment-memberships",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "segment_id", name: "segment_id", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["memberships", "status"] },
+  result: { kind: "page", key: "memberships", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "memberships",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: SegmentMembershipSnapshotListParams, options?: RequestOptions]; readonly result: PagePromise<T.SegmentMembershipSnapshot> },
+} as const satisfies Operation<[params?: SegmentMembershipSnapshotListParams, options?: RequestOptions], PagePromise<T.SegmentMembershipSnapshot>, SegmentMembershipSnapshotListErrorCode>;
+
+export type SegmentSnapshotMemberListParams = {
+  /**
+   * Ready snapshot whose members to list.
+   */
+  snapshot_id: string;
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type SegmentSnapshotMemberListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
+  | "CRM_SEGMENT_SNAPSHOT_NOT_READY"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentSnapshotMembersList = {
+  id: "crm.segment_snapshot_members.list",
+  method: "GET",
+  path: "/v1/segment-snapshots/{snapshot_id}/members",
+  parameters: [
+    { member: "snapshot_id", name: "snapshot_id", in: "path", required: true, encoding: "scalar" },
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["members", "status"] },
+  result: { kind: "page", key: "members", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "members",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
+    "CRM_SEGMENT_SNAPSHOT_NOT_READY",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: SegmentSnapshotMemberListParams, options?: RequestOptions]; readonly result: PagePromise<T.SegmentSnapshotMember> },
+} as const satisfies Operation<[params: SegmentSnapshotMemberListParams, options?: RequestOptions], PagePromise<T.SegmentSnapshotMember>, SegmentSnapshotMemberListErrorCode>;
+
+export type SegmentSnapshotCreateParams = T.CreateSegmentSnapshotParam;
+export type SegmentSnapshotCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type SegmentSnapshotCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_SEGMENT_KIND_MISMATCH"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentSnapshotsCreate = {
+  id: "crm.segment_snapshots.create",
+  method: "POST",
+  path: "/v1/segment-snapshots",
+  parameters: [],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_SEGMENT_KIND_MISMATCH",
+    "CRM_SEGMENT_NOT_FOUND",
+    "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: SegmentSnapshotCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<SegmentSnapshotCreateResponse> },
+} as const satisfies Operation<[params: SegmentSnapshotCreateParams, options?: KeyedRequestOptions], APIPromise<SegmentSnapshotCreateResponse>, SegmentSnapshotCreateErrorCode>;
+
+export type SegmentSnapshotGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentSnapshotsGet = {
+  id: "crm.segment_snapshots.get",
+  method: "GET",
+  path: "/v1/segment-snapshots/{snapshot_id}",
+  positional: "snapshot_id",
+  parameters: [],
+  body: "none",
+  success: { status: 200, body: "json", required: ["snapshot", "status"] },
+  result: { kind: "resource", key: "snapshot" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [snapshotId: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<T.SegmentSnapshot> },
+} as const satisfies Operation<[snapshotId: string, params?: EmptyParams, options?: RequestOptions], APIPromise<T.SegmentSnapshot>, SegmentSnapshotGetErrorCode>;
+
+export type SegmentSnapshotListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Only snapshots of this segment.
+   */
+  segment_id?: string;
+};
+export type SegmentSnapshotListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentSnapshotsList = {
+  id: "crm.segment_snapshots.list",
+  method: "GET",
+  path: "/v1/segment-snapshots",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "segment_id", name: "segment_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["snapshots", "status"] },
+  result: { kind: "page", key: "snapshots", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "snapshots",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: SegmentSnapshotListParams, options?: RequestOptions]; readonly result: PagePromise<T.SegmentSnapshot> },
+} as const satisfies Operation<[params?: SegmentSnapshotListParams, options?: RequestOptions], PagePromise<T.SegmentSnapshot>, SegmentSnapshotListErrorCode>;
+
+export type SegmentCreateParams = T.CreateSegmentParam;
+export type SegmentCreateResponse = {
+  /**
+   * Identifier of the affected resource.
+   */
+  id: string;
+};
+export type SegmentCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentsCreate = {
+  id: "crm.segments.create",
+  method: "POST",
+  path: "/v1/segments",
+  parameters: [],
+  body: "required",
+  success: { status: 201, body: "json", required: ["id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: SegmentCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<SegmentCreateResponse> },
+} as const satisfies Operation<[params: SegmentCreateParams, options?: KeyedRequestOptions], APIPromise<SegmentCreateResponse>, SegmentCreateErrorCode>;
+
+export type SegmentDeleteErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentsDelete = {
+  id: "crm.segments.delete",
+  method: "DELETE",
+  path: "/v1/segments/{segment_id}",
+  positional: "segment_id",
+  parameters: [],
+  body: "none",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [segmentId: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[segmentId: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, SegmentDeleteErrorCode>;
+
+export type SegmentGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentsGet = {
+  id: "crm.segments.get",
+  method: "GET",
+  path: "/v1/segments/{segment_id}",
+  positional: "segment_id",
+  parameters: [],
+  body: "none",
+  success: { status: 200, body: "json", required: ["segment", "status"] },
+  result: { kind: "resource", key: "segment" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [segmentId: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<T.Segment> },
+} as const satisfies Operation<[segmentId: string, params?: EmptyParams, options?: RequestOptions], APIPromise<T.Segment>, SegmentGetErrorCode>;
+
+export type SegmentListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+};
+export type SegmentListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentsList = {
+  id: "crm.segments.list",
+  method: "GET",
+  path: "/v1/segments",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["segments", "status"] },
+  result: { kind: "page", key: "segments", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "segments",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: SegmentListParams, options?: RequestOptions]; readonly result: PagePromise<T.Segment> },
+} as const satisfies Operation<[params?: SegmentListParams, options?: RequestOptions], PagePromise<T.Segment>, SegmentListErrorCode>;
+
+export type SegmentUpdateParams = T.UpdateSegmentParam;
+export type SegmentUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const segmentsUpdate = {
+  id: "crm.segments.update",
+  method: "PATCH",
+  path: "/v1/segments/{segment_id}",
+  positional: "segment_id",
+  parameters: [],
+  body: "required",
+  success: { status: 204, body: "none", required: [] },
+  result: { kind: "void" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [segmentId: string, params?: SegmentUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[segmentId: string, params?: SegmentUpdateParams, options?: RequestOptions], APIPromise<void>, SegmentUpdateErrorCode>;
 
 export type TaskCancelParams = {
   /**
