@@ -11,6 +11,17 @@ export interface BatchAddContactTagAssignmentItem {
   tag_id: string;
 }
 
+export interface BatchAddSegmentMembershipItem {
+  /**
+   * Contact entering or leaving it.
+   */
+  contact_id: string;
+  /**
+   * Static segment to change.
+   */
+  segment_id: string;
+}
+
 /**
  * BatchCreateContactItem is one contact of contacts.batch_create: the single
  * create's fields without the profile image and attributes.
@@ -20,6 +31,11 @@ export interface BatchCreateContactItem {
    * Primary email address.
    */
   email?: string;
+  /**
+   * Tenant-defined field values by field key. Every active required field
+   * needs a value.
+   */
+  fields?: Record<string, TextFieldValue> | null;
   kind: ContactKindParam;
   /**
    * Contact display name.
@@ -95,7 +111,18 @@ export interface BatchRemoveContactTagAssignmentItem {
   tag_id: string;
 }
 
-export type CRMEvent = ContactCreated | ContactDeleted | ContactUpdated | DealCreated | DealDeleted | DealUpdated;
+export interface BatchRemoveSegmentMembershipItem {
+  /**
+   * Contact entering or leaving it.
+   */
+  contact_id: string;
+  /**
+   * Static segment to change.
+   */
+  segment_id: string;
+}
+
+export type CRMEvent = ContactCreated | ContactDeleted | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated;
 
 /**
  * ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
@@ -322,6 +349,20 @@ export interface ContactExternalEvent {
    * Tenant-defined type key.
    */
   type_key: string;
+}
+
+export interface ContactFieldArchivedDetails {
+  /**
+   * Key of the archived field in the request.
+   */
+  field_key: string;
+}
+
+export interface ContactFieldValueOccupiedDetails {
+  /**
+   * Key of the unique field whose value another contact holds.
+   */
+  field_key: string;
 }
 
 /**
@@ -664,6 +705,12 @@ export interface Contact {
    */
   emails?: ContactEmailBrief[];
   /**
+   * Tenant-defined field values by field key. Archived fields are omitted,
+   * and sensitive fields appear only with crm.sensitive_field.read on the
+   * contact's outlets.
+   */
+  fields?: Record<string, TextFieldValueOutput>;
+  /**
    * Contact identifier.
    */
   id: string;
@@ -779,6 +826,11 @@ export interface CreateContactParam {
    * Primary email address.
    */
   email?: string;
+  /**
+   * Tenant-defined field values by field key. Every active required field
+   * needs a value.
+   */
+  fields?: Record<string, TextFieldValue> | null;
   kind: ContactKindParam;
   /**
    * Contact display name.
@@ -851,6 +903,32 @@ export interface CreateContactTagParam {
   name: string;
 }
 
+export interface CreateFieldDefinitionParam {
+  /**
+   * Allow list filters on the field. Fixed at creation.
+   */
+  is_filterable: boolean;
+  /**
+   * Require a value when a user creates a record. Can be turned off later, never on.
+   */
+  is_required: boolean;
+  /**
+   * Reserve each value for one record. Can be turned off later, never on.
+   */
+  is_unique: boolean;
+  /**
+   * Lowercase snake_case key, unique per object type including archived fields. Immutable.
+   */
+  key: string;
+  /**
+   * Field label by locale.
+   */
+  label: Record<string, string>;
+  object_type: FieldObjectTypeParam;
+  sensitivity: SensitivityParam;
+  spec: TextFieldSpec;
+}
+
 /**
  * The deal is homed at the selected outlet, or at the caller's only deal-write
  * outlet when none is selected.
@@ -871,6 +949,24 @@ export interface CreateSalesPipelineDealParam {
    */
   stage_id: string;
   type?: SalesPipelineDealTypeParam;
+}
+
+export interface CreateSegmentParam {
+  /**
+   * Optional description.
+   */
+  description?: string;
+  /**
+   * Display name.
+   */
+  name: string;
+}
+
+export interface CreateSegmentSnapshotParam {
+  /**
+   * Static segment to freeze.
+   */
+  segment_id: string;
 }
 
 export interface CreateTaskParam {
@@ -1154,6 +1250,75 @@ export interface FeedDeleted {
 }
 
 /**
+ * FieldDefinition is a tenant-defined field as discovery returns it.
+ */
+export interface FieldDefinition {
+  /**
+   * Immutable field identity.
+   */
+  id: string;
+  /**
+   * Archived definitions keep their key and identity and are hidden from records.
+   */
+  is_archive: boolean;
+  /**
+   * Records can be filtered on the field.
+   */
+  is_filterable: boolean;
+  /**
+   * A value is required when a user creates a record.
+   */
+  is_required: boolean;
+  /**
+   * Each value is reserved for one record.
+   */
+  is_unique: boolean;
+  /**
+   * Immutable lowercase snake_case key, unique per object type.
+   */
+  key: string;
+  /**
+   * Field label by locale.
+   */
+  label: Record<string, string> | null;
+  sensitivity: Sensitivity;
+  spec: TextFieldSpecOutput;
+}
+
+export interface FieldDefinitionLimitDetails {
+  /**
+   * Definitions allowed: 100 active, or 300 in total including archived.
+   */
+  limit: number;
+}
+
+/**
+ * FieldObjectType names an object type that carries tenant-defined fields.
+ */
+export type FieldObjectType = "contact" | (string & {});
+
+/**
+ * FieldObjectType names an object type that carries tenant-defined fields.
+ */
+export type FieldObjectTypeParam = "contact";
+
+/**
+ * FieldSchema is the consistent set of an object type's definitions at one
+ * schema revision.
+ */
+export interface FieldSchema {
+  /**
+   * Definitions in creation order.
+   */
+  definitions: FieldDefinition[];
+  object_type: FieldObjectType;
+  /**
+   * Advances on every definition change.
+   */
+  schema_revision: number;
+}
+
+/**
  * Group combines `rules` and nested `groups` using `conjunction` (`AND` or
  * `OR`). Set `negated` to true to reverse the result of the whole group.
  *
@@ -1225,6 +1390,11 @@ export interface PartialUpdateContactByIDParam {
    */
   email?: string | null;
   /**
+   * Tenant-defined field values to set, by field key. Omitted fields keep
+   * their values; a key cannot also appear in unset_fields.
+   */
+  fields?: Record<string, TextFieldValue> | null;
+  /**
    * Nonempty contact display name.
    */
   name?: string;
@@ -1240,6 +1410,10 @@ export interface PartialUpdateContactByIDParam {
    * Contact remark. Pass null to clear.
    */
   remark?: string | null;
+  /**
+   * Keys of tenant-defined fields to clear. A required field cannot be cleared.
+   */
+  unset_fields?: string[] | null;
 }
 
 /**
@@ -1367,6 +1541,11 @@ export interface ResolveOutletContactParam {
    * Primary email for a new contact.
    */
   email?: string;
+  /**
+   * Tenant-defined field values by field key for a new contact. Every
+   * active required field needs a value; a matched contact is not modified.
+   */
+  fields?: Record<string, TextFieldValue> | null;
   match: ContactResolvePhoneMatch;
   /**
    * Name for a new person. Defaults to Unnamed contact.
@@ -1420,6 +1599,179 @@ export interface SalesPipelineStageLimitDetails {
    */
   limit: number;
 }
+
+export interface Segment {
+  /**
+   * When the segment was created.
+   */
+  create_at: string;
+  criteria_access: SegmentCriteriaAccess;
+  /**
+   * Description; empty when none.
+   */
+  description: string;
+  /**
+   * Segment identifier.
+   */
+  id: string;
+  kind: SegmentKind;
+  /**
+   * Display name.
+   */
+  name: string;
+  object_type: SegmentObjectType;
+  /**
+   * When the segment was last updated.
+   */
+  update_at: string;
+  /**
+   * Live members the caller may read now; never a stored total.
+   */
+  visible_member_count?: number;
+}
+
+/**
+ * SegmentCriteriaAccess says whether the reader may see a segment's criteria.
+ */
+export type SegmentCriteriaAccess = "full" | "restricted" | (string & {});
+
+export type SegmentKind = "dynamic" | "static" | (string & {});
+
+/**
+ * SegmentMembershipAddOutcome is what segment_memberships.batch_add did to one pair.
+ */
+export type SegmentMembershipAddOutcome = "added" | "unchanged" | (string & {});
+
+/**
+ * SegmentMembershipAddResult reports one pair of segment_memberships.batch_add.
+ */
+export interface SegmentMembershipAddResult {
+  outcome: SegmentMembershipAddOutcome;
+}
+
+/**
+ * SegmentMembershipCause is why the member entered. It is fixed at insert and
+ * repeated unchanged when the row is re-emitted.
+ */
+export type SegmentMembershipCause = "criteria_change" | "data_change" | "initial_evaluation" | "manual" | (string & {});
+
+export interface SegmentMembershipCreated {
+  data: SegmentMembershipSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.segment_membership.created";
+}
+
+export interface SegmentMembershipDeleted {
+  data: FeedDeleted;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.segment_membership.deleted";
+}
+
+/**
+ * SegmentMembershipRemoveOutcome is what segment_memberships.batch_remove did to one pair.
+ */
+export type SegmentMembershipRemoveOutcome = "removed" | "unchanged" | (string & {});
+
+/**
+ * SegmentMembershipRemoveResult reports one pair of segment_memberships.batch_remove.
+ */
+export interface SegmentMembershipRemoveResult {
+  outcome: SegmentMembershipRemoveOutcome;
+}
+
+export interface SegmentMembershipSnapshot {
+  cause: SegmentMembershipCause;
+  /**
+   * Member contact.
+   */
+  contact_id: string;
+  /**
+   * Segment criteria revision when the member entered.
+   */
+  criteria_revision: number;
+  /**
+   * When the member entered.
+   */
+  entered_at: string;
+  /**
+   * Membership identifier; a new stint gets a new one.
+   */
+  id: string;
+  /**
+   * Monotonic feed revision.
+   */
+  revision: number;
+  /**
+   * Segment holding the contact.
+   */
+  segment_id: string;
+  source: SegmentMembershipSource;
+}
+
+export type SegmentMembershipSource = "evaluation" | "manual" | (string & {});
+
+export interface SegmentMembershipUpdated {
+  data: UpdatedSegmentMembershipSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.segment_membership.updated";
+}
+
+export type SegmentObjectType = "contact" | (string & {});
+
+export interface SegmentSnapshot {
+  /**
+   * When the snapshot was requested.
+   */
+  create_at: string;
+  criteria_access: SegmentCriteriaAccess;
+  /**
+   * Segment criteria revision the snapshot copies.
+   */
+  criteria_revision: number;
+  /**
+   * When the members were evaluated. Not proof of current consent.
+   */
+  evaluated_at?: string;
+  /**
+   * Snapshot identifier.
+   */
+  id: string;
+  kind: SegmentKind;
+  /**
+   * Segment the snapshot was built from.
+   */
+  segment_id: string;
+  state: SegmentSnapshotState;
+  /**
+   * Live snapshot members the caller may read now.
+   */
+  visible_member_count?: number;
+}
+
+export interface SegmentSnapshotMember {
+  /**
+   * Member contact.
+   */
+  contact_id: string;
+}
+
+export type SegmentSnapshotState = "building" | "failed" | "ready" | (string & {});
+
+/**
+ * Sensitivity classifies how a field's values are exposed.
+ */
+export type Sensitivity = "normal" | "sensitive" | (string & {});
+
+/**
+ * Sensitivity classifies how a field's values are exposed.
+ */
+export type SensitivityParam = "normal" | "sensitive";
 
 export interface ShareOutletContactParam {
   /**
@@ -1524,6 +1876,58 @@ export type TaskStatus = "cancelled" | "done" | "open" | (string & {});
 export type TaskStatusParam = "cancelled" | "done" | "open";
 
 /**
+ * TextFieldSpec bounds a text value by code points.
+ */
+export interface TextFieldSpec {
+  kind: "text";
+  /**
+   * Most code points allowed.
+   */
+  max_length: number;
+  /**
+   * Fewest code points allowed. Absent means zero.
+   */
+  min_length?: number;
+}
+
+/**
+ * TextFieldSpec bounds a text value by code points.
+ */
+export interface TextFieldSpecOutput {
+  kind: "text";
+  /**
+   * Most code points allowed.
+   */
+  max_length: number;
+  /**
+   * Fewest code points allowed. Absent means zero.
+   */
+  min_length?: number;
+}
+
+/**
+ * TextFieldValue is a text value, kept verbatim.
+ */
+export interface TextFieldValue {
+  kind: "text";
+  /**
+   * Text as submitted.
+   */
+  value: string;
+}
+
+/**
+ * TextFieldValue is a text value, kept verbatim.
+ */
+export interface TextFieldValueOutput {
+  kind: "text";
+  /**
+   * Text as submitted.
+   */
+  value: string;
+}
+
+/**
  * TotalMode selects whether a list response counts its rows.
  */
 export type TotalMode = "exact" | "none";
@@ -1556,6 +1960,32 @@ export interface UpdateDealParam {
    */
   stage_id?: string;
   type?: SalesPipelineDealTypeParam | null;
+}
+
+export interface UpdateFieldDefinitionParam {
+  /**
+   * Set false to stop requiring a value; true is refused unless already set.
+   */
+  is_required?: boolean;
+  /**
+   * Set false to stop reserving values; true is refused unless already set.
+   */
+  is_unique?: boolean;
+  /**
+   * New label by locale.
+   */
+  label?: Record<string, string> | null;
+}
+
+export interface UpdateSegmentParam {
+  /**
+   * New description; an empty string clears it.
+   */
+  description?: string;
+  /**
+   * New display name.
+   */
+  name?: string;
 }
 
 export interface UpdateTaskParam {
@@ -1611,6 +2041,19 @@ export interface UpdatedDealSnapshot {
   base_revision: number;
   id: string;
   object?: DealSnapshot;
+  patch: PatchOp[];
+  revision: number;
+}
+
+/**
+ * Updated is the data of an updated event: a patch from the document at
+ * BaseRevision to the document at Revision. T is the entity DTO the patch
+ * applies to. Object is the full DTO after the change, set on webhooks only.
+ */
+export interface UpdatedSegmentMembershipSnapshot {
+  base_revision: number;
+  id: string;
+  object?: SegmentMembershipSnapshot;
   patch: PatchOp[];
   revision: number;
 }

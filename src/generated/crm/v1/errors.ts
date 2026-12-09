@@ -14,6 +14,8 @@ export const problems = {
   CRM_CONTACT_EMAIL_OCCUPIED: { status: 409, retryable: false },
   CRM_CONTACT_EXPANSION_LIMIT: { status: 422, retryable: false, details: { expansion: ["string"], limit: ["number"] } },
   CRM_CONTACT_EXTERNAL_EVENT_CONFLICT: { status: 409, retryable: false },
+  CRM_CONTACT_FIELD_ARCHIVED: { status: 422, retryable: false, details: { field_key: ["string"] } },
+  CRM_CONTACT_FIELD_VALUE_OCCUPIED: { status: 409, retryable: false, details: { field_key: ["string"] } },
   CRM_CONTACT_LOG_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_MASTER_OUTLET_MISSING: { status: 422, retryable: false },
   CRM_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into: ["string"] } },
@@ -38,6 +40,8 @@ export const problems = {
   CRM_DEAL_CURRENCY_IMMUTABLE: { status: 422, retryable: false },
   CRM_DEAL_CURRENCY_INVALID: { status: 422, retryable: false },
   CRM_DEAL_OUTLET_REQUIRED: { status: 422, retryable: false },
+  CRM_FIELD_DEFINITION_LIMIT: { status: 422, retryable: false, details: { limit: ["number"] } },
+  CRM_FIELD_DEFINITION_NOT_FOUND: { status: 404, retryable: false },
   CRM_FILE_NOT_FOUND: { status: 404, retryable: false, details: {} },
   CRM_RELATED_CONTACT_NOT_ALLOWED: { status: 403, retryable: false },
   CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS: { status: 409, retryable: false },
@@ -45,6 +49,11 @@ export const problems = {
   CRM_SALES_PIPELINE_NOT_FOUND: { status: 404, retryable: false },
   CRM_SALES_PIPELINE_STAGE_LIMIT: { status: 422, retryable: false, details: { expansion: ["string"], limit: ["number"] } },
   CRM_SALES_PIPELINE_STAGE_NOT_FOUND: { status: 404, retryable: false },
+  CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED: { status: 403, retryable: false },
+  CRM_SEGMENT_KIND_MISMATCH: { status: 409, retryable: false },
+  CRM_SEGMENT_NOT_FOUND: { status: 404, retryable: false },
+  CRM_SEGMENT_SNAPSHOT_NOT_FOUND: { status: 404, retryable: false },
+  CRM_SEGMENT_SNAPSHOT_NOT_READY: { status: 409, retryable: false },
   CRM_TASK_INVALID_STATE: { status: 409, retryable: false },
   CRM_TASK_NOT_FOUND: { status: 404, retryable: false },
   [delegatedAccessCodes[0]]: { status: 403, retryable: false, details: { reason: ["string"] } },
@@ -87,10 +96,13 @@ export type ProblemDetails = {
   BATCH_REJECTED: T.BatchRejectedDetails;
   CLIENT_UPGRADE_REQUIRED: T.ClientUpgradeRequiredDetails;
   CRM_CONTACT_EXPANSION_LIMIT: T.ContactExpansionLimitDetails;
+  CRM_CONTACT_FIELD_ARCHIVED: T.ContactFieldArchivedDetails;
+  CRM_CONTACT_FIELD_VALUE_OCCUPIED: T.ContactFieldValueOccupiedDetails;
   CRM_CONTACT_MERGED: T.ContactMergedDetails;
   CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE: T.ContactPhoneOccupiedShareAvailableDetails;
   CRM_CONTACT_TAG_GROUP_CONFLICT: T.ContactTagGroupConflictDetails;
   CRM_DEAL_CONTACT_NOT_FOUND: T.ReferenceNotFoundDetails;
+  CRM_FIELD_DEFINITION_LIMIT: T.FieldDefinitionLimitDetails;
   CRM_FILE_NOT_FOUND: T.ReferenceNotFoundDetails;
   CRM_SALES_PIPELINE_STAGE_LIMIT: T.SalesPipelineStageLimitDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;

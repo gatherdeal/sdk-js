@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "set": "sha256:22b924f7cfa0f59aa69057644c7004dfcb971ec8803bf213d4a4aa2083428cb1",
+  "set": "sha256:16248044e45e76260c67b2e41d4d7f99164c0088e8ae34dfda307033b00a1670",
   "services": [
     {
       "service": "agentic",
@@ -66,7 +66,7 @@
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "10129d57248f93559355d3bddae6939354be89e3845c679de10ce9c79af58d12",
+      "contract_sha256": "7ccd221cf1d19d4122eb169c37687fc5fdf5f3def71ad584045b65d6db98c106",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
         "crm.contact_duplicates.list",
@@ -104,7 +104,24 @@
         "crm.deals.list",
         "crm.deals.update",
         "crm.events.subscribe",
+        "crm.field_definitions.archive",
+        "crm.field_definitions.create",
+        "crm.field_definitions.unarchive",
+        "crm.field_definitions.update",
+        "crm.field_schemas.get",
         "crm.sales_pipelines.list",
+        "crm.segment_memberships.batch_add",
+        "crm.segment_memberships.batch_remove",
+        "crm.segment_memberships.list",
+        "crm.segment_snapshot_members.list",
+        "crm.segment_snapshots.create",
+        "crm.segment_snapshots.get",
+        "crm.segment_snapshots.list",
+        "crm.segments.create",
+        "crm.segments.delete",
+        "crm.segments.get",
+        "crm.segments.list",
+        "crm.segments.update",
         "crm.tasks.cancel",
         "crm.tasks.complete",
         "crm.tasks.create",
@@ -191,23 +208,23 @@
     },
     {
       "path": "crm/v1/errors.ts",
-      "sha256": "5e32a19e7137f274e26ab124f490bda708e81436313147654fcd2e11784c06cb",
-      "size": 8238
+      "sha256": "33fb806f1fd638e2b008806a7ea60aebf4cceb8fe75605a8a1f63ef45d49616d",
+      "size": 9142
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "7db57cf600f76a982ddc46512099710c688e583d92bd3c9379e62b3007871abf",
-      "size": 15531
+      "sha256": "5c0b539fc111d37f6c5841ccab19746b272093f060252fb78c4c79afc968fd32",
+      "size": 20465
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "688283119b10e33522834b0bc62dc7b8167819b3c54b736bc38eecab3fd36c76",
-      "size": 104448
+      "sha256": "521514c18a25c4d0c3cae7e47f9a8234741d32ba40a918dfaece2c2e7bb7f901",
+      "size": 137973
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "cc920c754b73b595fabc0c3477d44d44a21659632695b1e52a5a8da818025b66",
-      "size": 37670
+      "sha256": "efeb29af06eb9f980ea0bb26c74a8b7f75c52137af905b13b259ab60ccd7e739",
+      "size": 47829
     },
     {
       "path": "identity/v1/errors.ts",

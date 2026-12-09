@@ -341,7 +341,7 @@ export const operations = {
     /**
      * Subscribe Events
      *
-     * Requires one of the permissions `crm.contact.read`, `crm.contact_snapshot.read`, `crm.deal.read`, `crm.deal_snapshot.read`.
+     * Requires one of the permissions `crm.contact.read`, `crm.contact_snapshot.read`, `crm.deal.read`, `crm.deal_snapshot.read`, `crm.segment.read`.
      *
      * Send credentials only in the Authorization header.
      *
@@ -355,6 +355,50 @@ export const operations = {
      */
     subscribe: op.eventsSubscribe,
   },
+  fieldDefinitions: {
+    /**
+     * Archive Field Definition
+     *
+     * Hides a definition from records and filters. Its key, identity and reserved unique values are kept.
+     *
+     * Requires the permissions `crm.field_definition.delete`.
+     */
+    archive: op.fieldDefinitionsArchive,
+    /**
+     * Create a field definition.
+     *
+     * Creates a tenant-defined field for an object type and returns its ID. An object type holds at most 100 active and 300 total definitions.
+     *
+     * Requires the permissions `crm.field_definition.write`.
+     */
+    create: op.fieldDefinitionsCreate,
+    /**
+     * Unarchive Field Definition
+     *
+     * Restores an archived definition with the same ID and key, within the 100 active definition limit.
+     *
+     * Requires the permissions `crm.field_definition.write`.
+     */
+    unarchive: op.fieldDefinitionsUnarchive,
+    /**
+     * Update a field definition.
+     *
+     * Changes a definition's label or turns requiredness or uniqueness off.
+     *
+     * Requires the permissions `crm.field_definition.write`.
+     */
+    update: op.fieldDefinitionsUpdate,
+  },
+  fieldSchemas: {
+    /**
+     * Get a field schema.
+     *
+     * Reads an object type's field definitions and schema revision as one consistent snapshot. Sensitive definitions appear only with crm.sensitive_field.read at some outlet.
+     *
+     * Requires one of the permissions `crm.field_definition.read`, `crm.field_schema.read`.
+     */
+    get: op.fieldSchemasGet,
+  },
   salesPipelines: {
     /**
      * List sales pipelines.
@@ -366,6 +410,118 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.salesPipelinesList,
+  },
+  segmentMemberships: {
+    /**
+     * Batch Add Segment Memberships
+     *
+     * Adds contacts to static segments in one atomic batch of up to 100 distinct segment-and-contact pairs.
+     *
+     * Requires the permissions `crm.segment.write`.
+     */
+    batchAdd: op.segmentMembershipsBatchAdd,
+    /**
+     * Batch Remove Segment Memberships
+     *
+     * Removes contacts from static segments in one atomic batch of up to 100 distinct segment-and-contact pairs.
+     *
+     * Requires the permissions `crm.segment.write`.
+     */
+    batchRemove: op.segmentMembershipsBatchRemove,
+    /**
+     * List segment membership snapshots.
+     *
+     * Lists the memberships the caller may read, shaped as crm.segment_membership.created. It bootstraps or resynchronizes the event feed.
+     *
+     * Requires the permissions `crm.contact.read`, `crm.segment.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.segmentMembershipsList,
+  },
+  segmentSnapshotMembers: {
+    /**
+     * List segment snapshot members.
+     *
+     * Lists the live members of a ready snapshot that the caller may read as contacts.
+     *
+     * Requires the permissions `crm.contact.read`, `crm.segment.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.segmentSnapshotMembersList,
+  },
+  segmentSnapshots: {
+    /**
+     * Create a segment snapshot.
+     *
+     * Freezes the current members of a static segment and returns the snapshot ID. The snapshot builds in the background; read its members once its state is ready.
+     *
+     * Requires the permissions `crm.segment.write`.
+     */
+    create: op.segmentSnapshotsCreate,
+    /**
+     * Get a segment snapshot.
+     *
+     * Retrieves one snapshot, its build state and evaluation time.
+     *
+     * Requires the permissions `crm.segment.read`.
+     */
+    get: op.segmentSnapshotsGet,
+    /**
+     * List segment snapshots.
+     *
+     * Lists the snapshots of the organization's segments.
+     *
+     * Requires the permissions `crm.segment.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.segmentSnapshotsList,
+  },
+  segments: {
+    /**
+     * Create a segment.
+     *
+     * Creates a static contact segment and returns its ID. Add members with segment membership batch add.
+     *
+     * Requires the permissions `crm.segment.write`.
+     */
+    create: op.segmentsCreate,
+    /**
+     * Delete a segment.
+     *
+     * Deletes a segment. Its members leave in the background, each with a crm.segment_membership.deleted event.
+     *
+     * Requires the permissions `crm.segment.delete`.
+     */
+    delete: op.segmentsDelete,
+    /**
+     * Get a segment.
+     *
+     * Retrieves one segment and the number of its live members the caller may read.
+     *
+     * Requires the permissions `crm.segment.read`.
+     */
+    get: op.segmentsGet,
+    /**
+     * List segments.
+     *
+     * Lists the organization's segments. A segment whose criteria the caller may not read is listed as restricted, without counts.
+     *
+     * Requires the permissions `crm.segment.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.segmentsList,
+    /**
+     * Update a segment.
+     *
+     * Renames or redescribes a segment of either kind.
+     *
+     * Requires the permissions `crm.segment.write`.
+     */
+    update: op.segmentsUpdate,
   },
   tasks: {
     /**
