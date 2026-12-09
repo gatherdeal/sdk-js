@@ -455,7 +455,7 @@ export const operations = {
     /**
      * Create a segment snapshot.
      *
-     * Freezes the current members of a static segment and returns the snapshot ID. The snapshot builds in the background; read its members once its state is ready.
+     * Freezes the current members of a segment and returns the snapshot ID. A dynamic segment is frozen from its criteria and consent as they match now, and one whose criteria no longer apply answers CRM_SEGMENT_INVALID. The snapshot builds in the background; read its members once its state is ready.
      *
      * Requires the permissions `crm.segment.write`.
      */
@@ -483,7 +483,7 @@ export const operations = {
     /**
      * Create a segment.
      *
-     * Creates a static contact segment and returns its ID. Add members with segment membership batch add.
+     * Creates a contact segment and returns its ID. A static segment (the default) takes members from segment membership batch add. A dynamic segment (kind dynamic) takes criteria and an optional consent clause, and its members are evaluated in the background: its evaluation_state is pending until the first full evaluation completes.
      *
      * Requires the permissions `crm.segment.write`.
      */
@@ -517,7 +517,7 @@ export const operations = {
     /**
      * Update a segment.
      *
-     * Renames or redescribes a segment of either kind.
+     * Renames or redescribes a segment of either kind; criteria and consent apply to dynamic segments.
      *
      * Requires the permissions `crm.segment.write`.
      */
