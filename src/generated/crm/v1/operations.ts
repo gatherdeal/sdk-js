@@ -466,7 +466,7 @@ export type ContactLogListParams = {
    * Filter is the client-supplied filter group. Query and form parameters
    * use unpadded base64url-encoded JSON; JSON bodies use an object.
    */
-  filter?: T.Group | null;
+  filter?: T.GroupParam | null;
   /**
    * Contact whose notes to list.
    */
@@ -1503,7 +1503,7 @@ export type ContactTagListParams = {
    * Filter is the client-supplied filter group. Query and form parameters
    * use unpadded base64url-encoded JSON; JSON bodies use an object.
    */
-  filter?: T.Group | null;
+  filter?: T.GroupParam | null;
 };
 export type ContactTagListErrorCode =
   | DelegatedAccessErrorCode
@@ -1879,7 +1879,7 @@ export type ContactListParams = {
   /**
    * Combine tag identifiers with OR or AND.
    */
-  tag_id_conjunction?: T.Conjunction | null;
+  tag_id_conjunction?: T.ConjunctionParam | null;
   /**
    * Free-text search query matched against searchable fields.
    */
@@ -1893,7 +1893,7 @@ export type ContactListParams = {
    * Filter is the client-supplied filter group. Query and form parameters
    * use unpadded base64url-encoded JSON; JSON bodies use an object.
    */
-  filter?: T.Group | null;
+  filter?: T.GroupParam | null;
   /**
    * Include contacts created at or after this instant.
    */
@@ -2333,7 +2333,7 @@ export type DealListParams = {
    * Filter is the client-supplied filter group. Query and form parameters
    * use unpadded base64url-encoded JSON; JSON bodies use an object.
    */
-  filter?: T.Group | null;
+  filter?: T.GroupParam | null;
   /**
    * List deals in this pipeline. Supply at most once.
    */
@@ -2754,7 +2754,7 @@ export type SalesPipelineListParams = {
    * Filter is the client-supplied filter group. Query and form parameters
    * use unpadded base64url-encoded JSON; JSON bodies use an object.
    */
-  filter?: T.Group | null;
+  filter?: T.GroupParam | null;
   /**
    * Case-insensitive substring of the pipeline name.
    */
@@ -3184,7 +3184,7 @@ export type SegmentSnapshotCreateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
-  | "CRM_SEGMENT_KIND_MISMATCH"
+  | "CRM_SEGMENT_INVALID"
   | "CRM_SEGMENT_NOT_FOUND"
   | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
   | "FORBIDDEN"
@@ -3209,7 +3209,7 @@ export const segmentSnapshotsCreate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
-    "CRM_SEGMENT_KIND_MISMATCH",
+    "CRM_SEGMENT_INVALID",
     "CRM_SEGMENT_NOT_FOUND",
     "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
     "FORBIDDEN",
@@ -3366,6 +3366,7 @@ export type SegmentCreateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_SEGMENT_LIMIT_REACHED"
   | "CRM_SEGMENT_NOT_FOUND"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
@@ -3389,6 +3390,7 @@ export const segmentsCreate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_SEGMENT_LIMIT_REACHED",
     "CRM_SEGMENT_NOT_FOUND",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
@@ -3565,6 +3567,7 @@ export type SegmentUpdateErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_SEGMENT_KIND_MISMATCH"
   | "CRM_SEGMENT_NOT_FOUND"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
@@ -3587,6 +3590,7 @@ export const segmentsUpdate = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_SEGMENT_KIND_MISMATCH",
     "CRM_SEGMENT_NOT_FOUND",
     "FORBIDDEN",
     "INTERNAL_ERROR",

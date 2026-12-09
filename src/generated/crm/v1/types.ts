@@ -145,7 +145,20 @@ export interface ClientUpgradeRequiredDetails {
 /**
  * Conjunction represents a logical operator used to combine filter Rule values.
  */
-export type Conjunction = "AND" | "OR";
+export type Conjunction = "AND" | "OR" | (string & {});
+
+/**
+ * Conjunction represents a logical operator used to combine filter Rule values.
+ */
+export type ConjunctionParam = "AND" | "OR";
+
+export type ConsentChannel = "whatsapp" | (string & {});
+
+export type ConsentChannelParam = "whatsapp";
+
+export type ConsentPurpose = "marketing" | "utility" | (string & {});
+
+export type ConsentPurposeParam = "marketing" | "utility";
 
 export interface ContactAttributeBrief {
   attribute: ContactAttributeDefinition;
@@ -952,10 +965,13 @@ export interface CreateSalesPipelineDealParam {
 }
 
 export interface CreateSegmentParam {
+  consent?: SegmentConsent | null;
+  criteria?: GroupParam | null;
   /**
    * Optional description.
    */
   description?: string;
+  kind?: SegmentKindParam;
   /**
    * Display name.
    */
@@ -964,7 +980,7 @@ export interface CreateSegmentParam {
 
 export interface CreateSegmentSnapshotParam {
   /**
-   * Static segment to freeze.
+   * Segment to freeze.
    */
   segment_id: string;
 }
@@ -1336,6 +1352,23 @@ export interface Group {
 }
 
 /**
+ * Group combines `rules` and nested `groups` using `conjunction` (`AND` or
+ * `OR`). Set `negated` to true to reverse the result of the whole group.
+ *
+ * To filter by related resources, set `edge` to the relationship name and
+ * choose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field
+ * names from the related resource in that group's rules.
+ */
+export interface GroupParam {
+  conjunction?: ConjunctionParam;
+  edge?: string;
+  groups?: Array<GroupParam | null> | null;
+  negated?: boolean;
+  quantifier?: QuantifierParam;
+  rules?: Array<RuleParam | null> | null;
+}
+
+/**
  * KeyedAcknowledgment confirms a keyed write and names the resource it
  * affected. Retrying the write with the same idempotency key returns the same
  * acknowledgment.
@@ -1350,7 +1383,12 @@ export interface KeyedAcknowledgment {
 /**
  * Operator represents a comparison operator used in a filter Rule.
  */
-export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
+export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD" | (string & {});
+
+/**
+ * Operator represents a comparison operator used in a filter Rule.
+ */
+export type OperatorParam = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
  * PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
@@ -1501,7 +1539,14 @@ export interface SalesPipelineStage {
  * `edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`
  * for no matches. Only resources you can read count.
  */
-export type Quantifier = "EVERY" | "NONE" | "SOME";
+export type Quantifier = "EVERY" | "NONE" | "SOME" | (string & {});
+
+/**
+ * Quantifier controls how a filter group matches related resources when
+ * `edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`
+ * for no matches. Only resources you can read count.
+ */
+export type QuantifierParam = "EVERY" | "NONE" | "SOME";
 
 export interface RecordContactExternalEventParam {
   /**
@@ -1568,6 +1613,16 @@ export interface Rule {
 }
 
 /**
+ * Rule is a single filter condition. Set `field` to the field name and `op`
+ * to the comparison operator. Supply a JSON `value` if the operator takes one.
+ */
+export interface RuleParam {
+  field?: string;
+  op?: OperatorParam;
+  value?: unknown;
+}
+
+/**
  * SalesPipelineDealPriority is the urgency level applied to a deal.
  */
 export type SalesPipelineDealPriority = "high" | "low" | "medium" | (string & {});
@@ -1601,15 +1656,26 @@ export interface SalesPipelineStageLimitDetails {
 }
 
 export interface Segment {
+  consent?: SegmentConsentOutput;
   /**
    * When the segment was created.
    */
   create_at: string;
+  criteria?: Group;
   criteria_access: SegmentCriteriaAccess;
+  /**
+   * Advances on every criteria or consent change.
+   */
+  criteria_revision: number;
   /**
    * Description; empty when none.
    */
   description: string;
+  /**
+   * Dynamic segments only: when the last full evaluation completed.
+   */
+  evaluated_at?: string;
+  evaluation_state?: SegmentEvaluationState;
   /**
    * Segment identifier.
    */
@@ -1631,11 +1697,63 @@ export interface Segment {
 }
 
 /**
+ * SegmentConsent is the optional consent clause of a dynamic segment. It is a
+ * membership filter, not proof of consent: senders re-check consent at send
+ * time.
+ */
+export interface SegmentConsent {
+  channel: ConsentChannelParam;
+  purpose: ConsentPurposeParam;
+  rule: SegmentConsentRuleParam;
+}
+
+/**
+ * SegmentConsent is the optional consent clause of a dynamic segment. It is a
+ * membership filter, not proof of consent: senders re-check consent at send
+ * time.
+ */
+export interface SegmentConsentOutput {
+  channel: ConsentChannel;
+  purpose: ConsentPurpose;
+  rule: SegmentConsentRule;
+}
+
+/**
+ * SegmentConsentRule: exclude_denied means "not denied": it keeps every
+ * contact that is not withdrawn or objected, consent unknown included, and
+ * never means consented. require_granted keeps contacts whose status is
+ * granted.
+ */
+export type SegmentConsentRule = "exclude_denied" | "require_granted" | (string & {});
+
+/**
+ * SegmentConsentRule: exclude_denied means "not denied": it keeps every
+ * contact that is not withdrawn or objected, consent unknown included, and
+ * never means consented. require_granted keeps contacts whose status is
+ * granted.
+ */
+export type SegmentConsentRuleParam = "exclude_denied" | "require_granted";
+
+/**
  * SegmentCriteriaAccess says whether the reader may see a segment's criteria.
  */
 export type SegmentCriteriaAccess = "full" | "restricted" | (string & {});
 
+/**
+ * SegmentEvaluationState is set on dynamic segments only.
+ */
+export type SegmentEvaluationState = "current" | "invalid" | "pending" | (string & {});
+
 export type SegmentKind = "dynamic" | "static" | (string & {});
+
+export type SegmentKindParam = "dynamic" | "static";
+
+export interface SegmentLimitDetails {
+  /**
+   * Dynamic segments allowed per organization.
+   */
+  limit: number;
+}
 
 /**
  * SegmentMembershipAddOutcome is what segment_memberships.batch_add did to one pair.
@@ -1725,6 +1843,7 @@ export interface SegmentMembershipUpdated {
 export type SegmentObjectType = "contact" | (string & {});
 
 export interface SegmentSnapshot {
+  consent?: SegmentConsentOutput;
   /**
    * When the snapshot was requested.
    */
@@ -1978,6 +2097,8 @@ export interface UpdateFieldDefinitionParam {
 }
 
 export interface UpdateSegmentParam {
+  consent?: SegmentConsent | null;
+  criteria?: GroupParam;
   /**
    * New description; an empty string clears it.
    */

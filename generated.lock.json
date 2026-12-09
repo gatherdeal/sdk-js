@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "set": "sha256:16248044e45e76260c67b2e41d4d7f99164c0088e8ae34dfda307033b00a1670",
+  "set": "sha256:23990902efb3e5eddf7bdfb06a0c57b8a974c2ae1c6d7cb38c990fdc884c1ccc",
   "services": [
     {
       "service": "agentic",
@@ -66,7 +66,7 @@
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "7ccd221cf1d19d4122eb169c37687fc5fdf5f3def71ad584045b65d6db98c106",
+      "contract_sha256": "16272651837a3901f290614ee83a0e5f068eaa650d2ac5e498bedd22f433adda",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
         "crm.contact_duplicates.list",
@@ -208,23 +208,23 @@
     },
     {
       "path": "crm/v1/errors.ts",
-      "sha256": "33fb806f1fd638e2b008806a7ea60aebf4cceb8fe75605a8a1f63ef45d49616d",
-      "size": 9142
+      "sha256": "13b23bb6d7586e3aade49fa9690db6ab2619e0534650722c1b2264c931c1fdfb",
+      "size": 9348
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "5c0b539fc111d37f6c5841ccab19746b272093f060252fb78c4c79afc968fd32",
-      "size": 20465
+      "sha256": "3b290e9832d76f08dacfa69168f9d5a10953b0042ff1fbb7ef6d6d87556ca2ae",
+      "size": 20881
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "521514c18a25c4d0c3cae7e47f9a8234741d32ba40a918dfaece2c2e7bb7f901",
-      "size": 137973
+      "sha256": "17da4895d546e89a10d9d21e408c4823fa38262b8e785cf52f7d94ce24770b2f",
+      "size": 138121
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "efeb29af06eb9f980ea0bb26c74a8b7f75c52137af905b13b259ab60ccd7e739",
-      "size": 47829
+      "sha256": "f608001b3c4ef18535b4341c8ae7dcd0ad6c9b2414aee8dc482670f67dcf02e2",
+      "size": 51810
     },
     {
       "path": "identity/v1/errors.ts",

@@ -50,7 +50,9 @@ export const problems = {
   CRM_SALES_PIPELINE_STAGE_LIMIT: { status: 422, retryable: false, details: { expansion: ["string"], limit: ["number"] } },
   CRM_SALES_PIPELINE_STAGE_NOT_FOUND: { status: 404, retryable: false },
   CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED: { status: 403, retryable: false },
+  CRM_SEGMENT_INVALID: { status: 409, retryable: false },
   CRM_SEGMENT_KIND_MISMATCH: { status: 409, retryable: false },
+  CRM_SEGMENT_LIMIT_REACHED: { status: 409, retryable: false, details: { limit: ["number"] } },
   CRM_SEGMENT_NOT_FOUND: { status: 404, retryable: false },
   CRM_SEGMENT_SNAPSHOT_NOT_FOUND: { status: 404, retryable: false },
   CRM_SEGMENT_SNAPSHOT_NOT_READY: { status: 409, retryable: false },
@@ -105,6 +107,7 @@ export type ProblemDetails = {
   CRM_FIELD_DEFINITION_LIMIT: T.FieldDefinitionLimitDetails;
   CRM_FILE_NOT_FOUND: T.ReferenceNotFoundDetails;
   CRM_SALES_PIPELINE_STAGE_LIMIT: T.SalesPipelineStageLimitDetails;
+  CRM_SEGMENT_LIMIT_REACHED: T.SegmentLimitDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
 }
