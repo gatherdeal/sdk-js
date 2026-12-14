@@ -10,6 +10,7 @@ import GatherDeal, {
   InvalidResponseError,
   isAPIError,
 } from "../src/index.js";
+import { parseCRMEvent, selectCRMFeedTypes } from "../src/crm-feed.js";
 import type { ContactUpdated, CRMEvent, DealUpdated } from "../src/crm.js";
 import { fakeFetch, problem } from "./helpers.js";
 
@@ -51,6 +52,17 @@ function stream(...chunks: string[]) {
     close: () => writer.close(), write, cancelled: () => cancelled,
   };
 }
+
+test("contact feeds select and parse merged events", () => {
+  assert.deepEqual(selectCRMFeedTypes(["contact"]), [
+    "crm.contact.created", "crm.contact.updated", "crm.contact.deleted", "crm.contact.merged",
+  ]);
+  assert.deepEqual(selectCRMFeedTypes(["deal"]), ["crm.deal.created", "crm.deal.updated", "crm.deal.deleted"]);
+  for (const data of [{ id, revision: 2 }, { id, revision: 2, merged_into_id: id }]) {
+    const merged = { ...event, type: "crm.contact.merged", data };
+    assert.equal(parseCRMEvent(merged), merged);
+  }
+});
 
 test("CRM feed reconnects after serial handlers and preserves every request selector", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -105,7 +117,7 @@ test("CRM feed reconnects after serial handlers and preserves every request sele
     assert.equal(target.origin + target.pathname, "https://crm.example.test/v1/events");
     assert.deepEqual(target.searchParams.getAll("types"), [
       "crm.deal.created", "crm.deal.updated", "crm.deal.deleted",
-      "crm.contact.created", "crm.contact.updated", "crm.contact.deleted",
+      "crm.contact.created", "crm.contact.updated", "crm.contact.deleted", "crm.contact.merged",
     ]);
     assert.equal(target.searchParams.get("outlet_id"), id);
     assert.equal(headers.get("Accept"), "text/event-stream");
@@ -184,7 +196,7 @@ test("429 honors Retry-After and midstream 401 reopens with refreshed auth", asy
   ]);
   assert.ok(mock.calls.every(({ headers }) => headers.get("Last-Event-ID") === "prior"));
   assert.deepEqual(new URL(mock.calls[0]!.url).searchParams.getAll("types"), [
-    "crm.contact.created", "crm.contact.updated", "crm.contact.deleted",
+    "crm.contact.created", "crm.contact.updated", "crm.contact.deleted", "crm.contact.merged",
   ]);
 });
 

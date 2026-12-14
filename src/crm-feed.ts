@@ -12,7 +12,7 @@ export function applyDealUpdated(raw: unknown, event: DealUpdated): AppliedPatch
 }
 
 const lifecycleTypes = {
-  contact: ["crm.contact.created", "crm.contact.updated", "crm.contact.deleted"],
+  contact: ["crm.contact.created", "crm.contact.updated", "crm.contact.deleted", "crm.contact.merged"],
   deal: ["crm.deal.created", "crm.deal.updated", "crm.deal.deleted"],
 } as const satisfies Record<string, readonly CRMEvent["type"][]>;
 
@@ -60,6 +60,7 @@ export function parseCRMEvent(value: unknown): CRMEvent {
       case "crm.deal.created": return isSnapshot(data, false);
       case "crm.contact.deleted":
       case "crm.deal.deleted": return true;
+      case "crm.contact.merged": return data.merged_into_id === undefined || isUUID(data.merged_into_id);
       case "crm.contact.updated":
       case "crm.deal.updated": return Number.isInteger(data.base_revision) &&
         Array.isArray(data.patch) && data.patch.every(isPatchOp) &&

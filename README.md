@@ -361,8 +361,10 @@ if (page.next_cursor !== undefined) {
 
 `client.crm.events.subscribe` streams contact and deal changes. Pass at least
 one entity, `"contact"` or `"deal"`. The subscription receives created,
-updated, and deleted events for each selected entity. When resuming, pass the
-last cursor your application saved for that selection.
+updated, and deleted events for each selected entity. A merged contact emits
+`crm.contact.merged` instead of `crm.contact.deleted`; `data.merged_into_id`,
+when present, identifies the surviving contact. When resuming, pass the last
+cursor your application saved for that selection.
 
 ```ts
 import { isAPIError } from "@gatherdeal/sdk";
