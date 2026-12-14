@@ -457,6 +457,13 @@ export interface ContactMerge {
   survivor_id: string;
 }
 
+export interface ContactMergeIdentifierConflictDetails {
+  /**
+   * Types both contacts hold with different values; no values.
+   */
+  types: ContactIdentifierType[];
+}
+
 export interface ContactMergeParticipant {
   /**
    * Instant when the participant applied the merge.
@@ -894,6 +901,7 @@ export interface CreateContactLogParam {
 }
 
 export interface CreateContactMergeParam {
+  identifier_resolutions?: IdentifierResolutions | null;
   /**
    * Live contact to redirect.
    */
@@ -1431,6 +1439,22 @@ export interface IdentifierPatchParam {
    * Passport number, as COUNTRY:NUMBER.
    */
   my_passport?: string | null;
+}
+
+/**
+ * IdentifierResolution names the contact whose identifier value survives the merge.
+ */
+export type IdentifierResolution = "loser" | "survivor";
+
+/**
+ * IdentifierResolutions is the client's choice per identifier type. A choice for
+ * a type that is not in conflict is ignored.
+ */
+export interface IdentifierResolutions {
+  my_brn?: IdentifierResolution;
+  my_lhdn_tin?: IdentifierResolution;
+  my_nric?: IdentifierResolution;
+  my_passport?: IdentifierResolution;
 }
 
 /**
