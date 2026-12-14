@@ -5,12 +5,33 @@
  * A null outlet schedule inherits the organization's current hours.
  */
 export interface BusinessHours {
+  /**
+   * Friday opening hours.
+   */
   friday: BusinessHoursDay;
+  /**
+   * Monday opening hours.
+   */
   monday: BusinessHoursDay;
+  /**
+   * Saturday opening hours.
+   */
   saturday: BusinessHoursDay;
+  /**
+   * Sunday opening hours.
+   */
   sunday: BusinessHoursDay;
+  /**
+   * Thursday opening hours.
+   */
   thursday: BusinessHoursDay;
+  /**
+   * Tuesday opening hours.
+   */
   tuesday: BusinessHoursDay;
+  /**
+   * Wednesday opening hours.
+   */
   wednesday: BusinessHoursDay;
 }
 
@@ -163,6 +184,10 @@ export interface Outlet {
     state?: string;
     zip_code?: string;
   };
+  /**
+   * Weekly opening hours of the outlet. Null inherits the organization's
+   * current hours.
+   */
   business_hours: BusinessHours | null;
   /**
    * Revision of the outlet's whole business-hours schedule, kept across
@@ -178,6 +203,10 @@ export interface Outlet {
    * When the outlet was created (UTC). Absent in the basic directory projection.
    */
   create_at?: string;
+  /**
+   * ISO 4217 currency override for this outlet. Absent means the
+   * organization's currency applies (see the organization expansion).
+   */
   currency?: Currency;
   /**
    * When the outlet was deleted (UTC). Always absent here: outlet reads never
@@ -200,11 +229,18 @@ export interface Outlet {
    * Display name of the outlet.
    */
   name: string;
+  /**
+   * The owning organization; present only when with_organization is true.
+   */
   organization?: OutletOrganization;
   /**
    * UUID of the organization that owns the outlet.
    */
   organization_id?: string;
+  /**
+   * The outlet's owner; present only when with_owner is true outside the
+   * basic directory projection.
+   */
   owner?: UserBrief;
   /**
    * UUID of the outlet's owner. Absent in the basic directory projection.
@@ -249,6 +285,10 @@ export interface OutletOrganization {
     state?: string;
     zip_code?: string;
   };
+  /**
+   * Weekly opening hours of the organization; null when unset. An outlet
+   * with null hours inherits these.
+   */
   business_hours: BusinessHours | null;
   /**
    * Revision of the organization's whole business-hours schedule, kept across resets.
@@ -258,6 +298,9 @@ export interface OutletOrganization {
    * Business code of the organization.
    */
   code?: string;
+  /**
+   * Organization currency used as the fallback when the outlet's currency is zero.
+   */
   currency?: Currency;
   /**
    * Public contact email of the organization. Basic directory projection only; may be empty.

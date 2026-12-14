@@ -35,7 +35,10 @@ export interface BatchCreateContactItem {
    * Tenant-defined field values by field key. Every active required field
    * needs a value.
    */
-  fields?: Record<string, TextFieldValue> | null;
+  fields?: Record<string, BooleanValue | DateValue | DecimalValue | EmailValue | IntegerValue | MultiChoiceValue | PhoneValue | SingleChoiceValue | TextValue> | null;
+  /**
+   * Person or company profile to create.
+   */
   kind: ContactKindParam;
   /**
    * Five-digit MSIC code; company contacts only.
@@ -50,9 +53,9 @@ export interface BatchCreateContactItem {
    */
   phone?: string | null;
   /**
-   * Preferred language code.
+   * Preferred language tag.
    */
-  preferred_language?: string;
+  preferred_language?: Language;
   /**
    * Contact remark.
    */
@@ -126,7 +129,53 @@ export interface BatchRemoveSegmentMembershipItem {
   segment_id: string;
 }
 
-export type CRMEvent = ContactCreated | ContactDeleted | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated;
+export interface BooleanFieldSpec {
+  /**
+   * Accept only true. Absent means false.
+   */
+  is_true_required?: boolean;
+  kind: "boolean";
+}
+
+export interface BooleanFieldSpecOutput {
+  /**
+   * Accept only true. Absent means false.
+   */
+  is_true_required?: boolean;
+  kind: "boolean";
+}
+
+export interface BooleanValue {
+  kind: "boolean";
+  /**
+   * The answer.
+   */
+  value: boolean;
+}
+
+export interface BooleanValueOutput {
+  kind: "boolean";
+  /**
+   * The answer.
+   */
+  value: boolean;
+}
+
+export type CRMEvent = ContactCreated | ContactDeleted | ContactMergedEvent | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated;
+
+/**
+ * ChoiceOptionLabel is the label of one option of a choice field.
+ */
+export interface ChoiceOptionLabel {
+  /**
+   * Label by locale.
+   */
+  label: Record<string, string> | null;
+  /**
+   * Option the label names, as listed in the spec.
+   */
+  option: string;
+}
 
 /**
  * ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
@@ -165,6 +214,9 @@ export type ConsentPurpose = "marketing" | "utility" | (string & {});
 export type ConsentPurposeParam = "marketing" | "utility";
 
 export interface ContactAttributeBrief {
+  /**
+   * Definition of the assigned attribute.
+   */
   attribute: ContactAttributeDefinition;
   /**
    * Attribute definition identifier.
@@ -209,11 +261,17 @@ export interface ContactAttributeDefinition {
    * Whether values must be unique.
    */
   is_unique: boolean;
+  /**
+   * Attribute value kind.
+   */
   kind: ContactAttributeKind;
   /**
    * Definition display name.
    */
   name: string;
+  /**
+   * Namespace governing the definition.
+   */
   namespace: ContactAttributeNamespace;
   /**
    * Organization that owns the definition.
@@ -278,11 +336,17 @@ export interface ContactDuplicate {
    * Record identifier.
    */
   id: string;
+  /**
+   * Reason this pair was recorded as a duplicate candidate.
+   */
   reason: ContactDuplicateReason;
   /**
    * Identifier of the most recent reviewer.
    */
   resolved_by_id?: string;
+  /**
+   * Current processing state.
+   */
   status: ContactDuplicateStatus;
 }
 
@@ -329,6 +393,9 @@ export interface ContactExpansionLimitDetails {
 }
 
 export interface ContactExternalEvent {
+  /**
+   * Credential or staff user that recorded the event.
+   */
   actor: ExternalEventActor;
   /**
    * Contact the event belongs to.
@@ -383,7 +450,13 @@ export interface ContactFieldValueOccupiedDetails {
 }
 
 export interface ContactIdentifierNotApplicableDetails {
+  /**
+   * Identifier type the request cannot set or keep.
+   */
   identifier_type: ContactIdentifierType;
+  /**
+   * Why: insufficient_data or not_applicable.
+   */
   state: IdentifierState;
 }
 
@@ -450,11 +523,21 @@ export interface ContactMerge {
    * Identifier of the requesting user.
    */
   requested_by_id: string;
+  /**
+   * Current processing state.
+   */
   status: ContactMergeStatus;
   /**
    * Identifier of the surviving contact.
    */
   survivor_id: string;
+}
+
+export interface ContactMergeIdentifierConflictDetails {
+  /**
+   * Types both contacts hold with different values; no values.
+   */
+  types: ContactIdentifierType[];
 }
 
 export interface ContactMergeParticipant {
@@ -463,18 +546,41 @@ export interface ContactMergeParticipant {
    */
   applied_at?: string;
   /**
+   * Current attempt number; a retry increments it.
+   */
+  attempt: number;
+  /**
+   * Messages placed under review by this transfer.
+   */
+  held?: number;
+  /**
    * Number of references moved by the participant.
    */
   moved: number;
+  /**
+   * Why the participant failed or was rejected.
+   */
+  reason?: ContactMergeParticipantReason;
+  /**
+   * Bare name of the participant service.
+   */
   service: ContactMergeService;
+  /**
+   * Current processing state.
+   */
   status: ContactMergeParticipantStatus;
 }
 
-export type ContactMergeParticipantStatus = "applied" | "pending" | "rejected" | (string & {});
+/**
+ * ContactMergeParticipantReason is why a participant is failed or rejected.
+ */
+export type ContactMergeParticipantReason = "fenced" | "job_exhausted" | "pending_exhausted" | (string & {});
+
+export type ContactMergeParticipantStatus = "accepted" | "applied" | "failed" | "pending" | "rejected" | (string & {});
 
 export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "ecommerce" | "marketing" | "messaging" | "pos" | (string & {});
 
-export type ContactMergeStatus = "completed" | "pending" | (string & {});
+export type ContactMergeStatus = "blocked" | "completed" | "pending" | (string & {});
 
 /**
  * ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
@@ -488,6 +594,18 @@ export interface ContactMergedDetails {
    * Equivalent alias for merged_into. The server always supplies it.
    */
   merged_into_id?: string;
+}
+
+/**
+ * ContactMergedEvent replaces a deletion for a merged loser. Only readers of both
+ * ends receive merged_into_id; loser-only readers invalidate by ID and revision.
+ */
+export interface ContactMergedEvent {
+  data: FeedMerged;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.contact.merged";
 }
 
 export type ContactOutletShareReason = "customer_request" | "other" | "walk_in";
@@ -505,6 +623,9 @@ export interface ContactPersonProfile {
    * Recorded ethnicity, or empty when unspecified.
    */
   ethnicity: string;
+  /**
+   * Recorded gender, when specified.
+   */
   gender?: PersonGender;
   /**
    * Nationality country code, when specified.
@@ -563,6 +684,9 @@ export interface ContactSnapshot {
    * Whether the contact is archived.
    */
   is_archived: boolean;
+  /**
+   * Personal or company contact.
+   */
   kind: ContactKind;
   /**
    * Number of merges directly into this contact.
@@ -583,6 +707,9 @@ export type ContactTagAddOutcome = "added" | "unchanged" | (string & {});
  * ContactTagAddResult reports one pair of contact_tag_assignments.batch_add.
  */
 export interface ContactTagAddResult {
+  /**
+   * added: the contact now has the tag; unchanged: it already had it.
+   */
   outcome: ContactTagAddOutcome;
 }
 
@@ -622,6 +749,9 @@ export interface ContactTagGroup {
    * Organization that owns the group.
    */
   organization_id: string;
+  /**
+   * How many tags from the group each contact may hold.
+   */
   selection: ContactTagGroupSelection;
   /**
    * Position in the group list. Lower numbers appear first.
@@ -657,6 +787,9 @@ export interface ContactTag {
    * Group identifier, when the tag belongs to a group.
    */
   group_id?: string;
+  /**
+   * Selection mode of the tag's group.
+   */
   group_selection?: ContactTagGroupSelection;
   /**
    * Tag identifier.
@@ -685,6 +818,9 @@ export type ContactTagRemoveOutcome = "removed" | "unchanged" | (string & {});
  * ContactTagRemoveResult reports one pair of contact_tag_assignments.batch_remove.
  */
 export interface ContactTagRemoveResult {
+  /**
+   * removed: the contact no longer has the tag; unchanged: it did not have it.
+   */
   outcome: ContactTagRemoveOutcome;
 }
 
@@ -709,7 +845,13 @@ export interface Contact {
    * Up to 100 visible attribute associations and definitions.
    */
   attributes?: ContactAttributeBrief[];
+  /**
+   * Row actions authorized for this caller.
+   */
   capabilities: ContactCapabilities;
+  /**
+   * Profile of a company contact.
+   */
   company?: ContactCompanyProfile;
   /**
    * When the contact was created.
@@ -732,7 +874,7 @@ export interface Contact {
    * and sensitive fields appear only with crm.sensitive_field.read on the
    * contact's outlets.
    */
-  fields?: Record<string, TextFieldValueOutput>;
+  fields?: Record<string, BooleanValueOutput | DateValueOutput | DecimalValueOutput | EmailValueOutput | IntegerValueOutput | MultiChoiceValueOutput | PhoneValueOutput | SingleChoiceValueOutput | TextValueOutput>;
   /**
    * Contact identifier.
    */
@@ -741,6 +883,9 @@ export interface Contact {
    * Whether the contact is linked to a verified account.
    */
   is_verified: boolean;
+  /**
+   * Class of contact, which determines its profile.
+   */
   kind: ContactKind;
   /**
    * Five-digit MSIC code; company contacts only, absent when unset.
@@ -758,6 +903,9 @@ export interface Contact {
    * Home outlet, when assigned.
    */
   outlet_id?: string;
+  /**
+   * Profile of a personal contact.
+   */
   person?: ContactPersonProfile;
   /**
    * Primary phone, when present.
@@ -857,8 +1005,14 @@ export interface CreateContactParam {
    * Tenant-defined field values by field key. Every active required field
    * needs a value.
    */
-  fields?: Record<string, TextFieldValue> | null;
+  fields?: Record<string, BooleanValue | DateValue | DecimalValue | EmailValue | IntegerValue | MultiChoiceValue | PhoneValue | SingleChoiceValue | TextValue> | null;
+  /**
+   * Sensitive identifiers by type. Needs crm.sensitive_field.write.
+   */
   identifiers?: IdentifierParam | null;
+  /**
+   * Person or company profile to create.
+   */
   kind: ContactKindParam;
   /**
    * Five-digit MSIC code; company contacts only.
@@ -873,9 +1027,9 @@ export interface CreateContactParam {
    */
   phone?: string | null;
   /**
-   * Preferred language code.
+   * Preferred language tag.
    */
-  preferred_language?: string;
+  preferred_language?: Language;
   /**
    * Contact remark.
    */
@@ -895,9 +1049,23 @@ export interface CreateContactLogParam {
 
 export interface CreateContactMergeParam {
   /**
+   * CandidateID is the open duplicate candidate under review. Staff send it with PreviewVersion.
+   */
+  candidate_id?: string;
+  /**
+   * IdentifierResolutions picks the side whose value is kept for each identifier
+   * type both contacts hold with different values. It names exactly those types:
+   * a missing one answers 409, an extra one 422.
+   */
+  identifier_resolutions?: IdentifierResolutions | null;
+  /**
    * Live contact to redirect.
    */
   loser_id: string;
+  /**
+   * PreviewVersion is the version a merge preview of this pair returned; a local change since then answers 409.
+   */
+  preview_version?: string;
   /**
    * Additional authorized outlets from the losing contact.
    */
@@ -913,6 +1081,9 @@ export interface CreateContactTagGroupParam {
    * Group name, unique in the organization.
    */
   name: string;
+  /**
+   * Selection mode.
+   */
   selection: ContactTagGroupSelectionParam;
   /**
    * Lower numbers appear first.
@@ -956,9 +1127,18 @@ export interface CreateFieldDefinitionParam {
    * Field label by locale.
    */
   label: Record<string, string>;
+  /**
+   * Object type the field belongs to. Immutable.
+   */
   object_type: FieldObjectTypeParam;
+  /**
+   * Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation.
+   */
   sensitivity: SensitivityParam;
-  spec: TextFieldSpec;
+  /**
+   * Value constraints.
+   */
+  spec: BooleanFieldSpec | DateFieldSpec | DecimalFieldSpec | EmailFieldSpec | IntegerFieldSpec | MultiChoiceFieldSpec | PhoneFieldSpec | SingleChoiceFieldSpec | TextFieldSpec;
 }
 
 /**
@@ -966,11 +1146,17 @@ export interface CreateFieldDefinitionParam {
  * outlet when none is selected.
  */
 export interface CreateSalesPipelineDealParam {
+  /**
+   * ISO 4217 code. Defaults to the organization currency or MYR.
+   */
   currency?: CurrencyParam | null;
   /**
    * Pipeline that holds the deal.
    */
   pipeline_id: string;
+  /**
+   * Deal priority.
+   */
   priority?: SalesPipelineDealPriorityParam;
   /**
    * Deal remark of at most 500 characters.
@@ -980,16 +1166,28 @@ export interface CreateSalesPipelineDealParam {
    * Initial stage; it must belong to the pipeline.
    */
   stage_id: string;
+  /**
+   * New or existing business.
+   */
   type?: SalesPipelineDealTypeParam;
 }
 
 export interface CreateSegmentParam {
+  /**
+   * Dynamic only: optional consent clause with an explicit rule.
+   */
   consent?: SegmentConsent | null;
+  /**
+   * Dynamic only: the criteria, over contact profile columns and tags, with at least one rule.
+   */
   criteria?: GroupParam | null;
   /**
    * Optional description.
    */
   description?: string;
+  /**
+   * static (default) or dynamic. A dynamic segment needs criteria.
+   */
   kind?: SegmentKindParam;
   /**
    * Display name.
@@ -1049,11 +1247,54 @@ export type Currency = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "
  */
 export type CurrencyParam = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL";
 
+export interface DateFieldSpec {
+  kind: "date";
+  /**
+   * Latest date allowed, inclusive.
+   */
+  max?: string | null;
+  /**
+   * Earliest date allowed, inclusive.
+   */
+  min?: string | null;
+}
+
+export interface DateFieldSpecOutput {
+  kind: "date";
+  /**
+   * Latest date allowed, inclusive.
+   */
+  max?: string;
+  /**
+   * Earliest date allowed, inclusive.
+   */
+  min?: string;
+}
+
+export interface DateValue {
+  kind: "date";
+  /**
+   * The calendar date.
+   */
+  value: string;
+}
+
+export interface DateValueOutput {
+  kind: "date";
+  /**
+   * The calendar date.
+   */
+  value: string;
+}
+
 export interface Deal {
   /**
    * Creation time in UTC.
    */
   create_at: string;
+  /**
+   * ISO 4217 currency of the deal.
+   */
   currency: Currency;
   /**
    * Deal identifier.
@@ -1063,11 +1304,17 @@ export interface Deal {
    * Deal name.
    */
   name: string;
+  /**
+   * Current pipeline reference.
+   */
   pipeline: DealPipeline;
   /**
    * ID of the pipeline containing the deal.
    */
   pipeline_id: string;
+  /**
+   * Deal priority, when specified.
+   */
   priority?: SalesPipelineDealPriority;
   /**
    * Deal remark, when present.
@@ -1079,11 +1326,17 @@ export interface Deal {
    * it.
    */
   revision: string;
+  /**
+   * Current stage reference within the pipeline.
+   */
   stage: DealStage;
   /**
    * ID of the deal's current stage.
    */
   stage_id: string;
+  /**
+   * New or existing business, when specified.
+   */
   type?: SalesPipelineDealType;
   /**
    * Last update time in UTC.
@@ -1096,6 +1349,9 @@ export interface DealSummary {
    * Creation time in UTC.
    */
   create_at: string;
+  /**
+   * ISO 4217 currency of the deal.
+   */
   currency: Currency;
   /**
    * Deal identifier.
@@ -1105,11 +1361,17 @@ export interface DealSummary {
    * Deal name.
    */
   name: string;
+  /**
+   * Current pipeline reference.
+   */
   pipeline: DealPipeline;
   /**
    * ID of the pipeline containing the deal.
    */
   pipeline_id: string;
+  /**
+   * Deal priority, when specified.
+   */
   priority?: SalesPipelineDealPriority;
   /**
    * Revision is the deal's opaque strong entity tag, quotes included. Send it
@@ -1117,11 +1379,17 @@ export interface DealSummary {
    * it.
    */
   revision: string;
+  /**
+   * Current stage reference within the pipeline.
+   */
   stage: DealStage;
   /**
    * ID of the deal's current stage.
    */
   stage_id: string;
+  /**
+   * New or existing business, when specified.
+   */
   type?: SalesPipelineDealType;
   /**
    * Last update time in UTC.
@@ -1198,6 +1466,60 @@ export interface DealUpdated {
   type: "crm.deal.updated";
 }
 
+export interface DecimalFieldSpec {
+  kind: "decimal";
+  /**
+   * Largest value allowed, inclusive.
+   */
+  max?: string | null;
+  /**
+   * Most fraction digits allowed. Values are never rounded.
+   */
+  max_scale: number;
+  /**
+   * Smallest value allowed, inclusive.
+   */
+  min?: string | null;
+}
+
+export interface DecimalFieldSpecOutput {
+  kind: "decimal";
+  /**
+   * Largest value allowed, inclusive.
+   */
+  max?: string;
+  /**
+   * Most fraction digits allowed. Values are never rounded.
+   */
+  max_scale: number;
+  /**
+   * Smallest value allowed, inclusive.
+   */
+  min?: string;
+}
+
+/**
+ * DecimalValue holds a decimal in its submitted scale.
+ */
+export interface DecimalValue {
+  kind: "decimal";
+  /**
+   * The decimal in its submitted scale.
+   */
+  value: string;
+}
+
+/**
+ * DecimalValue holds a decimal in its submitted scale.
+ */
+export interface DecimalValueOutput {
+  kind: "decimal";
+  /**
+   * The decimal in its submitted scale.
+   */
+  value: string;
+}
+
 /**
  * DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
  */
@@ -1246,7 +1568,34 @@ export interface DismissContactDuplicateParam {
   evidence: string;
 }
 
+export interface EmailFieldSpec {
+  kind: "email";
+}
+
+export interface EmailFieldSpecOutput {
+  kind: "email";
+}
+
+export interface EmailValue {
+  kind: "email";
+  /**
+   * The email address.
+   */
+  value: string;
+}
+
+export interface EmailValueOutput {
+  kind: "email";
+  /**
+   * The email address.
+   */
+  value: string;
+}
+
 export interface ExternalEventActor {
+  /**
+   * Kind of principal that recorded the event.
+   */
   kind: ExternalEventActorKind;
 }
 
@@ -1285,6 +1634,16 @@ export interface FeedDeleted {
 }
 
 /**
+ * Merged invalidates the loser. The target is omitted, never null, unless the
+ * reader can see both ends of the redirect.
+ */
+export interface FeedMerged {
+  id: string;
+  merged_into_id?: string;
+  revision: number;
+}
+
+/**
  * FieldDefinition is a tenant-defined field as discovery returns it.
  */
 export interface FieldDefinition {
@@ -1316,8 +1675,18 @@ export interface FieldDefinition {
    * Field label by locale.
    */
   label: Record<string, string> | null;
+  /**
+   * Option labels in the spec's option order. Present for choice fields.
+   */
+  option_labels?: ChoiceOptionLabel[];
+  /**
+   * Sensitive values need separate read and write permission.
+   */
   sensitivity: Sensitivity;
-  spec: TextFieldSpecOutput;
+  /**
+   * Value constraints.
+   */
+  spec: BooleanFieldSpecOutput | DateFieldSpecOutput | DecimalFieldSpecOutput | EmailFieldSpecOutput | IntegerFieldSpecOutput | MultiChoiceFieldSpecOutput | PhoneFieldSpecOutput | SingleChoiceFieldSpecOutput | TextFieldSpecOutput;
 }
 
 export interface FieldDefinitionLimitDetails {
@@ -1346,6 +1715,9 @@ export interface FieldSchema {
    * Definitions in creation order.
    */
   definitions: FieldDefinition[];
+  /**
+   * Object type the definitions belong to.
+   */
   object_type: FieldObjectType;
   /**
    * Advances on every definition change.
@@ -1434,10 +1806,77 @@ export interface IdentifierPatchParam {
 }
 
 /**
+ * IdentifierResolution names the contact whose identifier value survives the merge.
+ */
+export type IdentifierResolution = "loser" | "survivor";
+
+/**
+ * IdentifierResolutions is the client's choice per identifier type.
+ */
+export interface IdentifierResolutions {
+  /**
+   * Side kept for a conflicting BRN.
+   */
+  my_brn?: IdentifierResolution;
+  /**
+   * Side kept for a conflicting LHDN TIN.
+   */
+  my_lhdn_tin?: IdentifierResolution;
+  /**
+   * Side kept for a conflicting NRIC.
+   */
+  my_nric?: IdentifierResolution;
+  /**
+   * Side kept for a conflicting passport.
+   */
+  my_passport?: IdentifierResolution;
+}
+
+/**
  * IdentifierState is a type's applicability to one contact: applicable,
  * insufficient_data or not_applicable.
  */
 export type IdentifierState = "applicable" | "insufficient_data" | "not_applicable" | (string & {});
+
+export interface IntegerFieldSpec {
+  kind: "integer";
+  /**
+   * Largest value allowed, inclusive.
+   */
+  max?: number | null;
+  /**
+   * Smallest value allowed, inclusive.
+   */
+  min?: number | null;
+}
+
+export interface IntegerFieldSpecOutput {
+  kind: "integer";
+  /**
+   * Largest value allowed, inclusive.
+   */
+  max?: number;
+  /**
+   * Smallest value allowed, inclusive.
+   */
+  min?: number;
+}
+
+export interface IntegerValue {
+  kind: "integer";
+  /**
+   * The whole number.
+   */
+  value: number;
+}
+
+export interface IntegerValueOutput {
+  kind: "integer";
+  /**
+   * The whole number.
+   */
+  value: number;
+}
 
 /**
  * KeyedAcknowledgment confirms a keyed write and names the resource it
@@ -1449,6 +1888,113 @@ export interface KeyedAcknowledgment {
    * Identifier of the affected resource.
    */
   id: string;
+}
+
+export type Language = string;
+
+export interface LeadCapture {
+  /**
+   * Time CRM recorded the submission.
+   */
+  create_at: string;
+  /**
+   * Capture identifier for manual linking.
+   */
+  id: string;
+  /**
+   * Mapping approved for the submitted revision.
+   */
+  mapping_id: string;
+  /**
+   * Mapping version used at submission.
+   */
+  mapping_version: number;
+  /**
+   * Masked email while review data is retained.
+   */
+  masked_email?: string;
+  /**
+   * Masked phone while review data is retained.
+   */
+  masked_phone?: string;
+  /**
+   * Outlet that owns this capture.
+   */
+  outlet_id: string;
+  /**
+   * Why this submission needs review.
+   */
+  reason?: LeadCaptureReviewReason;
+  /**
+   * Form response identifier.
+   */
+  response_id: string;
+  /**
+   * Current capture state.
+   */
+  state: LeadCaptureState;
+}
+
+export type LeadCaptureReviewReason = "cross_outlet_holder" | "email_only" | "no_phone" | "task_invalid" | (string & {});
+
+export type LeadCaptureState = "created" | "linked" | "needs_review" | "resolved" | (string & {});
+
+export type LeadCaptureStateParam = "created" | "linked" | "needs_review" | "resolved";
+
+export interface MultiChoiceFieldSpec {
+  kind: "multi_choice";
+  /**
+   * Most options to select. Absent means every option.
+   */
+  max_selections?: number | null;
+  /**
+   * Fewest options to select. Absent means zero.
+   */
+  min_selections?: number;
+  /**
+   * Selectable option IDs in display order.
+   */
+  options: string[];
+}
+
+export interface MultiChoiceFieldSpecOutput {
+  kind: "multi_choice";
+  /**
+   * Most options to select. Absent means every option.
+   */
+  max_selections?: number;
+  /**
+   * Fewest options to select. Absent means zero.
+   */
+  min_selections?: number;
+  /**
+   * Selectable option IDs in display order.
+   */
+  options: string[];
+}
+
+/**
+ * MultiChoiceValue is an unordered selection. An explicit empty selection uses
+ * a non-nil empty slice, which encodes as [].
+ */
+export interface MultiChoiceValue {
+  kind: "multi_choice";
+  /**
+   * The selected option IDs, unordered.
+   */
+  value: string[];
+}
+
+/**
+ * MultiChoiceValue is an unordered selection. An explicit empty selection uses
+ * a non-nil empty slice, which encodes as [].
+ */
+export interface MultiChoiceValueOutput {
+  kind: "multi_choice";
+  /**
+   * The selected option IDs, unordered.
+   */
+  value: string[];
 }
 
 /**
@@ -1502,7 +2048,12 @@ export interface PartialUpdateContactByIDParam {
    * Tenant-defined field values to set, by field key. Omitted fields keep
    * their values; a key cannot also appear in unset_fields.
    */
-  fields?: Record<string, TextFieldValue> | null;
+  fields?: Record<string, BooleanValue | DateValue | DecimalValue | EmailValue | IntegerValue | MultiChoiceValue | PhoneValue | SingleChoiceValue | TextValue> | null;
+  /**
+   * Sensitive identifiers as a JSON Merge Patch: a value sets its type, a
+   * member null clears that type, and null clears every type. Needs
+   * crm.sensitive_field.write.
+   */
   identifiers?: IdentifierPatchParam | null;
   /**
    * Company MSIC code. Pass null to clear.
@@ -1517,9 +2068,9 @@ export interface PartialUpdateContactByIDParam {
    */
   phone?: string | null;
   /**
-   * Language code, or null to clear.
+   * Language tag, or null to clear.
    */
-  preferred_language?: string | null;
+  preferred_language?: Language | null;
   /**
    * Contact remark. Pass null to clear.
    */
@@ -1571,6 +2122,30 @@ export interface PatchOpReplace {
  * PersonGender records the contact's reported gender.
  */
 export type PersonGender = "female" | "male" | "non_binary" | "other" | "prefer_not_to_say" | (string & {});
+
+export interface PhoneFieldSpec {
+  kind: "phone";
+}
+
+export interface PhoneFieldSpecOutput {
+  kind: "phone";
+}
+
+export interface PhoneValue {
+  kind: "phone";
+  /**
+   * The phone number with its calling code.
+   */
+  value: string;
+}
+
+export interface PhoneValueOutput {
+  kind: "phone";
+  /**
+   * The phone number with its calling code.
+   */
+  value: string;
+}
 
 export interface SalesPipeline {
   /**
@@ -1666,16 +2241,19 @@ export interface ResolveOutletContactParam {
    * Tenant-defined field values by field key for a new contact. Every
    * active required field needs a value; a matched contact is not modified.
    */
-  fields?: Record<string, TextFieldValue> | null;
+  fields?: Record<string, BooleanValue | DateValue | DecimalValue | EmailValue | IntegerValue | MultiChoiceValue | PhoneValue | SingleChoiceValue | TextValue> | null;
+  /**
+   * Identity to match.
+   */
   match: ContactResolvePhoneMatch;
   /**
    * Name for a new person. Defaults to Unnamed contact.
    */
   name?: string;
   /**
-   * Preferred language code for a new contact.
+   * Preferred language tag for a new contact.
    */
-  preferred_language?: string;
+  preferred_language?: Language;
 }
 
 /**
@@ -1732,12 +2310,21 @@ export interface SalesPipelineStageLimitDetails {
 }
 
 export interface Segment {
+  /**
+   * Dynamic segments only: the consent clause, when set.
+   */
   consent?: SegmentConsentOutput;
   /**
    * When the segment was created.
    */
   create_at: string;
+  /**
+   * Dynamic segments the caller may read: the criteria as sent.
+   */
   criteria?: Group;
+  /**
+   * restricted: criteria hidden from the caller; no counts.
+   */
   criteria_access: SegmentCriteriaAccess;
   /**
    * Advances on every criteria or consent change.
@@ -1751,16 +2338,25 @@ export interface Segment {
    * Dynamic segments only: when the last full evaluation completed.
    */
   evaluated_at?: string;
+  /**
+   * Dynamic only: pending, current, or invalid when criteria no longer apply.
+   */
   evaluation_state?: SegmentEvaluationState;
   /**
    * Segment identifier.
    */
   id: string;
+  /**
+   * Static (edited by hand) or dynamic (evaluated).
+   */
   kind: SegmentKind;
   /**
    * Display name.
    */
   name: string;
+  /**
+   * Kind of record the segment holds.
+   */
   object_type: SegmentObjectType;
   /**
    * When the segment was last updated.
@@ -1778,8 +2374,17 @@ export interface Segment {
  * time.
  */
 export interface SegmentConsent {
+  /**
+   * Channel whose consent state is read.
+   */
   channel: ConsentChannelParam;
+  /**
+   * Purpose whose consent state is read.
+   */
   purpose: ConsentPurposeParam;
+  /**
+   * exclude_denied: not denied; keeps all but withdrawn or objected. require_granted: status granted only.
+   */
   rule: SegmentConsentRuleParam;
 }
 
@@ -1789,8 +2394,17 @@ export interface SegmentConsent {
  * time.
  */
 export interface SegmentConsentOutput {
+  /**
+   * Channel whose consent state is read.
+   */
   channel: ConsentChannel;
+  /**
+   * Purpose whose consent state is read.
+   */
   purpose: ConsentPurpose;
+  /**
+   * exclude_denied: not denied; keeps all but withdrawn or objected. require_granted: status granted only.
+   */
   rule: SegmentConsentRule;
 }
 
@@ -1840,6 +2454,9 @@ export type SegmentMembershipAddOutcome = "added" | "unchanged" | (string & {});
  * SegmentMembershipAddResult reports one pair of segment_memberships.batch_add.
  */
 export interface SegmentMembershipAddResult {
+  /**
+   * added: the contact entered the segment; unchanged: it was already a member.
+   */
   outcome: SegmentMembershipAddOutcome;
 }
 
@@ -1874,10 +2491,16 @@ export type SegmentMembershipRemoveOutcome = "removed" | "unchanged" | (string &
  * SegmentMembershipRemoveResult reports one pair of segment_memberships.batch_remove.
  */
 export interface SegmentMembershipRemoveResult {
+  /**
+   * removed: the contact left the segment; unchanged: it was not a member.
+   */
   outcome: SegmentMembershipRemoveOutcome;
 }
 
 export interface SegmentMembershipSnapshot {
+  /**
+   * Why the member entered; never why a frame was delivered.
+   */
   cause: SegmentMembershipCause;
   /**
    * Member contact.
@@ -1903,6 +2526,9 @@ export interface SegmentMembershipSnapshot {
    * Segment holding the contact.
    */
   segment_id: string;
+  /**
+   * Manual edit or evaluation.
+   */
   source: SegmentMembershipSource;
 }
 
@@ -1919,11 +2545,17 @@ export interface SegmentMembershipUpdated {
 export type SegmentObjectType = "contact" | (string & {});
 
 export interface SegmentSnapshot {
+  /**
+   * Consent clause the snapshot copies, when set.
+   */
   consent?: SegmentConsentOutput;
   /**
    * When the snapshot was requested.
    */
   create_at: string;
+  /**
+   * restricted: criteria hidden from the caller; no counts.
+   */
   criteria_access: SegmentCriteriaAccess;
   /**
    * Segment criteria revision the snapshot copies.
@@ -1937,11 +2569,17 @@ export interface SegmentSnapshot {
    * Snapshot identifier.
    */
   id: string;
+  /**
+   * Segment kind at build time.
+   */
   kind: SegmentKind;
   /**
    * Segment the snapshot was built from.
    */
   segment_id: string;
+  /**
+   * building, ready or failed; members are readable once ready.
+   */
   state: SegmentSnapshotState;
   /**
    * Live snapshot members the caller may read now.
@@ -1977,7 +2615,42 @@ export interface ShareOutletContactParam {
    * Phone number of the existing contact.
    */
   phone: string;
+  /**
+   * Reason for sharing this contact.
+   */
   reason: ContactOutletShareReason;
+}
+
+export interface SingleChoiceFieldSpec {
+  kind: "single_choice";
+  /**
+   * Selectable option IDs in display order.
+   */
+  options: string[];
+}
+
+export interface SingleChoiceFieldSpecOutput {
+  kind: "single_choice";
+  /**
+   * Selectable option IDs in display order.
+   */
+  options: string[];
+}
+
+export interface SingleChoiceValue {
+  kind: "single_choice";
+  /**
+   * The selected option ID.
+   */
+  value: string;
+}
+
+export interface SingleChoiceValueOutput {
+  kind: "single_choice";
+  /**
+   * The selected option ID.
+   */
+  value: string;
 }
 
 export interface Task {
@@ -1993,11 +2666,17 @@ export interface Task {
    * Assigned staff user.
    */
   assignee_user_id?: string;
+  /**
+   * The caller's authorization for this task.
+   */
   capabilities: TaskCapabilities;
   /**
    * When the task was completed.
    */
   completed_at?: string;
+  /**
+   * Actor that completed the task.
+   */
   completed_by?: TaskActor;
   /**
    * Linked contact.
@@ -2007,6 +2686,9 @@ export interface Task {
    * Creation time.
    */
   create_at: string;
+  /**
+   * Actor that opened the task.
+   */
   created_by: TaskActor;
   /**
    * Linked deal.
@@ -2036,6 +2718,9 @@ export interface Task {
    * Scheduled assignee reminder.
    */
   remind_at?: string;
+  /**
+   * Current lifecycle state.
+   */
   status: TaskStatus;
   /**
    * Follow-up title.
@@ -2048,6 +2733,9 @@ export interface Task {
 }
 
 export interface TaskActor {
+  /**
+   * Kind of principal responsible for the action.
+   */
   kind: ContactAuditActorKind;
 }
 
@@ -2070,9 +2758,6 @@ export type TaskStatus = "cancelled" | "done" | "open" | (string & {});
 
 export type TaskStatusParam = "cancelled" | "done" | "open";
 
-/**
- * TextFieldSpec bounds a text value by code points.
- */
 export interface TextFieldSpec {
   kind: "text";
   /**
@@ -2085,9 +2770,6 @@ export interface TextFieldSpec {
   min_length?: number;
 }
 
-/**
- * TextFieldSpec bounds a text value by code points.
- */
 export interface TextFieldSpecOutput {
   kind: "text";
   /**
@@ -2100,24 +2782,18 @@ export interface TextFieldSpecOutput {
   min_length?: number;
 }
 
-/**
- * TextFieldValue is a text value, kept verbatim.
- */
-export interface TextFieldValue {
+export interface TextValue {
   kind: "text";
   /**
-   * Text as submitted.
+   * The text.
    */
   value: string;
 }
 
-/**
- * TextFieldValue is a text value, kept verbatim.
- */
-export interface TextFieldValueOutput {
+export interface TextValueOutput {
   kind: "text";
   /**
-   * Text as submitted.
+   * The text.
    */
   value: string;
 }
@@ -2132,6 +2808,9 @@ export interface UpdateContactTagGroupParam {
    * New group name.
    */
   name?: string;
+  /**
+   * New selection mode.
+   */
   selection?: ContactTagGroupSelectionParam;
   /**
    * New sort order.
@@ -2144,7 +2823,13 @@ export interface UpdateContactTagGroupParam {
  * characters after trimming each line.
  */
 export interface UpdateDealParam {
+  /**
+   * Supplying a different currency or null fails validation.
+   */
   currency?: CurrencyParam | null;
+  /**
+   * Deal priority; null clears it.
+   */
   priority?: SalesPipelineDealPriorityParam | null;
   /**
    * Deal remark; null clears it.
@@ -2154,6 +2839,9 @@ export interface UpdateDealParam {
    * Target stage; it must belong to the deal's current pipeline.
    */
   stage_id?: string;
+  /**
+   * New or existing business; null clears it.
+   */
   type?: SalesPipelineDealTypeParam | null;
 }
 
@@ -2173,7 +2861,13 @@ export interface UpdateFieldDefinitionParam {
 }
 
 export interface UpdateSegmentParam {
+  /**
+   * Dynamic only: new consent clause, or null to remove it. Restarts evaluation.
+   */
   consent?: SegmentConsent | null;
+  /**
+   * Dynamic only: new criteria; restarts evaluation and recovers an invalid segment.
+   */
   criteria?: GroupParam;
   /**
    * New description; an empty string clears it.

@@ -399,6 +399,20 @@ export const operations = {
      */
     get: op.fieldSchemasGet,
   },
+  leadCaptures: {
+    /**
+     * List lead captures.
+     *
+     * Lists Form submissions by state in the caller's permitted outlets.
+     *
+     * Requires the permissions `crm.lead_capture.read`.
+     *
+     * Organization API keys are not accepted.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.leadCapturesList,
+  },
   salesPipelines: {
     /**
      * List sales pipelines.
