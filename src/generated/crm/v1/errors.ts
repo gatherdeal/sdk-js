@@ -21,9 +21,10 @@ export const problems = {
   CRM_CONTACT_MASTER_OUTLET_MISSING: { status: 422, retryable: false },
   CRM_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into: ["string"] } },
   CRM_CONTACT_MERGE_ACCOUNT_CONFLICT: { status: 409, retryable: false },
-  CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT: { status: 409, retryable: false, details: { types: ["array"] } },
   CRM_CONTACT_MERGE_IN_PROGRESS: { status: 409, retryable: false },
   CRM_CONTACT_MERGE_KIND_MISMATCH: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_PREVIEW_STALE: { status: 409, retryable: false },
   CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED: { status: 409, retryable: false },
   CRM_CONTACT_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_OUTLET_REQUIRED: { status: 422, retryable: false },
@@ -104,6 +105,7 @@ export type ProblemDetails = {
   CRM_CONTACT_FIELD_VALUE_OCCUPIED: T.ContactFieldValueOccupiedDetails;
   CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE: T.ContactIdentifierNotApplicableDetails;
   CRM_CONTACT_MERGED: T.ContactMergedDetails;
+  CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT: T.ContactMergeIdentifierConflictDetails;
   CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE: T.ContactPhoneOccupiedShareAvailableDetails;
   CRM_CONTACT_TAG_GROUP_CONFLICT: T.ContactTagGroupConflictDetails;
   CRM_DEAL_CONTACT_NOT_FOUND: T.ReferenceNotFoundDetails;

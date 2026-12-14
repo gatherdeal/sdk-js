@@ -567,6 +567,7 @@ export type ContactMergeCreateErrorCode =
   | "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT"
   | "CRM_CONTACT_MERGE_IN_PROGRESS"
   | "CRM_CONTACT_MERGE_KIND_MISMATCH"
+  | "CRM_CONTACT_MERGE_PREVIEW_STALE"
   | "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED"
   | "CRM_CONTACT_NOT_FOUND"
   | "FORBIDDEN"
@@ -598,6 +599,7 @@ export const contactMergesCreate = {
     "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
     "CRM_CONTACT_MERGE_IN_PROGRESS",
     "CRM_CONTACT_MERGE_KIND_MISMATCH",
+    "CRM_CONTACT_MERGE_PREVIEW_STALE",
     "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
     "CRM_CONTACT_NOT_FOUND",
     "FORBIDDEN",
@@ -2511,7 +2513,7 @@ export const eventsSubscribe = {
   ],
   body: "none",
   success: { status: 200, body: "sse", required: [] },
-  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated", "crm.segment_membership.created", "crm.segment_membership.deleted", "crm.segment_membership.updated"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
+  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.merged", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated", "crm.segment_membership.created", "crm.segment_membership.deleted", "crm.segment_membership.updated"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
   idempotency: "safe",
   authentication: "required",
   organizationKeys: true,
@@ -2726,6 +2728,103 @@ export const fieldSchemasGet = {
   ],
   "~types": undefined as unknown as { readonly args: [objectType: T.FieldObjectTypeParam, params?: FieldSchemaGetParams, options?: RequestOptions]; readonly result: APIPromise<T.FieldSchema> },
 } as const satisfies Operation<[objectType: T.FieldObjectTypeParam, params?: FieldSchemaGetParams, options?: RequestOptions], APIPromise<T.FieldSchema>, FieldSchemaGetErrorCode>;
+
+export type LeadCaptureListParams = {
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Filter by capture state. Defaults to needs_review.
+   */
+  state?: T.LeadCaptureStateParam;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type LeadCaptureListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const leadCapturesList = {
+  id: "crm.lead_captures.list",
+  method: "GET",
+  path: "/v1/lead-captures",
+  parameters: [
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "state", name: "state", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["lead_captures", "status"] },
+  result: { kind: "page", key: "lead_captures", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "lead_captures",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params?: LeadCaptureListParams, options?: RequestOptions]; readonly result: PagePromise<T.LeadCapture> },
+} as const satisfies Operation<[params?: LeadCaptureListParams, options?: RequestOptions], PagePromise<T.LeadCapture>, LeadCaptureListErrorCode>;
 
 export type SalesPipelineListParams = {
   /**
