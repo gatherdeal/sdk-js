@@ -74,7 +74,7 @@ check(problems.identity.IDENTITY_OUTLET_NOT_FOUND.status === 404, "problem table
   const f = fakeFetch(page(["a", "b"], "n1"), page(["c"]));
   const client = new GatherDeal({ apiKey: "k", fetch: f.fetch });
   const ids = [];
-  for await (const c of client.identity.outlets.list({ filter: { rules: [{ field: "name", op: "EQ", value: "陈" }] } })) ids.push(c.id);
+  for await (const c of client.identity.outlets.list({ filter: { conjunction: "AND", rules: [{ field: "name", op: "EQ", value: "陈" }] } })) ids.push(c.id);
   check(ids.join() === "a,b,c", "pagination");
   check(/^[A-Za-z0-9_-]+$/.test(new URL(f.calls[0].url).searchParams.get("filter")), "base64url filter");
 }
