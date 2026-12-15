@@ -16,6 +16,9 @@ export interface Agent {
    * When the agent was created.
    */
   create_at: string;
+  /**
+   * The run currently serving the agent, when one exists.
+   */
   current_run?: AgentCurrentRun;
   /**
    * Free-text description; empty when none was set.
@@ -25,11 +28,17 @@ export interface Agent {
    * Distribution the agent belongs to.
    */
   distribution_id?: string;
+  /**
+   * The agent's egress assignment; visible only to platform operators.
+   */
   egress?: AgentEgress;
   /**
    * Safe explanation of the agent's last failure; absent when there is none.
    */
   error_message?: string;
+  /**
+   * Stable reason for the agent's last failure; absent when there is none.
+   */
   error_reason?: AgentFailureReason;
   /**
    * Agent ID.
@@ -59,6 +68,10 @@ export interface Agent {
    * The WhatsApp phone number the agent is linked to; absent until paired.
    */
   phone?: string;
+  /**
+   * Whether the primary phone was seen recently. Omitted for unpaired or
+   * logged-out agents; unknown means no sighting yet.
+   */
   phone_activity?: AgentPhoneActivity;
   /**
    * Time of the last attempt to check the primary phone. Visible only to
@@ -75,20 +88,28 @@ export interface Agent {
    */
   revision: string;
   /**
-   * The connection runtime: eks for a controller-managed agent; absent at
-   * runtime generation zero.
+   * The connection runtime, such as eks; absent when the agent has none.
    */
   runtime?: string;
   /**
-   * The agent's runtime generation, including zero; visible only to platform operators.
+   * The agent's runtime generation; visible only to platform operators.
    */
   runtime_generation?: number;
+  /**
+   * Spacing between outbound sends in milliseconds; defaults to 5000-10000 when absent.
+   */
   send_pacing?: SendPacingOutput;
+  /**
+   * Connection status.
+   */
   status: AgentStatus;
   /**
    * Time when the connection status last changed.
    */
   status_changed_at?: string;
+  /**
+   * Cause of the agent's last stop; cleared once the agent is online again.
+   */
   stop_reason?: AgentStopReason;
   /**
    * When the agent was last changed.
@@ -101,6 +122,9 @@ export interface Agent {
 }
 
 export interface AgentCurrentRun {
+  /**
+   * Whether the run holds runtime capacity or waits for it.
+   */
   capacity_state: RunCapacityState;
   /**
    * Runtime generation the run belongs to.
@@ -133,6 +157,10 @@ export interface AgentDeletion {
    * When the deletion was requested.
    */
   requested_at: string;
+  /**
+   * Deletion progress: deleted when the agent was removed at once, deleting
+   * while its WhatsApp session is logged out before removal.
+   */
   status: AgentDeletionStatus;
 }
 
@@ -180,6 +208,10 @@ export interface AgentPairing {
    * pending and the code has not yet rotated out.
    */
   qr?: string;
+  /**
+   * Pairing progress: pending until the phone links, then connected; expired
+   * or failed when pairing ended without a link.
+   */
   status: AgentPairingStatus;
 }
 
@@ -243,21 +275,33 @@ export interface BatchRejectedDetails {
 }
 
 export interface Broadcast {
+  /**
+   * What happens to an affinity recipient whose sender is gone.
+   */
   affinity_fallback: BroadcastAffinityFallback;
   /**
    * When the broadcast completed or was canceled.
    */
   completed_at?: string;
+  /**
+   * The content every recipient receives.
+   */
   content: BroadcastContentOutput;
   /**
    * When the broadcast was created.
    */
   create_at: string;
+  /**
+   * How recipients are spread across the senders.
+   */
   distribution: BroadcastDistribution;
   /**
    * Broadcast ID.
    */
   id: string;
+  /**
+   * Cooldown range between a sender's broadcast messages.
+   */
   interval: BroadcastIntervalOutput;
   /**
    * Broadcast name.
@@ -275,13 +319,25 @@ export interface Broadcast {
    * Organization that owns the broadcast.
    */
   organization_id: string;
+  /**
+   * Why a paused broadcast is paused.
+   */
   pause_reason?: BroadcastPauseReason;
   /**
    * Orders the broadcast's messages within the broadcast class.
    */
   priority_offset: number;
+  /**
+   * Recipient counts by status.
+   */
   progress: BroadcastProgress;
+  /**
+   * The purpose recorded when the broadcast was created.
+   */
   purpose: SendPurpose;
+  /**
+   * Messages are sent only while this window is open.
+   */
   send_window?: SendWindowOutput;
   /**
    * The most broadcast messages each sender sends in a rolling 24 hours,
@@ -296,6 +352,9 @@ export interface Broadcast {
    * When the broadcast was first started.
    */
   started_at?: string;
+  /**
+   * Lifecycle status.
+   */
   status: BroadcastStatus;
   /**
    * When the broadcast was last changed.
@@ -320,8 +379,17 @@ export type BroadcastAffinityFallbackParam = "none" | "round_robin";
  * rendered for each recipient with its params.
  */
 export interface BroadcastContent {
+  /**
+   * The template rendered for each recipient, for template content.
+   */
   template?: BroadcastTemplateReference | null;
+  /**
+   * The text body, for text content.
+   */
   text?: MessageText | null;
+  /**
+   * Content kind; selects which of text or template is set.
+   */
   type: BroadcastContentTypeParam;
 }
 
@@ -330,8 +398,17 @@ export interface BroadcastContent {
  * rendered for each recipient with its params.
  */
 export interface BroadcastContentOutput {
+  /**
+   * The template rendered for each recipient, for template content.
+   */
   template?: BroadcastTemplateReferenceOutput;
+  /**
+   * The text body, for text content.
+   */
   text?: MessageTextOutput;
+  /**
+   * Content kind; selects which of text or template is set.
+   */
   type: BroadcastContentType;
 }
 
@@ -457,6 +534,9 @@ export interface BroadcastRecipient {
    * When the recipient was added.
    */
   create_at: string;
+  /**
+   * Why a failed recipient failed.
+   */
   error?: BroadcastRecipientError;
   /**
    * Recipient ID.
@@ -483,6 +563,9 @@ export interface BroadcastRecipient {
    * When the recipient reached a final status.
    */
   settled_at?: string;
+  /**
+   * Delivery status.
+   */
   status: BroadcastRecipientStatus;
   /**
    * The recipient's phone number.
@@ -543,6 +626,10 @@ export interface BroadcastSender {
    * Recipients queued on this sender.
    */
   queued: number;
+  /**
+   * lost: the sender was logged out, deleted or left the organization;
+   * it is never fed again.
+   */
   state: BroadcastSenderState;
 }
 
@@ -659,11 +746,17 @@ export interface Chat {
    * The group subject; absent for a direct chat or an unnamed group.
    */
   name?: string;
+  /**
+   * Direct or group chat.
+   */
   type: ChatType;
   /**
    * When the chat last changed.
    */
   update_at: string;
+  /**
+   * The direct counterpart; absent for a group.
+   */
   user?: ChatParty;
 }
 
@@ -680,6 +773,9 @@ export interface ChatMessage {
    * The chat the message belongs to; absent on a tombstone.
    */
   chat_id?: string;
+  /**
+   * Absent once the message was deleted for everyone or disappeared.
+   */
   content?: Content;
   /**
    * When the message was last edited.
@@ -701,6 +797,11 @@ export interface ChatMessage {
    * Set on a tombstone: the message this copy was merged into.
    */
   merged_into_id?: string;
+  /**
+   * remote: received; device: sent from the account's phone; api: sent
+   * through this API (the message shares its id with the send).
+   * Absent on a tombstone.
+   */
   origin?: ChatMessageOrigin;
   /**
    * The chat message this one replies to.
@@ -710,6 +811,9 @@ export interface ChatMessage {
    * Current reactions, one per reacting user; absent when there are none.
    */
   reactions?: ChatReaction[];
+  /**
+   * The receipt state of the account's own messages.
+   */
   receipt?: MessageReceipt;
   /**
    * Message revision. Pass it as `after_rev` when polling
@@ -720,11 +824,17 @@ export interface ChatMessage {
    * When the message was deleted for everyone.
    */
   revoked_at?: string;
+  /**
+   * The author; absent on a system record without a known actor.
+   */
   sender?: ChatParty;
   /**
    * When the message was sent, as WhatsApp reports it.
    */
   sent_at?: string;
+  /**
+   * How the message entered the ledger; absent on a tombstone.
+   */
   source?: ChatMessageSource;
   /**
    * The chat message a poll vote refers to.
@@ -814,6 +924,9 @@ export interface ChatRef {
    * The address messages to the chat are sent to; absent when unknown.
    */
   send_jid?: string;
+  /**
+   * The direct counterpart; absent for a group chat.
+   */
   user?: Party;
 }
 
@@ -838,6 +951,11 @@ export interface ClientUpgradeRequiredDetails {
 }
 
 /**
+ * Conjunction represents a logical operator used to combine filter Rule values.
+ */
+export type Conjunction = "AND" | "OR";
+
+/**
  * ContactCard is one shared contact.
  */
 export interface ContactCard {
@@ -857,28 +975,89 @@ export interface ContactCard {
  * `text` requires a `text` member. Any type may include `context`.
  */
 export type Content = {
+  /**
+   * The audio file or voice note; present when `type` is `audio`.
+   */
   audio?: ContentAudio;
+  /**
+   * The missed call; present when `type` is `call`.
+   */
   call?: ContentCall;
+  /**
+   * The shared contact cards; present when `type` is `contacts`.
+   */
   contacts?: ContentContacts;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
+  /**
+   * The document; present when `type` is `document`.
+   */
   document?: ContentDocument;
+  /**
+   * The image; present when `type` is `image`.
+   */
   image?: ContentImage;
+  /**
+   * The interactive message; present when `type` is `interactive`.
+   */
   interactive?: ContentInteractive;
+  /**
+   * The reply to an interactive message; present when `type` is
+   * `interactive_reply`.
+   */
   interactive_reply?: ContentInteractiveReply;
+  /**
+   * The shared location; present when `type` is `location`.
+   */
   location?: ContentLocation;
+  /**
+   * The poll; present when `type` is `poll`.
+   */
   poll?: ContentPoll;
+  /**
+   * The poll vote; present when `type` is `poll_vote`.
+   */
   poll_vote?: ContentPollVote;
+  /**
+   * The sticker; present when `type` is `sticker`.
+   */
   sticker?: ContentSticker;
+  /**
+   * The chat event; present when `type` is `system`.
+   */
   system?: ContentSystem;
+  /**
+   * The text message; present when `type` is `text`.
+   */
   text?: ContentText;
+  /**
+   * The content type; it names the one member that carries the content.
+   */
   type: ContentType;
+  /**
+   * Why the content is unavailable; present when `type` is `unavailable`.
+   */
   unavailable?: ContentUnavailable;
+  /**
+   * Why the content is not represented; present when `type` is
+   * `unsupported`.
+   */
   unsupported?: ContentUnsupported;
+  /**
+   * The video; present when `type` is `video`.
+   */
   video?: ContentVideo;
 } & ({
   audio: ContentAudio;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -898,6 +1077,10 @@ export type Content = {
   audio?: never;
   call: ContentCall;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -917,6 +1100,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts: ContentContacts;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -936,6 +1123,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document: ContentDocument;
   image?: never;
@@ -955,6 +1146,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image: ContentImage;
@@ -974,6 +1169,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -993,6 +1192,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1012,6 +1215,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1031,6 +1238,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1050,6 +1261,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1069,6 +1284,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1088,6 +1307,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1107,6 +1330,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1126,6 +1353,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1145,6 +1376,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1164,6 +1399,10 @@ export type Content = {
   audio?: never;
   call?: never;
   contacts?: never;
+  /**
+   * The quoted message, mentions and forwarding flag; absent when the
+   * message has none of them.
+   */
   context?: ContentContext;
   document?: never;
   image?: never;
@@ -1185,6 +1424,9 @@ export type Content = {
  * ContentAudio is an audio file. `voice_note` marks a push-to-talk note.
  */
 export interface ContentAudio {
+  /**
+   * The audio file metadata.
+   */
   media: MediaMeta;
   /**
    * True when the audio is a push-to-talk voice note; absent when false.
@@ -1244,6 +1486,9 @@ export interface ContentContext {
    * The mentioned users, at most 1,024; absent when there are none.
    */
   mentions?: Party[];
+  /**
+   * The message this one quotes; absent when it quotes none.
+   */
   quoted?: MessageKey;
 }
 
@@ -1256,6 +1501,9 @@ export interface ContentDocument {
    * The document caption; absent when there is none.
    */
   caption?: string;
+  /**
+   * The document file metadata.
+   */
   media: MediaMeta;
   /**
    * The number of pages; absent when unknown.
@@ -1275,6 +1523,9 @@ export interface ContentImage {
    * The image caption; absent when there is none.
    */
   caption?: string;
+  /**
+   * The image file metadata.
+   */
   media: MediaMeta;
 }
 
@@ -1408,6 +1659,9 @@ export interface ContentPollVote {
    * 64; absent when the vote clears an earlier one.
    */
   option_hashes?: string[];
+  /**
+   * The poll this vote is for.
+   */
   target: MessageKey;
 }
 
@@ -1419,6 +1673,9 @@ export interface ContentSticker {
    * True for an animated sticker; absent when false.
    */
   animated?: boolean;
+  /**
+   * The sticker file metadata.
+   */
   media: MediaMeta;
 }
 
@@ -1473,6 +1730,9 @@ export interface ContentText {
    * The message text.
    */
   body: string;
+  /**
+   * The link preview WhatsApp attached; absent when there is none.
+   */
   preview?: ContentLinkPreview;
 }
 
@@ -1488,11 +1748,17 @@ export type ContentType = "audio" | "call" | "contacts" | "document" | "image" |
  * photo. If a poll vote could not be decrypted, `target` identifies the poll.
  */
 export interface ContentUnavailable {
+  /**
+   * The content type the message would have had; absent when unknown.
+   */
   expected_type?: ContentType;
   /**
    * Why the content is unavailable.
    */
   reason: string;
+  /**
+   * The poll of a vote that could not be decrypted; absent otherwise.
+   */
   target?: MessageKey;
 }
 
@@ -1530,6 +1796,9 @@ export interface ContentVideo {
    * True when the video plays as a GIF; absent when false.
    */
   gif_playback?: boolean;
+  /**
+   * The video file metadata.
+   */
   media: MediaMeta;
   /**
    * True when the video is a round video note; absent when false.
@@ -1549,9 +1818,23 @@ export interface CreateAgentParam {
 }
 
 export interface CreateBroadcastParam {
+  /**
+   * What happens to an affinity recipient whose sender is gone:
+   * round_robin (default) moves it to the other senders, none fails it.
+   */
   affinity_fallback?: BroadcastAffinityFallbackParam;
+  /**
+   * The content every recipient receives.
+   */
   content: BroadcastContent;
+  /**
+   * round_robin (default) takes turns; affinity prefers the sender that
+   * last talked to the recipient.
+   */
   distribution?: BroadcastDistributionParam;
+  /**
+   * Default 30 000 to 90 000 ms.
+   */
   interval?: BroadcastInterval | null;
   /**
    * Broadcast name.
@@ -1570,9 +1853,12 @@ export interface CreateBroadcastParam {
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the broadcast and its sends. Set it explicitly; defaults to marketing when omitted.
    */
   purpose?: SendPurposeParam;
+  /**
+   * Messages are sent only while this recurring window is open.
+   */
   send_window?: SendWindow | null;
   /**
    * Up to 20 sender agents. Setting them, start and resume require
@@ -1604,6 +1890,9 @@ export type CreateMessageParam = {
    * it to select an available sender.
    */
   agent_id?: string;
+  /**
+   * The edit, for an edit operation.
+   */
   edit?: MessageEdit | null;
   /**
    * After this time the service stops trying to send the message and it
@@ -1615,15 +1904,25 @@ export type CreateMessageParam = {
    * Scheduled send: the message is not sent before this time.
    */
   not_before?: string | null;
+  /**
+   * Send priority class. Defaults to normal.
+   * Organization callers may request up to interaction; critical is refused with 403.
+   * Priority orders an agent's queue only; it never changes pacing.
+   */
   priority?: SendPriorityClassParam;
   /**
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the send. Set it explicitly; defaults to service when omitted.
    */
   purpose?: SendPurposeParam;
+  /**
+   * Reaction, edit and revoke change an earlier message in a direct
+   * chat. Edit and revoke apply to the agent's own messages and require
+   * whatsapp.message.write.
+   */
   reaction?: MessageReaction | null;
   /**
    * Makes a text or template send a reply quoting that chat message (a
@@ -1631,10 +1930,27 @@ export type CreateMessageParam = {
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
+  /**
+   * The message to delete for everyone, for a revoke operation.
+   */
   revoke?: MessageRevoke | null;
+  /**
+   * A recurring local window in which the message may be sent; outside it
+   * the message waits for the next opening.
+   */
   send_window?: SendWindow | null;
+  /**
+   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * an operation, which send to the message's chat.
+   */
   strategy?: SendMessageStrategy;
+  /**
+   * Template sends render server-side; replies may use them too.
+   */
   template?: SendMessageTemplate | null;
+  /**
+   * The text to send, for a text message.
+   */
   text?: MessageText | null;
   /**
    * The recipient. Required unless reply_to_id or an operation (reaction,
@@ -1642,6 +1958,9 @@ export type CreateMessageParam = {
    * message's chat, and to, if given, must be that chat's phone.
    */
   to?: string | null;
+  /**
+   * What to send: text, template, reaction, edit or revoke; the member of the same name carries its content.
+   */
   type: CreateMessageType;
 } & (({
   /**
@@ -1662,13 +1981,18 @@ export type CreateMessageParam = {
    * Scheduled send: the message is not sent before this time.
    */
   not_before?: string | null;
+  /**
+   * Send priority class. Defaults to normal.
+   * Organization callers may request up to interaction; critical is refused with 403.
+   * Priority orders an agent's queue only; it never changes pacing.
+   */
   priority?: SendPriorityClassParam;
   /**
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the send. Set it explicitly; defaults to service when omitted.
    */
   purpose?: SendPurposeParam;
   reaction?: never;
@@ -1679,7 +2003,15 @@ export type CreateMessageParam = {
    */
   reply_to_id?: string;
   revoke?: never;
+  /**
+   * A recurring local window in which the message may be sent; outside it
+   * the message waits for the next opening.
+   */
   send_window?: SendWindow | null;
+  /**
+   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * an operation, which send to the message's chat.
+   */
   strategy?: SendMessageStrategy;
   template?: never;
   text?: never;
@@ -1709,13 +2041,18 @@ export type CreateMessageParam = {
    * Scheduled send: the message is not sent before this time.
    */
   not_before?: string | null;
+  /**
+   * Send priority class. Defaults to normal.
+   * Organization callers may request up to interaction; critical is refused with 403.
+   * Priority orders an agent's queue only; it never changes pacing.
+   */
   priority?: SendPriorityClassParam;
   /**
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the send. Set it explicitly; defaults to service when omitted.
    */
   purpose?: SendPurposeParam;
   reaction: MessageReaction;
@@ -1726,7 +2063,15 @@ export type CreateMessageParam = {
    */
   reply_to_id?: string;
   revoke?: never;
+  /**
+   * A recurring local window in which the message may be sent; outside it
+   * the message waits for the next opening.
+   */
   send_window?: SendWindow | null;
+  /**
+   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * an operation, which send to the message's chat.
+   */
   strategy?: SendMessageStrategy;
   template?: never;
   text?: never;
@@ -1756,13 +2101,18 @@ export type CreateMessageParam = {
    * Scheduled send: the message is not sent before this time.
    */
   not_before?: string | null;
+  /**
+   * Send priority class. Defaults to normal.
+   * Organization callers may request up to interaction; critical is refused with 403.
+   * Priority orders an agent's queue only; it never changes pacing.
+   */
   priority?: SendPriorityClassParam;
   /**
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the send. Set it explicitly; defaults to service when omitted.
    */
   purpose?: SendPurposeParam;
   reaction?: never;
@@ -1773,7 +2123,15 @@ export type CreateMessageParam = {
    */
   reply_to_id?: string;
   revoke: MessageRevoke;
+  /**
+   * A recurring local window in which the message may be sent; outside it
+   * the message waits for the next opening.
+   */
   send_window?: SendWindow | null;
+  /**
+   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * an operation, which send to the message's chat.
+   */
   strategy?: SendMessageStrategy;
   template?: never;
   text?: never;
@@ -1803,13 +2161,18 @@ export type CreateMessageParam = {
    * Scheduled send: the message is not sent before this time.
    */
   not_before?: string | null;
+  /**
+   * Send priority class. Defaults to normal.
+   * Organization callers may request up to interaction; critical is refused with 403.
+   * Priority orders an agent's queue only; it never changes pacing.
+   */
   priority?: SendPriorityClassParam;
   /**
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the send. Set it explicitly; defaults to service when omitted.
    */
   purpose?: SendPurposeParam;
   reaction?: never;
@@ -1820,7 +2183,15 @@ export type CreateMessageParam = {
    */
   reply_to_id?: string;
   revoke?: never;
+  /**
+   * A recurring local window in which the message may be sent; outside it
+   * the message waits for the next opening.
+   */
   send_window?: SendWindow | null;
+  /**
+   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * an operation, which send to the message's chat.
+   */
   strategy?: SendMessageStrategy;
   template: SendMessageTemplate;
   text?: never;
@@ -1850,13 +2221,18 @@ export type CreateMessageParam = {
    * Scheduled send: the message is not sent before this time.
    */
   not_before?: string | null;
+  /**
+   * Send priority class. Defaults to normal.
+   * Organization callers may request up to interaction; critical is refused with 403.
+   * Priority orders an agent's queue only; it never changes pacing.
+   */
   priority?: SendPriorityClassParam;
   /**
    * Orders messages within the class; higher is sent first.
    */
   priority_offset?: number;
   /**
-   * will become required; send it explicitly
+   * The purpose of the send. Set it explicitly; defaults to service when omitted.
    */
   purpose?: SendPurposeParam;
   reaction?: never;
@@ -1867,7 +2243,15 @@ export type CreateMessageParam = {
    */
   reply_to_id?: string;
   revoke?: never;
+  /**
+   * A recurring local window in which the message may be sent; outside it
+   * the message waits for the next opening.
+   */
   send_window?: SendWindow | null;
+  /**
+   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * an operation, which send to the message's chat.
+   */
   strategy?: SendMessageStrategy;
   template?: never;
   text: MessageText;
@@ -1885,6 +2269,9 @@ export interface CreateMessageTemplateParam {
    * Free-text description, at most 255 characters.
    */
   description?: string;
+  /**
+   * Locale used to format money, date and datetime values.
+   */
   locale: TemplateLocaleParam;
   /**
    * Template name, at most 64 characters.
@@ -1948,6 +2335,23 @@ export interface DelegatedAccessUnsupportedDetails {
 }
 
 /**
+ * Group combines `rules` and nested `groups` using `conjunction` (`AND` or
+ * `OR`). Set `negated` to true to reverse the result of the whole group.
+ *
+ * To filter by related resources, set `edge` to the relationship name and
+ * choose a supported `quantifier` (`SOME`, `EVERY`, or `NONE`). Use field
+ * names from the related resource in that group's rules.
+ */
+export interface Group {
+  conjunction: Conjunction;
+  edge?: string;
+  groups?: Array<Group | null> | null;
+  negated?: boolean;
+  quantifier?: Quantifier;
+  rules?: Array<Rule | null> | null;
+}
+
+/**
  * MediaMeta describes a media file with metadata such as its size or MIME type.
  */
 export interface MediaMeta {
@@ -2000,6 +2404,9 @@ export interface Message {
    * confirm receipt by the recipient: see receipt. Absent until sent.
    */
   delivered_at?: string;
+  /**
+   * Why the send failed; set when status is error.
+   */
   error?: MessageError;
   /**
    * The agent's current phone number, which may differ from its number when the message was sent.
@@ -2025,31 +2432,63 @@ export interface Message {
    * Organization of the sending agent; absent when the agent is hidden.
    */
   organization_id?: string;
+  /**
+   * Send priority class the message was accepted with; absent only for a
+   * stored priority outside every class.
+   */
   priority?: SendPriorityClass;
   /**
    * Priority offset within the class the message was accepted with.
    */
   priority_offset: number;
+  /**
+   * The purpose recorded when the message was accepted.
+   */
   purpose: SendPurpose;
+  /**
+   * The emoji a reaction send sets.
+   */
   reaction?: MessageReactionEmoji;
+  /**
+   * WhatsApp receipt state, read-only; set on GET responses.
+   */
   receipt?: MessageReceipt;
   /**
    * The chat message a reply quotes.
    */
   reply_to_id?: string;
+  /**
+   * The window the message was accepted with; it is sent only while open.
+   */
   send_window?: SendWindowOutput;
+  /**
+   * Message sending status; delivered does not confirm receipt by the recipient.
+   * expired means the service stopped scheduling the message at not_after
+   * before it could confirm a send. It is not proof the message was not sent:
+   * a send already started can still report and turn it delivered, so do not
+   * treat expired as safe to resend.
+   */
   status: MessageStatus;
   /**
    * The chat message a reaction, edit or revoke changes.
    */
   target_id?: string;
+  /**
+   * The template a template send rendered.
+   */
   template?: MessageTemplateReference;
+  /**
+   * The body of a text send, or the new body of an edit.
+   */
   text?: MessageTextOutput;
   /**
    * The recipient phone; absent for an operation in a chat whose
    * counterpart has no known phone.
    */
   to?: string;
+  /**
+   * What the message does: a text or template send, or a reaction, edit or revoke.
+   */
   type: MessageKind;
   /**
    * When the message last changed.
@@ -2081,6 +2520,9 @@ export interface MessageError {
    * Human-readable failure description.
    */
   detail: string;
+  /**
+   * Dispatch authority refusal, when applicable.
+   */
   reason?: SendFailureReason;
 }
 
@@ -2090,7 +2532,13 @@ export interface MessageError {
  * messages authored by the receiving account.
  */
 export interface MessageKey {
+  /**
+   * The chat the message belongs to.
+   */
   chat: ChatRef;
+  /**
+   * The original author of the message.
+   */
   sender: Party;
   /**
    * The WhatsApp message ID, not a UUID.
@@ -2105,6 +2553,9 @@ export interface MessageKey {
 export type MessageKind = "audio" | "contact" | "document" | "edit" | "image" | "location" | "reaction" | "revoke" | "sticker" | "text" | "unknown" | "video" | (string & {});
 
 export interface MessageOperationNotAllowedDetails {
+  /**
+   * Why the operation is refused.
+   */
   reason: MessageOperationRefusal;
   /**
    * The chat message the operation names.
@@ -2164,6 +2615,9 @@ export interface MessageReceipt {
    * When WhatsApp accepted the message.
    */
   sent_at?: string;
+  /**
+   * The highest receipt level reported.
+   */
   status: MessageReceiptStatus;
 }
 
@@ -2216,6 +2670,9 @@ export interface MessageTemplate {
    * Template ID.
    */
   id: string;
+  /**
+   * Locale used to format money, date and datetime values.
+   */
   locale: TemplateLocale;
   /**
    * Template name.
@@ -2267,6 +2724,11 @@ export interface MessageTextOutput {
    */
   body: string;
 }
+
+/**
+ * Operator represents a comparison operator used in a filter Rule.
+ */
+export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
  * PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
@@ -2333,6 +2795,13 @@ export interface PreviewMessageTemplateParam {
   params: Record<string, TemplateDateValue | TemplateDatetimeValue | TemplateMoneyValue | TemplateTextValue>;
 }
 
+/**
+ * Quantifier controls how a filter group matches related resources when
+ * `edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`
+ * for no matches. Only resources you can read count.
+ */
+export type Quantifier = "EVERY" | "NONE" | "SOME";
+
 export interface RenderedTemplateVariant {
   /**
    * Whether the variant is used for sends.
@@ -2362,6 +2831,9 @@ export interface ReplaceMessageTemplateParam {
    * Free-text description, at most 255 characters.
    */
   description?: string;
+  /**
+   * Locale used to format money, date and datetime values.
+   */
   locale: TemplateLocaleParam;
   /**
    * Template name, at most 64 characters.
@@ -2397,6 +2869,16 @@ export interface ReplaceTemplateVariantParam {
    * Variant text with {{name}} parameter placeholders.
    */
   text: string;
+}
+
+/**
+ * Rule is a single filter condition. Set `field` to the field name and `op`
+ * to the comparison operator. Supply a JSON `value` if the operator takes one.
+ */
+export interface Rule {
+  field?: string;
+  op?: Operator;
+  value?: unknown;
 }
 
 export type RunCapacityState = "admitted" | "queued" | "released" | "running" | "starting" | (string & {});
@@ -2606,6 +3088,9 @@ export interface TemplateNotFoundDetails {
 }
 
 export interface TemplateParam {
+  /**
+   * Value kind each send supplies for the parameter.
+   */
   kind: TemplateParamKindParam;
   /**
    * Parameter name, referenced as {{name}} in variant texts.
@@ -2618,6 +3103,9 @@ export type TemplateParamKind = "date" | "datetime" | "money" | "text" | (string
 export type TemplateParamKindParam = "date" | "datetime" | "money" | "text";
 
 export interface TemplateParamOutput {
+  /**
+   * Value kind each send supplies for the parameter.
+   */
   kind: TemplateParamKind;
   /**
    * Parameter name, referenced as {{name}} in variant texts.
@@ -2703,9 +3191,21 @@ export interface UpdateAgentParam {
 }
 
 export interface UpdateBroadcastParam {
+  /**
+   * What happens to an affinity recipient whose sender is gone.
+   */
   affinity_fallback?: BroadcastAffinityFallbackParam;
+  /**
+   * New content; replaces the content wholesale.
+   */
   content?: BroadcastContent;
+  /**
+   * How recipients are spread across the senders.
+   */
   distribution?: BroadcastDistributionParam;
+  /**
+   * New cooldown range between a sender's broadcast messages.
+   */
   interval?: BroadcastInterval;
   /**
    * New broadcast name.
@@ -2723,6 +3223,9 @@ export interface UpdateBroadcastParam {
    * Orders the broadcast's messages within the broadcast class, -2 to 2.
    */
   priority_offset?: number;
+  /**
+   * Recurring send window; null removes it.
+   */
   send_window?: SendWindow | null;
   /**
    * New sender agents, up to 20; replaces the list. Requires whatsapp.message.send on every sender.

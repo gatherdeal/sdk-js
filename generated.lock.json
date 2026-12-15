@@ -1,11 +1,11 @@
 {
   "format_version": 1,
-  "set": "sha256:bd7b2ce757be9ad31bbc66cc87f0804948619119b338042db0437044f792110a",
+  "set": "sha256:97c7cf6e1410280a5b59e721214bbeeb76e8db0df73434f64d0e155393eb614c",
   "services": [
     {
       "service": "agentic",
       "version": "v1",
-      "contract_sha256": "b02fde913b51bd601e5ae25ed4420086642c7280d1822fa6dfed0c62edf6c1df",
+      "contract_sha256": "57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8",
       "public_ids": [
         "agentic.agent_activity_metrics.get",
         "agentic.agent_activity_metrics.turns.list",
@@ -66,7 +66,7 @@
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "5aab526b0647339988ef745cbfdfdf3bbaaffce71e5c137ab533cb2708a489e9",
+      "contract_sha256": "2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
         "crm.contact_duplicates.list",
@@ -135,7 +135,7 @@
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "0de108caa5febf61247848351a707b1d11d3eab8eb3d9f3f56bd81813b4d419a",
+      "contract_sha256": "5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187",
       "public_ids": [
         "identity.outlets.get",
         "identity.outlets.list"
@@ -144,7 +144,7 @@
     {
       "service": "whatsapp",
       "version": "v1",
-      "contract_sha256": "98b85b564156c3556bfc935f8e7ce889e52ba7bc187d11d43a7f1fcc4be5f403",
+      "contract_sha256": "2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a",
       "public_ids": [
         "whatsapp.agents.create",
         "whatsapp.agents.delete",
@@ -199,13 +199,13 @@
     },
     {
       "path": "agentic/v1/operations.ts",
-      "sha256": "9c17e86f5c1e520d511fdd3b1c386b8ab5489a4da159dac7b1bc34cf4fecf160",
-      "size": 145143
+      "sha256": "d2c3c3e1ca74992fb4287431942a7a2ea46f206a0c51ff820ef70bb014ac5d36",
+      "size": 145147
     },
     {
       "path": "agentic/v1/types.ts",
-      "sha256": "a64600b57e7643c6750d504931357826c236f6c4b853cc7d61687c22b800ec8e",
-      "size": 87865
+      "sha256": "66e1e3f59e89a548a742cbf63eb28145ba00749d1fee0ea8908ef90edc797428",
+      "size": 90776
     },
     {
       "path": "crm/v1/errors.ts",
@@ -224,8 +224,8 @@
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "1c6926d739961942d4bd8716c5e28b1297d23b90a61de970264f1cf0deb63091",
-      "size": 68739
+      "sha256": "a8f58d12676bd1b3c877e03ae94241a46d056edcc378b9e19c7b961b73ce1a4b",
+      "size": 68737
     },
     {
       "path": "identity/v1/errors.ts",
@@ -244,8 +244,8 @@
     },
     {
       "path": "identity/v1/types.ts",
-      "sha256": "742cf79b3b389d40f610aa85b896c7efb50a7b654146d30ff41f5947752047b2",
-      "size": 13376
+      "sha256": "8168d8f0089c72fe6bc924649e6164c335eb16a163cc0f8920fefff32c537390",
+      "size": 13375
     },
     {
       "path": "operation.ts",
@@ -259,18 +259,18 @@
     },
     {
       "path": "whatsapp/v1/index.ts",
-      "sha256": "e443642b566e12f0f5f7629c4d27048d317cf751cc893f54764eb2107fce5147",
-      "size": 13939
+      "sha256": "7dbe1e683c39a4d03d00a4ee80560d13e529d257c245b77431cc35c248ee432c",
+      "size": 13917
     },
     {
       "path": "whatsapp/v1/operations.ts",
-      "sha256": "c5a40ca7a5716899ef0d2297030be17662de0ac1c122c3b9eb1d736c045fb35b",
-      "size": 76169
+      "sha256": "9c370ec5e6ef2fc1ad146d9ce1484ab365bc5946575f6335c3f7ccbd5f8ecbc7",
+      "size": 76623
     },
     {
       "path": "whatsapp/v1/types.ts",
-      "sha256": "21ac21693711adf303f9c9d2841aada31d2bd6e73e2ce4cc76485e97cd5609e0",
-      "size": 68381
+      "sha256": "77290befcda36c9642db4f5fcb87ca810362f3d0b82c283c11d1e12afbd28279",
+      "size": 82628
     }
   ]
 }
