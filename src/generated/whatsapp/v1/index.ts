@@ -45,7 +45,7 @@ export const operations = {
     /**
      * List agents.
      *
-     * Lists WhatsApp agents visible to the caller with their connection status. Use when finding an agent, or checking which agents are assigned to an outlet and connected.
+     * Lists WhatsApp agents visible to the caller with their connection status. Search by name, description, partial phone number or exact agent UUID.
      *
      * Requires the permissions `whatsapp.agent.read`.
      *

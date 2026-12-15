@@ -144,7 +144,7 @@ export interface DelegatedAccessUnsupportedDetails {
  * names from the related resource in that group's rules.
  */
 export interface Group {
-  conjunction?: Conjunction;
+  conjunction: Conjunction;
   edge?: string;
   groups?: Array<Group | null> | null;
   negated?: boolean;

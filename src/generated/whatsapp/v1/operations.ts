@@ -175,6 +175,15 @@ export type AgentListParams = {
    * sorts ascending unless prefixed with "-" for descending.
    */
   sort?: string;
+  /**
+   * Free-text search query matched against searchable fields.
+   */
+  q?: string;
+  /**
+   * Filter is the client-supplied filter group. Query and form parameters
+   * use unpadded base64url-encoded JSON; JSON bodies use an object.
+   */
+  filter?: T.Group | null;
 };
 export type AgentListErrorCode =
   | DelegatedAccessErrorCode
@@ -198,6 +207,8 @@ export const agentsList = {
     { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "q", name: "q", in: "query", required: false, encoding: "scalar" },
+    { member: "filter", name: "filter", in: "query", required: false, encoding: "base64url-json" },
   ],
   body: "none",
   success: { status: 200, body: "json", required: ["agents", "status"] },

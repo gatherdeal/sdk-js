@@ -3020,7 +3020,7 @@ export type KnowledgeEntryListParams = {
   category?: T.KnowledgeKindParam;
   content_type?: T.KnowledgeContentTypeParam;
   state?: T.KnowledgeStatusParam;
-  lang?: string;
+  lang?: T.Language;
   topic_id?: string | null;
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.

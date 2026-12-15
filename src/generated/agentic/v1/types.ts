@@ -182,6 +182,9 @@ export interface AgentBinding {
    * Key of the agent definition.
    */
   agent_key: string;
+  /**
+   * Configured binding limits and output pipes and capability switches.
+   */
   config_view: AgentBindingConfiguration;
   /**
    * Creation time in UTC.
@@ -191,6 +194,9 @@ export interface AgentBinding {
    * Identifier of the create by user.
    */
   create_by_user_id?: string;
+  /**
+   * Effective scheduling and cancellation policy for follow-ups.
+   */
   effective_follow_ups: EffectiveFollowUps;
   /**
    * Effective maximum number of messages in a reply.
@@ -258,7 +264,8 @@ export interface AgentBindingConfiguration {
    */
   capabilities?: AgentBindingConfiguredCapability[];
   /**
-   * Maximum paid turns per day. Omitted when no binding override is configured.
+   * Maximum live turns per organization-local calendar day (default Asia/Kuala_Lumpur).
+   * Omitted when no binding override is configured.
    */
   daily_turn_budget?: number;
   /**
@@ -576,6 +583,9 @@ export interface AgentExecution {
    * Attempt.
    */
   attempt?: number;
+  /**
+   * Business resource references bound at run admission.
+   */
   authority?: AgentAuthority;
   /**
    * Brief of the binding used by the run.
@@ -597,6 +607,11 @@ export interface AgentExecution {
    * Context for the run.
    */
   context?: ExecutionContextDocOutput;
+  /**
+   * Control is the operator pause switch. It gates only an open run (see
+   * status); a closed run keeps its last value, which says nothing about
+   * whether it is running.
+   */
   control: AgentExecutionControl;
   /**
    * Control reason.
@@ -825,6 +840,10 @@ export interface AgentHandoff {
    * Guardrail.
    */
   guardrail?: HandoffGuardrail;
+  /**
+   * Marks the output's one text part as the holding line
+   * the customer was sent.
+   */
   holding_source?: HoldingSource;
   /**
    * Reason.
@@ -868,6 +887,10 @@ export interface AgentInstruction {
   revision_id: string | null;
   scope: AgentLayerScope;
   sections: AgentInstructionSectionOutput[];
+  /**
+   * The staff member a staff handbook belongs to. Organization-wide and
+   * per-user briefs are operator (system-tier) briefs.
+   */
   staff?: AiStaffBrief;
   staff_id?: string;
   update_at?: string;
@@ -961,6 +984,10 @@ export interface AgentLayerSkill {
   organization_id: string;
   revision_id: string | null;
   scope: AgentLayerScope;
+  /**
+   * The staff member a staff-scoped skill belongs to. Organization-wide and
+   * per-user briefs are operator (system-tier) briefs.
+   */
   staff?: AiStaffBrief;
   staff_id?: string;
   title?: string;
@@ -1012,6 +1039,10 @@ export interface AgentProblemsDetails {
 export type AgentProfile = "customer" | "operator" | (string & {});
 
 export interface AgentSession {
+  /**
+   * Activity and Memory are set by the session list and fetch routes;
+   * Memory only for the system tier.
+   */
   activity?: AgentSessionActivity;
   /**
    * Brief of the agent definition.
@@ -1176,6 +1207,9 @@ export interface AgentStaff {
    */
   on_duty_not_selected: boolean;
   organization_id: string;
+  /**
+   * Persona is the deprecated name of Handbook and carries the same value.
+   */
   persona: AgentStaffPersona;
   title?: string;
   update_at: string;
@@ -1231,6 +1265,10 @@ export interface AgentStep {
    * Failure category from a fixed set of codes. Free-form error text is visible only to system operators.
    */
   error_code?: string;
+  /**
+   * Execution is populated on the step detail; a nested list already sits under
+   * its run.
+   */
   execution?: AgentExecutionBrief;
   /**
    * Identifier of the execution.
@@ -1256,6 +1294,10 @@ export interface AgentStep {
    * Digest of the recorded step intent.
    */
   intent_hash?: string;
+  /**
+   * Whether the call stated the intent it was asked for
+   * (metadata); absent on a step recorded before it existed.
+   */
   intent_state?: IntentState;
   /**
    * Whether the result came from a simulated tool call.
@@ -1348,6 +1390,9 @@ export interface AgentStepApproval {
    * Identifier of the decided by user.
    */
   decided_by_user_id?: string;
+  /**
+   * Decision is omitted for pending approvals and when the stored outcome is unavailable.
+   */
   decision?: ApprovalDecision;
   /**
    * Time that approval expires in UTC.
@@ -1408,6 +1453,9 @@ export interface AgentStepGuardrail {
 export type AgentStepKind = "dispatch" | "guardrail" | "handoff" | "model_aux" | "model_call" | "note" | "skill_load" | "tool_call" | "tool_load" | (string & {});
 
 export interface AgentStepMediaPart {
+  /**
+   * Failure category if the reader could not process the file.
+   */
   failure?: InputMediaFailure;
   /**
    * Reference to the input file.
@@ -1620,6 +1668,9 @@ export interface AgentTraceStep {
    * Intent is the redacted text of the call's stated reason (content).
    */
   intent?: string;
+  /**
+   * Whether the call stated its intent (metadata).
+   */
   intent_state?: IntentState;
   /**
    * Kind.
@@ -1722,6 +1773,10 @@ export interface AgentTraceTurnDetail {
    * Fingerprint of the agent definition used for this run.
    */
   definition_hash: string;
+  /**
+   * Execution is populated on the turn detail; a nested list already sits under
+   * its run.
+   */
   execution?: AgentExecutionBrief;
   /**
    * Identifier of the execution.
@@ -1735,6 +1790,9 @@ export interface AgentTraceTurnDetail {
    * Time processing ended in UTC.
    */
   finished_at?: string;
+  /**
+   * Handoff is the typed handoff of a handoff output, visible with turn content.
+   */
   handoff?: AgentHandoff;
   /**
    * Agent turn identifier.
@@ -1744,6 +1802,10 @@ export interface AgentTraceTurnDetail {
    * Caller-provided retry key for the turn.
    */
   idempotency_key?: string;
+  /**
+   * Input is the turn's part input; for a chat turn, the part view of
+   * Chat's current envelopes.
+   */
   input?: AgentTurnInput;
   /**
    * Input kind.
@@ -1785,6 +1847,9 @@ export interface AgentTraceTurnDetail {
    * Message revisions that contributed to this turn.
    */
   source_messages: AgentTurnSourceMessage[];
+  /**
+   * Speaker name and locale captured at admission.
+   */
   speaker_presentation?: AgentSpeakerPresentation;
   /**
    * Time processing began in UTC.
@@ -1842,6 +1907,10 @@ export interface AgentTurn {
    * Fingerprint of the agent definition used for this run.
    */
   definition_hash: string;
+  /**
+   * Execution is populated on the turn detail; a nested list already sits under
+   * its run.
+   */
   execution?: AgentExecutionBrief;
   /**
    * Identifier of the execution.
@@ -1855,6 +1924,9 @@ export interface AgentTurn {
    * Time processing ended in UTC.
    */
   finished_at?: string;
+  /**
+   * Handoff is the typed handoff of a handoff output, visible with turn content.
+   */
   handoff?: AgentHandoff;
   /**
    * Agent turn identifier.
@@ -1864,6 +1936,10 @@ export interface AgentTurn {
    * Caller-provided retry key for the turn.
    */
   idempotency_key?: string;
+  /**
+   * Input is the turn's part input; for a chat turn, the part view of
+   * Chat's current envelopes.
+   */
   input?: AgentTurnInput;
   /**
    * Input kind.
@@ -1905,6 +1981,9 @@ export interface AgentTurn {
    * Message revisions that contributed to this turn.
    */
   source_messages: AgentTurnSourceMessage[];
+  /**
+   * Speaker name and locale captured at admission.
+   */
   speaker_presentation?: AgentSpeakerPresentation;
   /**
    * Time processing began in UTC.
@@ -2006,6 +2085,9 @@ export interface AgentTurnOutputPart {
    * Type.
    */
   type: string;
+  /**
+   * Failure category for a media part that could not be resolved.
+   */
   unresolved?: InputMediaFailure;
 }
 
@@ -2038,6 +2120,9 @@ export interface AgentTurnPart {
    * Type.
    */
   type: string;
+  /**
+   * Failure category for a media part that could not be resolved.
+   */
   unresolved?: InputMediaFailure;
 }
 
@@ -2192,7 +2277,7 @@ export interface CreateKnowledgeEntryParam {
   /**
    * BCP-47 language tag of the entry.
    */
-  lang: string;
+  lang: Language;
   /**
    * Outlet that owns this variant. Omit for organization-wide knowledge.
    */
@@ -2301,6 +2386,9 @@ export interface EffectiveFollowUps {
    * Maximum pending follow-ups per chat.
    */
   max_pending_per_chat: number;
+  /**
+   * Allowed send window in the schedule timezone.
+   */
   send_window: FollowUpSendWindowOutput | null;
 }
 
@@ -2352,6 +2440,9 @@ export interface FetchPagedAgentTraceOutput {
    * Agent execution resource.
    */
   execution: AgentExecution;
+  /**
+   * Totals across the execution regardless of paging.
+   */
   execution_totals: AgentTraceTotals;
   /**
    * Whether some content was withheld to fit the response budget.
@@ -2391,7 +2482,7 @@ export interface FollowUpSendWindowOutput {
  * names from the related resource in that group's rules.
  */
 export interface Group {
-  conjunction?: Conjunction;
+  conjunction: Conjunction;
   edge?: string;
   groups?: Array<Group | null>;
   negated?: boolean;
@@ -2422,6 +2513,11 @@ export interface HandoffDetails {
    * Guardrail.
    */
   guardrail?: HandoffGuardrail;
+  /**
+   * Set exactly when the output carries a holding line
+   * for the customer, its one text part. Without it a handoff's parts are
+   * never customer text.
+   */
   holding_source?: HoldingSource;
   /**
    * Reason.
@@ -2668,7 +2764,7 @@ export interface KnowledgeEntry {
   /**
    * BCP-47 language tag of the entry.
    */
-  lang: string;
+  lang: Language;
   /**
    * Receipt for the currently published revision.
    */
@@ -2747,7 +2843,7 @@ export interface KnowledgeEntryBrief {
   /**
    * BCP-47 language tag of the entry.
    */
-  lang: string;
+  lang: Language;
   /**
    * Receipt for the currently published revision.
    */
@@ -2806,7 +2902,7 @@ export interface KnowledgeEntryMatch {
   /**
    * BCP-47 language tag of the entry.
    */
-  lang: string;
+  lang: Language;
   /**
    * Immutable revision ID.
    */
@@ -3397,6 +3493,8 @@ export interface KnowledgeTopic {
   name: string;
 }
 
+export type Language = string;
+
 /**
  * One page of results, selected by page number or cursor.
  */
@@ -3430,7 +3528,7 @@ export interface ListPageAgentTraceTurn {
 /**
  * Comparison operator used in a filter condition.
  */
-export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
+export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
  * Details about an invalid pagination cursor.
@@ -3914,7 +4012,7 @@ export interface PutPublishedChangesetKnowledgeParam {
   /**
    * Language of a new knowledge entry.
    */
-  lang?: string;
+  lang?: Language;
   /**
    * Operation to apply to the live target.
    */
@@ -4061,7 +4159,7 @@ export interface SearchKnowledgeEntriesParam {
   /**
    * BCP-47 language tag of the entry.
    */
-  lang?: string;
+  lang?: Language;
   /**
    * Text to search for in published knowledge.
    */
@@ -4202,6 +4300,9 @@ export interface TurnOutput {
    * Reason processing ended.
    */
   finish_reason?: string;
+  /**
+   * Handoff is set on every handoff output, and only there.
+   */
   handoff?: HandoffDetails;
   /**
    * Kind.
