@@ -798,9 +798,10 @@ export interface ChatMessage {
    */
   merged_into_id?: string;
   /**
-   * remote: received; device: sent from the account's phone; api: sent
-   * through this API (the message shares its id with the send).
-   * Absent on a tombstone.
+   * remote: received; api: sent through this API (the message shares its id
+   * with the send); device: sent from another device of the account;
+   * unknown: sent by the account, but not provably through this API or from
+   * another device. Absent on a tombstone.
    */
   origin?: ChatMessageOrigin;
   /**
@@ -846,7 +847,7 @@ export interface ChatMessage {
   wid?: string;
 }
 
-export type ChatMessageOrigin = "api" | "device" | "remote" | (string & {});
+export type ChatMessageOrigin = "api" | "device" | "remote" | "unknown" | (string & {});
 
 export type ChatMessageSource = "backfill" | "history" | "live" | "on_demand" | (string & {});
 
