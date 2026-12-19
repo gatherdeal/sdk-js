@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "set": "sha256:97c7cf6e1410280a5b59e721214bbeeb76e8db0df73434f64d0e155393eb614c",
+  "set": "sha256:c0ac5a238059b765000f2771dbf5b652bcc4e25ca0a0106bd073f6ff86fa98f4",
   "services": [
     {
       "service": "agentic",
@@ -144,7 +144,7 @@
     {
       "service": "whatsapp",
       "version": "v1",
-      "contract_sha256": "2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a",
+      "contract_sha256": "760b1f2a372d060f25e54119d177ea07c137a5cbc415e22daa932110bb85266e",
       "public_ids": [
         "whatsapp.agents.create",
         "whatsapp.agents.delete",
@@ -269,8 +269,8 @@
     },
     {
       "path": "whatsapp/v1/types.ts",
-      "sha256": "77290befcda36c9642db4f5fcb87ca810362f3d0b82c283c11d1e12afbd28279",
-      "size": 82628
+      "sha256": "d22d1cf69c0b71c343d44885bc208b17a0652db55ace4e605e873455ccdaddec",
+      "size": 82743
     }
   ]
 }
