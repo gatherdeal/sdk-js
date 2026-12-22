@@ -4,6 +4,6 @@
   "type": "module",
   "devDependencies": {
     "miniflare": "4.20260730.0",
-    "playwright-core": "1.65.0"
+    "playwright-core": "1.66.1"
   }
 }
