@@ -78,22 +78,25 @@ export default {
 `;
 
 const dist = join(packageDir, "dist");
-const modules = [{ type: "ESModule", path: "worker.mjs", contents: worker }];
+const modules = { "worker.mjs": { type: "esm", contents: worker } };
 for (const entry of await readdir(dist, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile() || !entry.name.endsWith(".js")) continue;
   const file = join(entry.parentPath, entry.name);
-  modules.push({
-    type: "ESModule",
-    path: `sdk/${relative(dist, file).split(sep).join("/")}`,
-    contents: await readFile(file, "utf8"),
-  });
+  modules[`sdk/${relative(dist, file).split(sep).join("/")}`] = { type: "esm", contents: await readFile(file, "utf8") };
 }
 
 const mf = new Miniflare({
-  modules,
-  compatibilityDate: "2026-07-01",
-  compatibilityFlags: ["nodejs_compat"],
-  bindings: { GATHERDEAL_API_KEY: envSentinel },
+  workers: [
+    {
+      config: {
+        name: "smoke",
+        compatibilityDate: "2026-07-01",
+        compatibilityFlags: ["nodejs_compat"],
+        manifest: { mainModule: "worker.mjs", modules },
+        env: { GATHERDEAL_API_KEY: { type: "text", value: envSentinel } },
+      },
+    },
+  ],
 });
 try {
   const response = await mf.dispatchFetch(`http://localhost/?origin=${encodeURIComponent(origin.url)}`);
