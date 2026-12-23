@@ -66,6 +66,17 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
+const MAX_TIMER_DELAY = 2_147_483_647;
+
+/** Like sleep, for a finite wait that may be longer than one timer can run. */
+export async function longSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  while (ms > MAX_TIMER_DELAY) {
+    await sleep(MAX_TIMER_DELAY, signal);
+    ms -= MAX_TIMER_DELAY;
+  }
+  await sleep(ms, signal);
+}
+
 /** Freezes value and every object reachable from it; returns value. */
 export function deepFreeze<T>(value: T): T {
   if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {

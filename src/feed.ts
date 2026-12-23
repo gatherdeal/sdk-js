@@ -2,7 +2,7 @@ import { APIConnectionError, APIConnectionTimeoutError, APIError, InvalidRespons
 import type { FeedHandlers, FeedOptions as GeneratedFeedOptions, Operation } from "./generated/operation.js";
 import { serializeRequest } from "./request.js";
 import { failure, mediaType, responseMetadata } from "./response.js";
-import { sleep } from "./runtime.js";
+import { longSleep } from "./runtime.js";
 import { credentialsFor, isHeaderToken, race, type TransportConfig } from "./transport.js";
 
 export interface SSEReconnectOptions {
@@ -22,7 +22,6 @@ export interface FeedOptions extends Omit<GeneratedFeedOptions, "reconnect" | "t
 type FeedOperation = Operation & { result: Extract<Operation["result"], { kind: "feed" }> };
 
 const IDLE_TIMEOUT = 60_000;
-const MAX_TIMER_DELAY = 2_147_483_647;
 const DEFAULT_RECONNECT = {
   enabled: true, initialDelayMs: 1_000, maxDelayMs: 30_000, factor: 2, jitter: true, maxRetries: 0,
 };
@@ -244,12 +243,8 @@ export function subscribeFeed(
         const base = Math.min(reconnect.initialDelayMs * reconnect.factor ** retries++, reconnect.maxDelayMs);
         const hint = error.error instanceof APIError ? error.error.retryAfterMs : undefined;
         const backoff = reconnect.jitter ? Math.round(base * (0.5 + Math.random() * 0.5)) : base;
-        let delay = Math.max(backoff, hint !== undefined && Number.isFinite(hint) ? hint : 0);
-        while (delay > MAX_TIMER_DELAY) {
-          await sleep(MAX_TIMER_DELAY, signal);
-          delay -= MAX_TIMER_DELAY;
-        }
-        await sleep(delay, signal);
+        const delay = Math.max(backoff, hint !== undefined && Number.isFinite(hint) ? hint : 0);
+        await longSleep(delay, signal);
       }
     }
   };
