@@ -353,6 +353,10 @@ describe("form failures", () => {
     await delay(20);
     assert.equal(server.calls.length, 2);
     off();
+
+    const short = await open(rendered(), problem(429, "RATE_LIMITED", {}, { "Retry-After": "1" }));
+    await short.form.submit();
+    await until(short.form, () => active(short.form).notice === undefined);
   });
 
   it("checks again only after the wait", async () => {

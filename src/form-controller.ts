@@ -7,13 +7,12 @@ import type { ActiveForm, FormController, FormNotice, FormSnapshot, Question, Vi
 import type { Operation } from "./generated/operation.js";
 import { publishedFormsEvaluate, publishedFormsGet, publishedFormsSubmit } from "./generated/form/v1/operations.js";
 import { serializeRequest, type SerializedRequest } from "./request.js";
-import { isBrowserLike, randomId, sleep } from "./runtime.js";
+import { isBrowserLike, longSleep, randomId } from "./runtime.js";
 import { invoke, type TransportConfig } from "./transport.js";
 import { VERSION } from "./version.js";
 
 const BASE_URL = "https://api.gatherdeal.ai";
 const CHECK_DELAY = 250;
-const MAX_TIMER_DELAY = 2_147_483_647;
 const MAX_BODY_BYTES = 64 * 1024;
 
 type SubmitResult = { readonly focusId?: string };
@@ -130,6 +129,9 @@ export function createFormController(options: {
   let dependencyVersion = 0;
   /** When the API accepts the next check, after it limited one. */
   let checkRetryAt = 0;
+  /** The notice that says so, cleared when the wait ends. */
+  let waitNotice: FormNotice | undefined;
+  let expiry: AbortController | undefined;
 
   function emit(): void {
     snapshot = undefined;
@@ -167,15 +169,8 @@ export function createFormController(options: {
 
   /** The wait out of a Retry-After, or nothing when there is none left. */
   function waitUntil(time: number, signal: AbortSignal): Promise<void> | undefined {
-    let wait = time - Date.now();
-    if (wait <= 0) return undefined;
-    return (async () => {
-      while (wait > MAX_TIMER_DELAY) {
-        await sleep(MAX_TIMER_DELAY, signal);
-        wait -= MAX_TIMER_DELAY;
-      }
-      await sleep(wait, signal);
-    })();
+    const wait = time - Date.now();
+    return wait > 0 ? longSleep(wait, signal) : undefined;
   }
 
   async function evaluate(ids: Iterable<string>, signal: AbortSignal): Promise<Evaluation> {
@@ -268,11 +263,34 @@ export function createFormController(options: {
     notice = { code, message, ...(extra.removed?.length ? { removed: extra.removed } : {}) };
   }
 
+  function expireWaitNotice(): void {
+    expiry?.abort();
+    const limited = waitNotice;
+    if (limited === undefined || notice !== limited || listeners.size === 0) return;
+    const { signal } = expiry = new AbortController();
+    void longSleep(checkRetryAt - Date.now(), signal).then(() => {
+      if (notice !== limited) return;
+      notice = undefined;
+      emit();
+    }, () => {});
+  }
+
+  /** Says how long checks stay limited. */
+  function setWaitNotice(waitMs: number): void {
+    setNotice("rate_limited", { removed: notice?.removed, waitMs });
+    waitNotice = notice;
+    expireWaitNotice();
+  }
+
   function failedCheck(error: unknown): void {
     const code = checkNotice(error);
     const waitMs = code === "rate_limited" ? (error as APIError).retryAfterMs : undefined;
-    if (waitMs !== undefined) checkRetryAt = Date.now() + waitMs;
-    setNotice(code, { removed: notice?.removed, waitMs });
+    if (waitMs === undefined) {
+      setNotice(code, { removed: notice?.removed });
+      return;
+    }
+    checkRetryAt = Date.now() + waitMs;
+    setWaitNotice(waitMs);
   }
 
   async function load(): Promise<void> {
@@ -611,6 +629,7 @@ export function createFormController(options: {
     const interrupted = needsCheck;
     cancelCheck();
     needsCheck = interrupted;
+    expiry?.abort();
     work?.abort();
     work = undefined;
     if (updating) {
@@ -623,6 +642,7 @@ export function createFormController(options: {
   }
 
   function resume(): void {
+    expireWaitNotice();
     if (phase === "loading") void load();
     else if (phase !== "active" || status !== "editing" || running !== undefined) return;
     else if (needsUpdate) void update(false);
@@ -737,7 +757,7 @@ export function createFormController(options: {
       // A limited check: say how long is left and keep the form editable.
       const waitMs = checkRetryAt - Date.now();
       if (waitMs > 0) {
-        setNotice("rate_limited", { removed: notice?.removed, waitMs });
+        setWaitNotice(waitMs);
         emit();
         return Promise.resolve({});
       }
