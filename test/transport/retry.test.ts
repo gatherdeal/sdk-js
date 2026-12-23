@@ -6,7 +6,7 @@ import {
 } from "../../src/index.js";
 import { outletsGet } from "../../src/generated/identity/v1/operations.js";
 import { contactsCreate, dealsUpdate } from "../../src/generated/crm/v1/operations.js";
-import { broadcastsRecipientsRemove, messageTemplatesPreview } from "../../src/generated/whatsapp/v1/operations.js";
+import { messageTemplatesPreview } from "../../src/generated/whatsapp/v1/operations.js";
 import { problem, rejection, reply } from "../helpers.js";
 import { setup } from "./fixtures.js";
 
@@ -35,12 +35,14 @@ for (const budget of [0, 2]) {
       }
     });
 
-    it("does not re-send an unkeyed write, including a declared-safe DELETE", async () => {
-      const f = setup(budget, [networkError, networkError]);
-      assert.ok(await rejection(f.method(messageTemplatesPreview)("t1", { params: {} })) instanceof APIConnectionError);
-      assert.equal(f.calls.length, 1);
-      assert.ok(await rejection(f.method(broadcastsRecipientsRemove)("r1", { broadcast_id: "b1" })) instanceof APIConnectionError);
-      assert.equal(f.calls.length, 2);
+    it("re-sends an operation declared none only after a refusal marked not started", async () => {
+      const limited = (extra: Record<string, unknown>) => problem(429, "RATE_LIMITED", { retryable: true, ...extra });
+      const none = { ...outletsGet, idempotency: "none" as const };
+      for (const [first, sent] of [[limited({ not_started: true }), 2], [limited({}), 1]] as const) {
+        const f = setup(budget, [first, networkError]);
+        assert.ok(await rejection(f.method(none)("o1")));
+        assert.equal(f.calls.length, expectReplay ? sent : 1);
+      }
     });
 
     it("retries a GET on transport rejection", async () => {
@@ -84,7 +86,7 @@ for (const budget of [0, 2]) {
       });
     }
 
-    it("refreshes a provider once, within the attempt budget, on an unkeyed 401", async () => {
+    it("refreshes a provider once, within the attempt budget, on a 401", async () => {
       let tokens = 0;
       const f = setup(budget, [refused(), refused()], { accessToken: () => `t${++tokens}` });
       assert.ok(await rejection(f.method(messageTemplatesPreview)("t1", { params: {} })) instanceof AuthenticationError);
@@ -93,8 +95,8 @@ for (const budget of [0, 2]) {
       assert.deepEqual(f.calls.map((call) => call.headers.get("Authorization")), expectReplay ? ["Bearer t1", "Bearer t2"] : ["Bearer t1"]);
     });
 
-    it("uses the longer retry hint and refuses waits over 60 seconds", async () => {
-      for (const [body, header, wait] of [[100, "61", 61_000], [62_000, "1", 62_000]] as const) {
+    it("uses the longer retry hint and refuses waits over 10 seconds", async () => {
+      for (const [body, header, wait] of [[100, "11", 11_000], [10_001, "1", 10_001]] as const) {
         const f = setup(budget, [problem(503, "UNAVAILABLE", { retry_after_ms: body }, { "Retry-After": header })]);
         const error = await rejection(f.method(outletsGet)("o1"));
         assert.ok(error instanceof InternalServerError);

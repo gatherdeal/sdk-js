@@ -25,6 +25,10 @@ export type ProblemTable = Readonly<Record<string, ProblemInfo>>;
 
 const RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
 const MAX_TIMEOUT = 2_147_483_647;
+/** A longer server hint is never waited for, nor shortened. */
+const MAX_HINT = 10_000;
+/** No retry starts later than this after the first attempt. */
+const RETRY_WINDOW = 15_000;
 export const MAX_KEY_LENGTH = 128;
 const ABORTED = Symbol("aborted");
 
@@ -78,10 +82,23 @@ function isRetryable(error: unknown, problems: ProblemTable): boolean {
     (error.code !== undefined && Object.hasOwn(problems, error.code) ? problems[error.code]!.retryable : error.retryable);
 }
 
-function retryDelay(error: unknown, attempt: number): number {
-  if (error instanceof APIError && error.retryAfterMs !== undefined) return error.retryAfterMs;
-  const ceiling = Math.min(5_000, 200 * 2 ** (attempt - 1));
-  return ceiling * (0.5 + Math.random() * 0.5);
+/** Whether the call may be sent again whatever happened to the attempt before. */
+function isRepeatable(op: Operation, idempotencyKey: string | undefined): boolean {
+  return op.idempotency !== "none" && (op.method === "GET" || op.idempotency === "safe" || idempotencyKey !== undefined);
+}
+
+/** A rate limit refusal of an attempt the server says it did not start. */
+function isNotStarted(error: unknown): boolean {
+  return error instanceof APIError && error.status === 429 && error.code === "RATE_LIMITED" &&
+    error.retryable && error.problem?.not_started === true;
+}
+
+/** The wait before the next attempt, or undefined when the server asks for longer than the SDK waits. */
+function retryDelay(error: unknown, attempt: number): number | undefined {
+  const hint = error instanceof APIError ? error.retryAfterMs ?? 0 : 0;
+  if (hint > MAX_HINT) return undefined;
+  const backoff = Math.min(5_000, 200 * 2 ** (attempt - 1)) * (0.5 + Math.random() * 0.5);
+  return Math.max(backoff, hint) + Math.random() * (250 + hint / 4);
 }
 
 function userAbort(context: ErrorContext, signal: AbortSignal): APIUserAbortError {
@@ -137,6 +154,7 @@ export async function invoke<T>(
 
   let authorization = config.authorization;
   let refreshed = false;
+  const started = Date.now();
   for (let attempt = 1; ; attempt++) {
     const context = { operation: op.id, idempotencyKey, attempt };
     checkCallerAbort(context, callerSignal);
@@ -201,10 +219,10 @@ export async function invoke<T>(
       authorization = undefined;
       continue;
     }
-    if (op.method !== "GET" && op.idempotency !== "keyed") throw failed;
+    if (!isRepeatable(op, idempotencyKey) && !isNotStarted(failed)) throw failed;
     if (attempt > maxRetries || !isRetryable(failed, problems)) throw failed;
     const delay = retryDelay(failed, attempt);
-    if (delay > 60_000) throw failed;
+    if (delay === undefined || Date.now() - started + delay > RETRY_WINDOW) throw failed;
     try {
       await sleep(delay, callerSignal);
     } catch {
