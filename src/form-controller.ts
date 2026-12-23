@@ -268,7 +268,7 @@ export function createFormController(options: {
     const limited = waitNotice;
     if (limited === undefined || notice !== limited || listeners.size === 0) return;
     const { signal } = expiry = new AbortController();
-    void longSleep(checkRetryAt - Date.now(), signal).then(() => {
+    void longSleep(Math.max(0, checkRetryAt - Date.now()), signal).then(() => {
       if (notice !== limited) return;
       notice = undefined;
       emit();
