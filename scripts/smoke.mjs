@@ -62,7 +62,7 @@ async function runPublicTests(consumer) {
   const target = join(consumer, "build", "test");
   await mkdir(target, { recursive: true });
   await cp(join(ROOT, "test", "fixtures"), join(consumer, "test", "fixtures"), { recursive: true });
-  const entries = { "../src/index.js": "@gatherdeal/sdk", "../src/appointment.js": "@gatherdeal/sdk/appointment", "../src/crm.js": "@gatherdeal/sdk/crm", "../src/identity.js": "@gatherdeal/sdk/identity", "../src/whatsapp.js": "@gatherdeal/sdk/whatsapp" };
+  const entries = { "../src/index.js": "@gatherdeal/sdk", "../src/appointment.js": "@gatherdeal/sdk/appointment", "../src/crm.js": "@gatherdeal/sdk/crm", "../src/form.js": "@gatherdeal/sdk/form", "../src/identity.js": "@gatherdeal/sdk/identity", "../src/whatsapp.js": "@gatherdeal/sdk/whatsapp" };
   const kept = [];
   for (const name of await readdir(join(compiled, "test"))) {
     if (!name.endsWith(".js")) continue;

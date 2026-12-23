@@ -22,6 +22,7 @@
     "*": {
       "appointment": ["./dist/appointment.d.cts"],
       "crm": ["./dist/crm.d.cts"],
+      "form": ["./dist/form.d.cts"],
       "identity": ["./dist/identity.d.cts"],
       "whatsapp": ["./dist/whatsapp.d.cts"],
       "internal": ["./dist/internal.d.cts"]
@@ -60,6 +61,16 @@
       "require": {
         "types": "./dist/crm.d.cts",
         "default": "./dist/crm.cjs"
+      }
+    },
+    "./form": {
+      "import": {
+        "types": "./dist/form.d.ts",
+        "default": "./dist/form.js"
+      },
+      "require": {
+        "types": "./dist/form.d.cts",
+        "default": "./dist/form.cjs"
       }
     },
     "./identity": {

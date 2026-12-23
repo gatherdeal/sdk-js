@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript-5-0";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
-const entries = ["index", "appointment", "crm", "identity", "whatsapp", "internal"];
+const entries = ["index", "appointment", "crm", "form", "identity", "whatsapp", "internal"];
 const declarations = new Set(
   (await readdir(dist, { recursive: true })).filter((file) => file.endsWith(".d.ts")).sort().map((file) => join(dist, file)),
 );

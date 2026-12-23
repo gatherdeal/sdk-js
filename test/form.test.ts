@@ -1,0 +1,352 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { createFormController, renderQuestion, type ActiveForm, type FormController, type FormSnapshot, type KnownQuestion } from "../src/form.js";
+import { fakeFetch, problem, reply, type Reply } from "./helpers.js";
+
+const textSpec = { kind: "text", max_length: 100 };
+const field = (id: string, spec: object = textSpec, extra: object = {}) => ({ id, prompt: `Prompt ${id}`, spec, answerable: true, ...extra });
+
+interface Shape {
+  revision?: string;
+  fields?: object[];
+  visible?: string[];
+  required?: string[];
+  dependsOn?: string[];
+}
+
+const evaluation = (visible: string[], required: string[] = [], violations: object[] = []) =>
+  ({ locale: "en", visible, required, discard: [], violations });
+
+/** By default "a" decides whether "b" is shown. */
+function rendered({ revision = "r1", fields = [field("a"), field("b")], visible = ["a"], required = [], dependsOn = ["a"] }: Shape = {}) {
+  return reply(200, { form: {
+    code: "Ab12Cd34Ef56", revision_id: revision, title: "Title", locale: "en", locales: ["en"],
+    hosted_url: "https://member.example/forms/Ab12Cd34Ef56", depends_on: dependsOn,
+    steps: [{ id: "s1", fields }], evaluation: evaluation(visible, required),
+  } });
+}
+
+const checked = (visible: string[] = ["a"], required: string[] = [], violations: object[] = []) =>
+  reply(200, { evaluation: evaluation(visible, required, violations) });
+const accepted = () => reply(200, { id: "response-1" });
+const offline = new TypeError("fetch failed");
+
+function until(form: FormController, done: (view: FormSnapshot) => boolean): Promise<FormSnapshot> {
+  return new Promise((resolve) => {
+    const look = () => {
+      const view = form.getSnapshot();
+      if (!done(view)) return;
+      off();
+      resolve(view);
+    };
+    const off = form.subscribe(look);
+    look();
+  });
+}
+
+function create(...replies: Reply[]) {
+  const server = fakeFetch(...replies);
+  const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch });
+  form.subscribe(() => {});
+  return { form, calls: server.calls };
+}
+
+async function open(...replies: Reply[]) {
+  const created = create(...replies);
+  await until(created.form, (view) => view.status !== "loading");
+  return created;
+}
+
+function active(form: FormController): ActiveForm {
+  const view = form.getSnapshot();
+  assert.ok("steps" in view, `status is ${view.status}`);
+  return view;
+}
+
+function question(form: FormController, id: string): KnownQuestion {
+  const found = active(form).steps.flatMap((step) => step.questions).find((q) => q.id === id);
+  assert.ok(found && found.kind !== "unknown");
+  return found;
+}
+
+const type = (form: FormController, id: string, value: string) => (question(form, id) as Extract<KnownQuestion, { kind: "text" }>).setValue(value);
+const path = (call: { url: string }) => new URL(call.url).pathname;
+const sent = (call: { body: string | undefined }) => JSON.parse(call.body!) as { answers: { field_id: string }[] };
+
+describe("form states", () => {
+  it("loads the form, or reports it unavailable", async () => {
+    const server = fakeFetch(rendered());
+    const form = createFormController({ code: "Ab12Cd34Ef56", locale: "zh-CN", fetch: server.fetch });
+    assert.equal(server.calls.length, 0);
+    await until(form, (view) => view.status === "editing");
+    assert.equal(server.calls[0]!.url, "https://api.gatherdeal.ai/form/v1/forms/Ab12Cd34Ef56?locale=zh-Hans-CN");
+    assert.equal(active(form).hostedUrl, "https://member.example/forms/Ab12Cd34Ef56?locale=en");
+    assert.equal(form.getSnapshot(), form.getSnapshot());
+    assert.throws(() => createFormController({ code: "short", locale: "en" }), TypeError);
+    assert.throws(() => createFormController({ code: "Ab12Cd34Ef56", locale: "en_" }), RangeError);
+
+    for (const [answer, reason] of [
+      [problem(404, "NOT_FOUND"), "not_found"],
+      [problem(409, "FORM_DEADLINE_PASSED"), "deadline_passed"],
+      [problem(409, "FORM_RESPONSE_CAP_REACHED"), "response_cap_reached"],
+    ] as const) {
+      const view = (await open(answer)).form.getSnapshot();
+      assert.ok(view.status === "unavailable" && view.reason === reason);
+    }
+  });
+
+  it("offers a retry when the form cannot be loaded", async () => {
+    const broken = reply(200, { form: { title: "Title" } });
+    for (const failure of [offline, problem(429, "RATE_LIMITED"), problem(503, "UNAVAILABLE"), broken]) {
+      const { form, calls } = await open(failure, rendered());
+      assert.equal(form.getSnapshot().status, "load_failed");
+      form.retry();
+      await until(form, (view) => view.status === "editing");
+      assert.equal(calls.length, 2);
+    }
+  });
+
+  it("checks only after a change to a question others depend on", async () => {
+    const { form, calls } = await open(rendered({ visible: ["a", "b"] }), checked(["a", "b"]));
+    type(form, "b", "private");
+    await delay(300);
+    assert.equal(calls.length, 1);
+    type(form, "a", "o");
+    type(form, "a", "on");
+    await until(form, (view) => "checking" in view && view.checking);
+    await until(form, (view) => "checking" in view && !view.checking);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(sent(calls[1]!).answers, [{ field_id: "a", value: { kind: "text", value: "on" } }]);
+  });
+
+  it("applies what a check returns without showing violations", async () => {
+    const violations = [{ field_id: "a", code: "invalid_answer" }];
+    const { form } = await open(rendered({ visible: ["a", "b"] }), checked(["a"], ["a"], violations));
+    type(form, "b", "gone");
+    type(form, "a", "x");
+    await until(form, () => active(form).steps[0]!.questions.length === 1);
+    assert.equal(question(form, "a").required, true);
+    assert.deepEqual(question(form, "a").violations, []);
+  });
+
+  it("keeps the answers when a check fails, and checks again on submit", async () => {
+    const { form, calls } = await open(rendered(), problem(429, "RATE_LIMITED"), checked(), accepted());
+    type(form, "a", "x");
+    await until(form, () => active(form).notice?.code === "rate_limited");
+    assert.equal(question(form, "a").value, "x");
+    await form.submit();
+    assert.equal(form.getSnapshot().status, "submitted");
+    assert.equal(calls.length, 4);
+  });
+
+  it("locks the inputs and checks formats and size before sending", async () => {
+    const fields = [field("n", { kind: "decimal", max_scale: 2 }), field("t")];
+    const shape = { fields, visible: ["n", "t"], dependsOn: [] };
+    const { form, calls } = await open(rendered(shape), checked(["n", "t"]));
+    (question(form, "n") as Extract<KnownQuestion, { kind: "decimal" }>).setValue("12.");
+    const first = form.submit();
+    assert.equal(form.submit(), first);
+    assert.equal(active(form).status, "submitting");
+    assert.equal(question(form, "n").disabled, true);
+    assert.deepEqual(await first, { focusId: "n" });
+    assert.equal(question(form, "n").violations[0]!.scalarCode, "invalid_decimal");
+    assert.deepEqual(sent(calls[1]!).answers, []);
+
+    type(form, "t", "x".repeat(70_000));
+    await form.submit();
+    assert.equal(active(form).notice!.code, "answers_too_long");
+    assert.equal(calls.length, 2);
+  });
+
+  it("sends nothing when the check shows something new", async () => {
+    const { form, calls } = await open(rendered({ required: ["a"] }), checked(["a"], ["a"]), checked(["a", "b"]));
+    assert.deepEqual(await form.submit(), { focusId: "a" });
+    assert.equal(active(form).notice!.code, "review_answers");
+    assert.equal(question(form, "a").violations[0]!.code, "missing_answer");
+    type(form, "a", "x");
+    assert.deepEqual(await form.submit(), { focusId: "b" });
+    assert.ok(calls.every((call) => path(call) !== "/form/v1/responses"));
+  });
+
+  it("sends a checked response once, with a key", async () => {
+    const { form, calls } = await open(rendered(), checked(), problem(503, "UNAVAILABLE"));
+    await form.submit();
+    assert.equal(calls.length, 3);
+    assert.equal(path(calls[2]!), "/form/v1/responses");
+    assert.match(calls[2]!.headers.get("Idempotency-Key")!, /^[0-9a-f-]{36}$/);
+    assert.equal(calls[2]!.headers.get("Authorization"), null);
+    assert.equal(calls[2]!.init.credentials, "omit");
+  });
+
+  it("finishes when the response is accepted", async () => {
+    const { form } = await open(rendered(), checked(), accepted());
+    await form.submit();
+    const view = form.getSnapshot();
+    assert.ok(view.status === "submitted" && view.responseId === "response-1");
+  });
+
+  it("shows the violations of a refused response and sends the next with a new key", async () => {
+    const refused = problem(422, "FORM_ANSWERS_INVALID", {
+      details: { violations: [{ field_id: "a", code: "invalid_answer", message: "Ask us" }, { code: "later_rule" }] },
+    });
+    const { form, calls } = await open(rendered(), checked(), refused, checked(), accepted());
+    assert.deepEqual(await form.submit(), { focusId: "a" });
+    assert.equal(question(form, "a").violations[0]!.message, "Ask us");
+    assert.equal(active(form).violations[0]!.message, "Check this answer.");
+    await form.submit();
+    assert.notEqual(calls[4]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
+  });
+
+  it("repeats an unconfirmed submission with the same body and key, after the wait", async () => {
+    const limited = problem(429, "RATE_LIMITED", {}, { "Retry-After": "1" });
+    for (const failure of [offline, problem(500, "INTERNAL_ERROR"), problem(409, "CONFLICT"), limited]) {
+      const { form, calls } = await open(rendered(), checked(), failure, accepted());
+      await form.submit();
+      assert.equal(active(form).status, "unconfirmed");
+      assert.equal(question(form, "a").disabled, true);
+      const before = Date.now();
+      form.retry();
+      await until(form, (view) => view.status === "submitted");
+      if (failure === limited) assert.ok(Date.now() - before >= 900);
+      assert.equal(calls[3]!.body, calls[2]!.body);
+      assert.equal(calls[3]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
+    }
+  });
+
+  it("leaves a second response to the visitor when a retry is refused", async () => {
+    for (const refusal of [problem(409, "FORM_REVISION_CONFLICT"), problem(404, "NOT_FOUND")]) {
+      const { form, calls } = await open(rendered(), checked(), offline, refusal.clone(), refusal, rendered({ revision: "r2" }), checked());
+      await form.submit();
+      form.sendAsNew();
+      assert.equal(calls.length, 3);
+      form.retry();
+      await until(form, () => active(form).canSendAsNew);
+      await delay(0);
+      assert.equal(active(form).status, "unconfirmed");
+      assert.equal(active(form).notice!.code, "maybe_received");
+      form.retry();
+      await until(form, () => active(form).status === "unconfirmed" && calls.length === 5);
+      assert.equal(calls[4]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
+      await delay(0);
+      form.sendAsNew();
+      await until(form, () => active(form).notice?.code === "form_updated" && !active(form).checking);
+      assert.equal(active(form).canSendAsNew, false);
+    }
+  });
+
+  it("becomes unavailable on the deadline or the response cap", async () => {
+    const closed = problem(409, "FORM_DEADLINE_PASSED");
+    const full = problem(409, "FORM_RESPONSE_CAP_REACHED");
+    for (const replies of [[rendered(), closed.clone()], [rendered(), checked(), full], [rendered(), checked(), offline, closed]]) {
+      const { form } = await open(...replies);
+      await form.submit();
+      if (form.getSnapshot().status === "unconfirmed") form.retry();
+      await until(form, (view) => view.status === "unavailable");
+    }
+  });
+
+  it("moves the answers to a new revision and sends only after they were seen", async () => {
+    const choice = { kind: "single_choice", options: ["o1", "o2"] };
+    const consent = { kind: "boolean", is_true_required: true };
+    const options = [{ id: "o1", label: "One" }, { id: "o2", label: "Two" }];
+    const before = [field("keep"), field("reword"), field("choice", choice, { options }), field("consent", consent), field("removed")];
+    const after = [
+      field("keep"), field("reword", textSpec, { prompt: "Other words" }),
+      field("choice", { ...choice, options: ["o2"] }, { options: options.slice(1) }),
+      field("consent", consent, { help: "New terms" }), field("added"),
+    ];
+    const ids = (list: { id: string }[]) => list.map((f) => f.id);
+    const all = (list: object[]) => ids(list as { id: string }[]);
+    const conflict = problem(409, "FORM_REVISION_CONFLICT");
+    const { form, calls } = await open(
+      rendered({ fields: before, visible: all(before), dependsOn: [] }), conflict,
+      rendered({ revision: "r2", fields: after, visible: all(after), dependsOn: [] }),
+      checked(all(after)), checked(all(after)), accepted(),
+    );
+    for (const id of ["keep", "reword", "removed"]) type(form, id, "text");
+    type(form, "choice", "o1");
+    (question(form, "consent") as Extract<KnownQuestion, { kind: "boolean" }>).setValue(true);
+
+    assert.deepEqual(await form.submit(), { focusId: "reword" });
+    assert.deepEqual(
+      after.map((f) => [f.id, question(form, f.id).change, question(form, f.id).value]),
+      [["keep", undefined, "text"], ["reword", "review", "text"], ["choice", "cleared", undefined], ["consent", "cleared", undefined], ["added", "added", undefined]],
+    );
+    assert.equal(active(form).notice!.code, "form_updated");
+    assert.deepEqual(active(form).notice!.removed, ["Prompt removed"]);
+    assert.equal(calls.length, 4);
+    await form.submit();
+    assert.equal(form.getSnapshot().status, "submitted");
+  });
+
+  it("points to the hosted form after any other refusal", async () => {
+    const errors: Error[] = [];
+    const server = fakeFetch(rendered(), checked(), problem(403, "FORBIDDEN", {}, { "X-Correlation-Id": "req-1" }));
+    const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch, onError: (e) => errors.push(e) });
+    await until(form, (view) => view.status === "editing");
+    type(form, "a", "secret");
+    await delay(0);
+    server.calls.length = 0;
+    await form.submit();
+    assert.equal(active(form).notice!.code, "cannot_submit_here");
+    assert.ok(active(form).hostedUrl);
+    assert.equal(question(form, "a").value, "secret");
+    assert.ok(errors.length > 0 && errors.every((e) => !/secret/.test(`${e.message}${JSON.stringify(e)}`)));
+  });
+});
+
+describe("form failures", () => {
+  const unknown = { kind: "file_upload" };
+
+  it("hands a question without a component to unsupported, and blocks only when required", async () => {
+    const fields = [field("a"), field("f", unknown)];
+    const shape = { fields, visible: ["a", "f"], required: ["f"], dependsOn: [] };
+    const { form } = await open(rendered(shape), checked(["a", "f"], ["f"]));
+    const view = active(form);
+    const drawn = view.steps[0]!.questions.map((q) => renderQuestion<string>({ unsupported: (u) => `${u.reason} ${u.wireKind} ${u.hostedUrl}` }, q, view));
+    assert.deepEqual(drawn, [`no_component text ${view.hostedUrl}`, `unknown_kind file_upload ${view.hostedUrl}`]);
+    type(form, "a", "x");
+    assert.deepEqual(await form.submit(), { focusId: "f" });
+  });
+
+  it("shows an unknown item that takes no answer without a link", async () => {
+    const { form } = await open(rendered({ fields: [field("h", unknown, { answerable: false })], visible: ["h"] }));
+    const view = active(form);
+    const item = renderQuestion({ unsupported: (u) => u }, view.steps[0]!.questions[0]!, view);
+    assert.equal(item.answerable, false);
+    assert.equal(item.hostedUrl, undefined);
+    assert.equal(item.message, undefined);
+  });
+
+  it("finds the receipt once a withdrawn form is back", async () => {
+    const { form, calls } = await open(rendered(), checked(), offline, problem(404, "NOT_FOUND"), accepted());
+    await form.submit();
+    form.retry();
+    await until(form, () => active(form).notice?.code === "maybe_received");
+    await delay(0);
+    form.retry();
+    await until(form, (view) => view.status === "submitted");
+    assert.equal(calls[4]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
+  });
+
+  it("keeps nothing in the browser, so a reloaded page starts a new response", async () => {
+    const first = await open(rendered(), checked(), offline);
+    await first.form.submit();
+    const second = await open(rendered(), checked(), accepted());
+    await second.form.submit();
+    assert.notEqual(second.calls[2]!.headers.get("Idempotency-Key"), first.calls[2]!.headers.get("Idempotency-Key"));
+  });
+
+  it("says how long to wait when the address is rate limited", async () => {
+    const { form } = await open(rendered(), problem(429, "RATE_LIMITED", {}, { "Retry-After": "30" }));
+    await form.submit();
+    assert.equal(active(form).notice!.message, "Too many attempts. Try again in 30 seconds.");
+  });
+
+  it("connects to the API origin only", async () => {
+    const { form, calls } = await open(rendered(), checked(), accepted());
+    await form.submit();
+    assert.deepEqual([...new Set(calls.map((call) => new URL(call.url).origin))], ["https://api.gatherdeal.ai"]);
+  });
+});
