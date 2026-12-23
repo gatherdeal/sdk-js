@@ -276,16 +276,20 @@ The default is two retries after the first attempt. Each attempt has a
 60-second timeout covering token acquisition, fetch, and reading the response.
 Use an abort signal for an overall deadline that includes retry delays.
 
-GETs and keyed writes can retry connection failures, attempt timeouts,
-retryable API problems, and HTTP 429, 502, 503, or 504. Unkeyed writes are
-never resent after a possible write. A definite 401 refusal can trigger one
-token refresh and resend if you supplied an `accessToken` function and have
-an attempt left.
+Reads, writes that are safe to repeat and keyed writes can retry connection
+failures, attempt timeouts, retryable API problems, and HTTP 429, 502, 503, or
+504 answered without a problem document. A problem that says `retryable: false`
+is not retried. An operation that cannot be repeated, a read included, is sent again only
+when the server refused it with a 429 `RATE_LIMITED` problem marked
+`not_started: true`. A definite 401 refusal can trigger one token refresh and
+resend if you supplied an `accessToken` function and have an attempt left; that
+resend is not a retry in this sense, so it applies to any operation.
 
-The SDK uses the longer of `Retry-After` and `retry_after_ms` when both are
-present. Without a server hint it uses exponential backoff with jitter.
-If the server asks for more than 60 seconds, the SDK throws the error
-immediately.
+A retry waits for the longer of the server's hint (`Retry-After` or
+`retry_after_ms`) and an exponential backoff, plus a random spread. If the hint
+is above 10 seconds, the SDK throws the error immediately. No retry starts more
+than 15 seconds after the first attempt, whatever `maxRetries` says, so an
+attempt that times out after that is not retried.
 
 ```ts
 await client.identity.outlets.list(

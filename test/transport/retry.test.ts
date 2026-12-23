@@ -6,7 +6,7 @@ import {
 } from "../../src/index.js";
 import { outletsGet } from "../../src/generated/identity/v1/operations.js";
 import { contactsCreate, dealsUpdate } from "../../src/generated/crm/v1/operations.js";
-import { broadcastsRecipientsRemove, messageTemplatesPreview } from "../../src/generated/whatsapp/v1/operations.js";
+import { messageTemplatesPreview } from "../../src/generated/whatsapp/v1/operations.js";
 import { problem, rejection, reply } from "../helpers.js";
 import { setup } from "./fixtures.js";
 
@@ -15,6 +15,27 @@ const revision = '"r1"';
 const received = () => reply(200, { outlet: { id: "o1" } });
 const networkError = new Error("offline");
 const refused = () => problem(401, "UNAUTHORIZED");
+
+const unavailableFor = (retry_after_ms: number) => problem(503, "UNAVAILABLE", { retryable: true, retry_after_ms });
+
+describe("retry timing", () => {
+  it("starts no retry later than 15 seconds after the first attempt", async (t) => {
+    let now = 0;
+    t.mock.method(Date, "now", () => now);
+    const f = setup(2, [() => { now = 15_000; return unavailableFor(0); }, received()]);
+    assert.ok(await rejection(f.method(outletsGet)("o1")) instanceof InternalServerError);
+    assert.equal(f.calls.length, 1);
+  });
+
+  it("never retries before the server's hint", async () => {
+    const sentAt: number[] = [];
+    const at = (response: Response) => () => { sentAt.push(performance.now()); return response; };
+    const f = setup(2, [at(unavailableFor(400)), at(received())]);
+    await f.method(outletsGet)("o1");
+    // Timers may fire a few milliseconds early.
+    assert.ok(sentAt[1]! - sentAt[0]! >= 390);
+  });
+});
 
 for (const budget of [0, 2]) {
   describe(`re-dispatch with maxRetries=${budget}`, () => {
@@ -35,12 +56,15 @@ for (const budget of [0, 2]) {
       }
     });
 
-    it("does not re-send an unkeyed write, including a declared-safe DELETE", async () => {
-      const f = setup(budget, [networkError, networkError]);
-      assert.ok(await rejection(f.method(messageTemplatesPreview)("t1", { params: {} })) instanceof APIConnectionError);
-      assert.equal(f.calls.length, 1);
-      assert.ok(await rejection(f.method(broadcastsRecipientsRemove)("r1", { broadcast_id: "b1" })) instanceof APIConnectionError);
-      assert.equal(f.calls.length, 2);
+    it("re-sends an operation declared none only after a refusal marked not started", async () => {
+      const limited = (extra: Record<string, unknown>) => problem(429, "RATE_LIMITED", { retryable: true, ...extra });
+      const none = { ...outletsGet, idempotency: "none" as const };
+      const other = problem(429, "QUOTA_EXCEEDED", { retryable: true, not_started: true });
+      for (const [first, sent] of [[limited({ not_started: true }), 2], [limited({}), 1], [other, 1]] as const) {
+        const f = setup(budget, [first, networkError]);
+        assert.ok(await rejection(f.method(none)("o1")));
+        assert.equal(f.calls.length, expectReplay ? sent : 1);
+      }
     });
 
     it("retries a GET on transport rejection", async () => {
@@ -64,27 +88,25 @@ for (const budget of [0, 2]) {
     });
 
     it("stops when the shared attempt budget is exhausted", async () => {
-      const unavailable = () => problem(503, "UNAVAILABLE", { retry_after_ms: 0 });
+      const unavailable = () => problem(503, "UNAVAILABLE", { retryable: true, retry_after_ms: 0 });
       const f = setup(budget, [refused(), unavailable(), unavailable()], { accessToken: () => "token" });
       const error = await rejection(f.method(outletsGet)("o1"));
       assert.ok(expectReplay ? error instanceof InternalServerError : error instanceof AuthenticationError);
       assert.equal(f.calls.length, 1 + budget);
     });
 
-    for (const [kind, unavailable] of [
-      ["bare", () => new Response("gateway", { status: 503, headers: { "Retry-After": "0" } })],
-      ["parsed", () => problem(503, "INTERNAL_ERROR", { retryable: false, retry_after_ms: 0 })],
-    ] as const) {
-      it(`retries a ${kind} 503 by status`, async () => {
-        const f = setup(budget, [unavailable(), received()]);
-        const call = f.method(outletsGet)("o1");
-        if (expectReplay) assert.deepEqual(await call, { id: "o1" });
-        else assert.ok(await rejection(call) instanceof InternalServerError);
-        assert.equal(f.calls.length, expectReplay ? 2 : 1);
-      });
-    }
+    it("retries a 503 by status only without a problem document", async () => {
+      for (const [unavailable, sent] of [
+        [new Response("gateway", { status: 503, headers: { "Retry-After": "0" } }), 2],
+        [problem(503, "UNAVAILABLE", { retryable: false }), 1],
+      ] as const) {
+        const f = setup(budget, [unavailable, received()]);
+        await f.method(outletsGet)("o1").catch(() => undefined);
+        assert.equal(f.calls.length, expectReplay ? sent : 1);
+      }
+    });
 
-    it("refreshes a provider once, within the attempt budget, on an unkeyed 401", async () => {
+    it("refreshes a provider once, within the attempt budget, on a 401", async () => {
       let tokens = 0;
       const f = setup(budget, [refused(), refused()], { accessToken: () => `t${++tokens}` });
       assert.ok(await rejection(f.method(messageTemplatesPreview)("t1", { params: {} })) instanceof AuthenticationError);
@@ -93,9 +115,9 @@ for (const budget of [0, 2]) {
       assert.deepEqual(f.calls.map((call) => call.headers.get("Authorization")), expectReplay ? ["Bearer t1", "Bearer t2"] : ["Bearer t1"]);
     });
 
-    it("uses the longer retry hint and refuses waits over 60 seconds", async () => {
-      for (const [body, header, wait] of [[100, "61", 61_000], [62_000, "1", 62_000]] as const) {
-        const f = setup(budget, [problem(503, "UNAVAILABLE", { retry_after_ms: body }, { "Retry-After": header })]);
+    it("uses the longer retry hint and refuses waits over 10 seconds", async () => {
+      for (const [body, header, wait] of [[100, "11", 11_000], [10_001, "1", 10_001]] as const) {
+        const f = setup(budget, [problem(503, "UNAVAILABLE", { retryable: true, retry_after_ms: body }, { "Retry-After": header })]);
         const error = await rejection(f.method(outletsGet)("o1"));
         assert.ok(error instanceof InternalServerError);
         assert.equal(error.retryAfterMs, wait);
@@ -104,7 +126,7 @@ for (const budget of [0, 2]) {
     });
 
     it("starts a new timer after backoff", async () => {
-      const f = setup(budget, [problem(503, "UNAVAILABLE", { retry_after_ms: 35 }), received()], { timeout: 20 });
+      const f = setup(budget, [problem(503, "UNAVAILABLE", { retryable: true, retry_after_ms: 35 }), received()], { timeout: 20 });
       const call = f.method(outletsGet)("o1");
       if (expectReplay) assert.deepEqual(await call, { id: "o1" });
       else assert.ok(await rejection(call) instanceof InternalServerError);
@@ -114,7 +136,7 @@ for (const budget of [0, 2]) {
     it("stops during backoff on caller abort", async () => {
       const controller = new AbortController();
       const reason = new Error("stop");
-      const f = setup(budget, [problem(503, "UNAVAILABLE", { retry_after_ms: 500 })]);
+      const f = setup(budget, [problem(503, "UNAVAILABLE", { retryable: true, retry_after_ms: 500 })]);
       const call = f.method(outletsGet)("o1", undefined, { signal: controller.signal });
       const timer = setTimeout(() => controller.abort(reason), 25);
       try {
