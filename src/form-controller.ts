@@ -659,6 +659,12 @@ export function createFormController(options: {
     return url.href;
   }
 
+  /** An update may leave no question marked, and the text must not say otherwise. */
+  function shownNotice(current: FormNotice): FormNotice {
+    if (current.code !== "form_updated" || [...marks.keys()].some((id) => visible.has(id))) return current;
+    return { ...current, message: say.form_updated_unmarked };
+  }
+
   function build(): FormSnapshot {
     switch (phase) {
       case "loading":
@@ -680,7 +686,7 @@ export function createFormController(options: {
           locales: current.locales,
           hostedUrl: hostedUrl(current),
           ...(current.captureUtm.length > 0 ? { campaignNotice: `${campaignNotice}\n${current.captureUtm.join(", ")}` } : {}),
-          ...(notice === undefined ? {} : { notice }),
+          ...(notice === undefined ? {} : { notice: shownNotice(notice) }),
           violations: formProblems,
           steps: current.steps.flatMap((step) => {
             const questions = step.fields.filter((field) => visible.has(field.id)).map(question);

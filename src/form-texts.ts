@@ -4,6 +4,7 @@ const en = {
   // Notices
   form_updated: "This form was changed. Check the marked answers, then send again.",
   review_answers: "Check your answers, then send again.",
+  form_updated_unmarked: "This form was changed. Check your answers, then send again.",
   answers_too_long: "Your answers are too long. Shorten your longer answers.",
   check_failed: "Your answers could not be checked. Check your connection and try again.",
   rate_limited: "Too many attempts. Try again shortly.",
@@ -38,6 +39,7 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
   ms: {
     form_updated: "Borang ini telah diubah. Semak jawapan yang ditandakan, kemudian hantar semula.",
     review_answers: "Semak jawapan anda, kemudian hantar semula.",
+    form_updated_unmarked: "Borang ini telah diubah. Semak jawapan anda, kemudian hantar semula.",
     answers_too_long: "Jawapan anda terlalu panjang. Pendekkan jawapan yang lebih panjang.",
     check_failed: "Jawapan anda tidak dapat disemak. Semak sambungan anda dan cuba lagi.",
     rate_limited: "Terlalu banyak percubaan. Cuba lagi sebentar lagi.",
@@ -65,6 +67,7 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
   "zh-Hans": {
     form_updated: "此表单已更改。请检查标记的回答，然后重新提交。",
     review_answers: "请检查你的回答，然后重新提交。",
+    form_updated_unmarked: "此表单已更改。请检查你的回答，然后重新提交。",
     answers_too_long: "回答内容过长。请缩短较长的回答。",
     check_failed: "无法检查你的回答。请检查网络连接后重试。",
     rate_limited: "尝试次数过多。请稍后重试。",
@@ -92,6 +95,7 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
   "zh-Hant": {
     form_updated: "這份表單已變更。請檢查標記的回答，然後重新送出。",
     review_answers: "請檢查你的回答，然後重新送出。",
+    form_updated_unmarked: "這份表單已變更。請檢查你的回答，然後重新送出。",
     answers_too_long: "回答內容過長。請縮短較長的回答。",
     check_failed: "無法檢查你的回答。請檢查網路連線後再試一次。",
     rate_limited: "嘗試次數過多。請稍後再試。",

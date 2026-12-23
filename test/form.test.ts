@@ -450,6 +450,14 @@ describe("form interruptions and updates", () => {
     assert.equal(question(form, "a").value, "x");
   });
 
+  it("asks to check marked answers only when an answer is marked", async () => {
+    const same = await open(rendered(both), conflict(), rendered({ ...both, revision: "r2" }), checked(["a", "b"]));
+    await same.form.submit();
+    assert.equal(active(same.form).notice!.message, "This form was changed. Check your answers, then send again.");
+    const { form } = await updated(checked(["a", "b"]));
+    assert.match(active(form).notice!.message, /marked answers/);
+  });
+
   it("keeps answers and marks when the check after an update fails", async () => {
     const { form } = await updated(offline);
     assert.equal(active(form).notice!.code, "check_failed");
