@@ -597,12 +597,18 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+const changes = {
+  added: "This question is new.",
+  review: "This question changed. Check your answer.",
+  cleared: "This question changed. Answer it again.",
+};
+
 function line(type: string, q: Extract<KnownQuestion, { kind: "text" | "email" | "phone" }>): Node {
   const input = element("input", { id: q.id, type, value: q.value ?? "", disabled: q.disabled, required: q.required });
   input.setAttribute("aria-invalid", String(q.violations.length > 0));
   input.setAttribute("aria-describedby", `${q.id}-hint`);
   input.addEventListener("change", () => q.setValue(input.value));
-  const hint = [q.help, ...q.violations.map((v) => v.message), q.change].filter(Boolean).join(" ");
+  const hint = [q.help, ...q.violations.map((v) => v.message), q.change && changes[q.change]].filter(Boolean).join(" ");
   return element("p", { dir: "auto" },
     element("label", { htmlFor: q.id }, q.prompt), input, element("span", { id: `${q.id}-hint` }, hint));
 }
@@ -617,7 +623,8 @@ const components: FormComponents<Node> = {
 
 async function send(): Promise<void> {
   const { focusId } = await form.submit();
-  if (focusId) requestAnimationFrame(() => document.getElementById(focusId)?.focus());
+  // Runs after the redraw that is already queued.
+  if (focusId) setTimeout(() => document.getElementById(focusId)?.focus());
 }
 
 function draw(): void {
@@ -650,8 +657,16 @@ function draw(): void {
   if (focused) document.getElementById(focused)?.focus();
 }
 
-// Draw after the browser has moved the focus.
-form.subscribe(() => requestAnimationFrame(draw));
+// Draw after the browser has moved the focus, and never while a pointer is
+// down: leaving a field answers it, and replacing the pressed button would lose
+// the click.
+let pressed = false;
+const redraw = () => void setTimeout(() => { if (!pressed) draw(); });
+addEventListener("pointerdown", () => { pressed = true; }, true);
+for (const type of ["pointerup", "pointercancel"]) {
+  addEventListener(type, () => { pressed = false; redraw(); }, true);
+}
+form.subscribe(redraw);
 draw();
 ```
 
