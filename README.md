@@ -278,7 +278,8 @@ Use an abort signal for an overall deadline that includes retry delays.
 
 Reads, writes that are safe to repeat and keyed writes can retry connection
 failures, attempt timeouts, retryable API problems, and HTTP 429, 502, 503, or
-504. An operation that cannot be repeated, a read included, is sent again only
+504 answered without a problem document. A problem that says `retryable: false`
+is not retried. An operation that cannot be repeated, a read included, is sent again only
 when the server refused it with a 429 `RATE_LIMITED` problem marked
 `not_started: true`. A definite 401 refusal can trigger one token refresh and
 resend if you supplied an `accessToken` function and have an attempt left.

@@ -78,8 +78,10 @@ export function race<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 function isRetryable(error: unknown, problems: ProblemTable): boolean {
   if (error instanceof APIConnectionError) return true;
   if (!(error instanceof APIError)) return false;
-  return RETRYABLE_STATUS.has(error.status) ||
-    (error.code !== undefined && Object.hasOwn(problems, error.code) ? problems[error.code]!.retryable : error.retryable);
+  // The status decides only for an answer without a problem document.
+  if (error.problem === undefined) return RETRYABLE_STATUS.has(error.status);
+  if (typeof error.problem.retryable === "boolean") return error.problem.retryable;
+  return error.code !== undefined && Object.hasOwn(problems, error.code) && problems[error.code]!.retryable;
 }
 
 /** Whether the call may be sent again whatever happened to the attempt before. */
