@@ -13,6 +13,7 @@ import { VERSION } from "./version.js";
 
 const BASE_URL = "https://api.gatherdeal.ai";
 const CHECK_DELAY = 250;
+const MAX_TIMER_DELAY = 2_147_483_647;
 const MAX_BODY_BYTES = 64 * 1024;
 
 type SubmitResult = { readonly focusId?: string };
@@ -166,8 +167,15 @@ export function createFormController(options: {
 
   /** The wait out of a Retry-After, or nothing when there is none left. */
   function waitUntil(time: number, signal: AbortSignal): Promise<void> | undefined {
-    const wait = time - Date.now();
-    return wait > 0 ? sleep(wait, signal) : undefined;
+    let wait = time - Date.now();
+    if (wait <= 0) return undefined;
+    return (async () => {
+      while (wait > MAX_TIMER_DELAY) {
+        await sleep(MAX_TIMER_DELAY, signal);
+        wait -= MAX_TIMER_DELAY;
+      }
+      await sleep(wait, signal);
+    })();
   }
 
   async function evaluate(ids: Iterable<string>, signal: AbortSignal): Promise<Evaluation> {
@@ -725,6 +733,13 @@ export function createFormController(options: {
         unseen = false;
         const result = firstField((id) => marks.has(id));
         if (result.focusId !== undefined) return Promise.resolve(result);
+      }
+      // A limited check: say how long is left and keep the form editable.
+      const waitMs = checkRetryAt - Date.now();
+      if (waitMs > 0) {
+        setNotice("rate_limited", { removed: notice?.removed, waitMs });
+        emit();
+        return Promise.resolve({});
       }
       return start(check);
     },

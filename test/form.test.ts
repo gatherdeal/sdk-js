@@ -338,10 +338,21 @@ describe("form failures", () => {
     assert.notEqual(second.calls[2]!.headers.get("Idempotency-Key"), first.calls[2]!.headers.get("Idempotency-Key"));
   });
 
-  it("says how long to wait when the address is rate limited", async () => {
-    const { form } = await open(rendered(), problem(429, "RATE_LIMITED", {}, { "Retry-After": "30" }));
+  it("says how long to wait when the address is rate limited, and stays editable", async () => {
+    // Longer than one timer can run.
+    const server = fakeFetch(rendered(), problem(429, "RATE_LIMITED", {}, { "Retry-After": "3000000" }), checked());
+    const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch });
+    const off = form.subscribe(() => {});
+    await until(form, (view) => view.status === "editing");
     await form.submit();
-    assert.equal(active(form).notice!.message, "Too many attempts. Try again in 30 seconds.");
+    assert.equal(active(form).notice!.message, "Too many attempts. Try again in 3000000 seconds.");
+    await form.submit();
+    assert.equal(active(form).status, "editing");
+    assert.equal(active(form).notice!.code, "rate_limited");
+    form.retry();
+    await delay(20);
+    assert.equal(server.calls.length, 2);
+    off();
   });
 
   it("checks again only after the wait", async () => {
