@@ -127,6 +127,8 @@ export function createFormController(options: {
   let loadWaitMs: number | undefined;
   let needsCheck = false;
   let dependencyVersion = 0;
+  /** When the API accepts the next check, after it limited one. */
+  let checkRetryAt = 0;
 
   function emit(): void {
     snapshot = undefined;
@@ -162,7 +164,15 @@ export function createFormController(options: {
   const render = (signal: AbortSignal) =>
     call(publishedFormsGet, serializeRequest(publishedFormsGet, { locale }, baseUrl, code), signal, readDocument);
 
-  function evaluate(ids: Iterable<string>, signal: AbortSignal): Promise<Evaluation> {
+  /** The wait out of a Retry-After, or nothing when there is none left. */
+  function waitUntil(time: number, signal: AbortSignal): Promise<void> | undefined {
+    const wait = time - Date.now();
+    return wait > 0 ? sleep(wait, signal) : undefined;
+  }
+
+  async function evaluate(ids: Iterable<string>, signal: AbortSignal): Promise<Evaluation> {
+    const wait = waitUntil(checkRetryAt, signal);
+    if (wait) await wait;
     const body = { locale: form!.locale, answers: wire(ids) };
     const request = serializeRequest(publishedFormsEvaluate, body, baseUrl, form!.revisionId);
     return call(publishedFormsEvaluate, request, signal, readEvaluation);
@@ -252,10 +262,9 @@ export function createFormController(options: {
 
   function failedCheck(error: unknown): void {
     const code = checkNotice(error);
-    setNotice(code, {
-      removed: notice?.removed,
-      waitMs: code === "rate_limited" ? (error as APIError).retryAfterMs : undefined,
-    });
+    const waitMs = code === "rate_limited" ? (error as APIError).retryAfterMs : undefined;
+    if (waitMs !== undefined) checkRetryAt = Date.now() + waitMs;
+    setNotice(code, { removed: notice?.removed, waitMs });
   }
 
   async function load(): Promise<void> {
@@ -425,8 +434,8 @@ export function createFormController(options: {
     status = "submitting";
     emit();
     try {
-      const wait = sent.retryAt - Date.now();
-      if (wait > 0) await sleep(wait, controller.signal);
+      const wait = waitUntil(sent.retryAt, controller.signal);
+      if (wait) await wait;
       const id = await call(publishedFormsSubmit, sent.request, controller.signal, (data, invalid) => {
         const { id } = data as { id?: unknown };
         if (typeof id !== "string") throw invalid("id is missing");

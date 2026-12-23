@@ -344,6 +344,16 @@ describe("form failures", () => {
     assert.equal(active(form).notice!.message, "Too many attempts. Try again in 30 seconds.");
   });
 
+  it("checks again only after the wait", async () => {
+    const { form, calls } = await open(rendered(), problem(429, "RATE_LIMITED", {}, { "Retry-After": "1" }), checked());
+    type(form, "a", "x");
+    await until(form, () => active(form).notice?.code === "rate_limited");
+    const before = Date.now();
+    form.retry();
+    await until(form, () => calls.length === 3 && !active(form).checking);
+    assert.ok(Date.now() - before >= 900);
+  });
+
   it("connects to the API origin only", async () => {
     const { form, calls } = await open(rendered(), checked(), accepted());
     await form.submit();
