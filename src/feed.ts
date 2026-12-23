@@ -3,7 +3,7 @@ import type { FeedHandlers, FeedOptions as GeneratedFeedOptions, Operation } fro
 import { serializeRequest } from "./request.js";
 import { failure, mediaType, responseMetadata } from "./response.js";
 import { sleep } from "./runtime.js";
-import { isHeaderToken, race, type TransportConfig } from "./transport.js";
+import { credentialsFor, isHeaderToken, race, type TransportConfig } from "./transport.js";
 
 export interface SSEReconnectOptions {
   enabled?: boolean;
@@ -158,9 +158,10 @@ export function subscribeFeed(
     try {
       const attemptHeaders = new Headers(headers);
       if (cursor) attemptHeaders.set(op.result.cursorHeader, cursor);
-      if (config.authorization !== undefined) attemptHeaders.set("Authorization", config.authorization);
-      if (config.accessToken !== undefined) {
-        const token = await race(Promise.resolve(config.accessToken()), connectionSignal);
+      const credentials = credentialsFor(config, op, attemptHeaders);
+      if (credentials.authorization !== undefined) attemptHeaders.set("Authorization", credentials.authorization);
+      if (credentials.accessToken !== undefined) {
+        const token = await race(Promise.resolve(credentials.accessToken()), connectionSignal);
         if (!isHeaderToken(token)) throw new TypeError("accessToken provider returned an unusable token");
         attemptHeaders.set("Authorization", `Bearer ${token}`);
       }
