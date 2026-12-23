@@ -122,6 +122,9 @@ export function createFormController(options: {
   /** True while an update waits for the new revision. */
   let rendering = false;
   let needsUpdate = false;
+  /** Set by sendAsNew() until its update has its answer: the same revision is then expected. */
+  let sendingAsNew = false;
+  let loadWaitMs: number | undefined;
   let needsCheck = false;
   let dependencyVersion = 0;
 
@@ -227,7 +230,7 @@ export function createFormController(options: {
   };
 
   function addProblem(id: string | undefined, problem: Violation): void {
-    if (id === undefined || !fields.has(id) || !visible.has(id)) formProblems.push(problem);
+    if (id === undefined || !fields.has(id) || !visible.has(id)) formProblems = [...formProblems, problem];
     else problems.set(id, [...(problems.get(id) ?? []), problem]);
   }
 
@@ -240,8 +243,10 @@ export function createFormController(options: {
     return {};
   }
 
+  const waitMessage = (ms: number) => say.wait.replace("{n}", String(Math.ceil(ms / 1000)));
+
   function setNotice(code: NoticeCode, extra: { removed?: readonly string[] | undefined; waitMs?: number | undefined } = {}): void {
-    const message = extra.waitMs === undefined ? say[code] : say.wait.replace("{n}", String(Math.ceil(extra.waitMs / 1000)));
+    const message = extra.waitMs === undefined ? say[code] : waitMessage(extra.waitMs);
     notice = { code, message, ...(extra.removed?.length ? { removed: extra.removed } : {}) };
   }
 
@@ -255,6 +260,7 @@ export function createFormController(options: {
 
   async function load(): Promise<void> {
     const controller = loading = new AbortController();
+    loadWaitMs = undefined;
     try {
       const next = await render(controller.signal);
       if (controller.signal.aborted) return;
@@ -263,8 +269,11 @@ export function createFormController(options: {
     } catch (error) {
       if (controller.signal.aborted) return;
       const reason = closedReason(error) ?? (error instanceof APIError && error.status === 404 ? "not_found" : undefined);
-      if (reason === undefined) phase = "load_failed";
-      else close(reason);
+      if (reason !== undefined) close(reason);
+      else {
+        phase = "load_failed";
+        if (error instanceof APIError && error.status === 429) loadWaitMs = error.retryAfterMs;
+      }
     }
     loading = undefined;
     emit();
@@ -288,6 +297,8 @@ export function createFormController(options: {
 
   async function runCheck(): Promise<void> {
     cancelCheck();
+    needsUpdate = false;
+    sendingAsNew = false;
     const controller = checker = new AbortController();
     needsCheck = true;
     checking = true;
@@ -358,9 +369,11 @@ export function createFormController(options: {
       const next = await render(signal);
       if (signal.aborted) return result;
       rendering = false;
+      const expected = sendingAsNew;
+      sendingAsNew = false;
       if (next.revisionId === form!.revisionId) {
-        setNotice("check_failed");
-        needsUpdate = true;
+        setNotice(expected ? "review_answers" : "check_failed");
+        needsUpdate = !expected;
       } else {
         const previous = fields;
         install(next);
@@ -438,10 +451,15 @@ export function createFormController(options: {
       }
       const refused = isRefusal(error);
       if (refused && error.status === 422) {
+        const invalid = error.code === "FORM_ANSWERS_INVALID";
+        const list = invalid ? (error.details as { violations?: unknown } | undefined)?.violations : [];
+        // A reply that cannot be read says nothing about the submission.
+        if (!Array.isArray(list) || !list.every((item) => typeof item === "object" && item !== null)) {
+          return keepAttempt(undefined);
+        }
         dropAttempt();
-        if (error.code !== "FORM_ANSWERS_INVALID") return refuse();
-        const list = (error.details as { violations?: unknown } | undefined)?.violations;
-        showViolations(Array.isArray(list) ? list.map(readViolation) : []);
+        if (!invalid) return refuse();
+        showViolations(list.map(readViolation));
         setNotice("review_answers");
         emit();
         return firstField((id) => problems.has(id));
@@ -488,7 +506,6 @@ export function createFormController(options: {
     cancelCheck();
     status = "submitting";
     notice = undefined;
-    marks.clear();
     problems.clear();
     formProblems = [];
     emit();
@@ -509,6 +526,8 @@ export function createFormController(options: {
       return {};
     }
 
+    needsUpdate = false;
+    sendingAsNew = false;
     const controller = work = new AbortController();
     let evaluation: Evaluation;
     try {
@@ -535,6 +554,7 @@ export function createFormController(options: {
       return {};
     }
 
+    marks.clear();
     const dropped = apply(evaluation);
     const changed = dropped || visible.size !== shown.size || [...visible].some((id) => !shown.has(id));
     const halfWritten = new Map<string, string>();
@@ -568,6 +588,7 @@ export function createFormController(options: {
   }
 
   function stop(): void {
+    const wasChecking = checking;
     loading?.abort();
     loading = undefined;
     const interrupted = needsCheck;
@@ -581,7 +602,7 @@ export function createFormController(options: {
       if (rendering) needsUpdate = true;
       else needsCheck = true;
     }
-    snapshot = undefined;
+    if (checking !== wasChecking) snapshot = undefined;
   }
 
   function resume(): void {
@@ -643,7 +664,7 @@ export function createFormController(options: {
       case "loading":
         return { status: "loading" };
       case "load_failed":
-        return { status: "load_failed", message: say.load_failed };
+        return { status: "load_failed", message: loadWaitMs === undefined ? say.load_failed : waitMessage(loadWaitMs) };
       case "unavailable":
         return { status: "unavailable", reason: unavailable, message: say[unavailable] };
       case "submitted":
@@ -712,6 +733,7 @@ export function createFormController(options: {
       if (running !== undefined || !canSendAsNew || status !== "unconfirmed") return;
       dropAttempt();
       notice = undefined;
+      sendingAsNew = true;
       void update(false);
     },
     setHoneypot(value) {

@@ -350,3 +350,158 @@ describe("form failures", () => {
     assert.deepEqual([...new Set(calls.map((call) => new URL(call.url).origin))], ["https://api.gatherdeal.ai"]);
   });
 });
+
+describe("form interruptions and updates", () => {
+  const conflict = () => problem(409, "FORM_REVISION_CONFLICT");
+  const both = { visible: ["a", "b"], dependsOn: [] };
+  /** A reply that waits for release(). */
+  function held(response: Response) {
+    let release = () => {};
+    const gate = new Promise<Response>((resolve) => { release = () => resolve(response); });
+    return { reply: () => gate, release: () => release() };
+  }
+  const settled = (form: FormController, code: string) =>
+    until(form, () => active(form).notice?.code === code && !active(form).checking);
+  const reworded = [field("a", textSpec, { prompt: "Other words" }), field("b")];
+  /** Answers "a", meets a conflict on send, and moves to a revision that rewords it. */
+  async function updated(...after: Reply[]) {
+    const created = await open(rendered(both), conflict(), rendered({ ...both, revision: "r2", fields: reworded }), ...after);
+    type(created.form, "a", "kept");
+    await created.form.submit();
+    return created;
+  }
+
+  it("drops a check answer that arrives after a newer edit", async () => {
+    const late = held(checked(["a", "b"]));
+    const { form, calls } = await open(rendered(), late.reply, checked(["a"]));
+    type(form, "a", "x");
+    await until(form, () => active(form).checking);
+    type(form, "a", "xy");
+    await until(form, () => calls.length === 3 && !active(form).checking);
+    late.release();
+    await delay(0);
+    assert.equal(active(form).steps[0]!.questions.length, 1);
+  });
+
+  it("stops requests when the last subscriber leaves", async () => {
+    const late = held(rendered());
+    const server = fakeFetch(late.reply);
+    const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch });
+    const off = form.subscribe(() => {});
+    const before = form.getSnapshot();
+    off();
+    assert.equal(server.calls[0]!.init.signal!.aborted, true);
+    late.release();
+    await delay(0);
+    assert.equal(form.getSnapshot(), before);
+  });
+
+  it("tells an unchanged revision after a conflict from one after sending as new", async () => {
+    const first = await open(rendered(both), conflict(), rendered(both));
+    await first.form.submit();
+    assert.equal(active(first.form).notice!.code, "check_failed");
+
+    const { form, calls } = await open(rendered(both), checked(["a", "b"]), offline, conflict(), rendered(both), checked(["a", "b"]), accepted());
+    await form.submit();
+    form.retry();
+    await until(form, () => active(form).canSendAsNew);
+    await delay(0);
+    form.sendAsNew();
+    await settled(form, "review_answers");
+    await form.submit();
+    assert.equal(form.getSnapshot().status, "submitted");
+    assert.equal(calls.length, 7);
+    assert.notEqual(calls[6]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
+  });
+
+  it("keeps the answers when the new revision cannot be rendered, unless the form is closed", async () => {
+    const failed = await open(rendered(both), conflict(), offline);
+    type(failed.form, "a", "kept");
+    await failed.form.submit();
+    assert.equal(active(failed.form).notice!.code, "check_failed");
+    assert.equal(question(failed.form, "a").value, "kept");
+    for (const [answer, reason] of [[problem(404, "NOT_FOUND"), "not_found"], [problem(409, "FORM_DEADLINE_PASSED"), "deadline_passed"]] as const) {
+      const { form } = await open(rendered(both), conflict(), answer);
+      await form.submit();
+      const view = form.getSnapshot();
+      assert.ok(view.status === "unavailable" && view.reason === reason);
+    }
+  });
+
+  it("updates when a check while typing meets a new revision", async () => {
+    const { form } = await open(rendered(), conflict(), rendered({ revision: "r2" }), checked());
+    type(form, "a", "x");
+    await settled(form, "form_updated");
+    assert.equal(question(form, "a").value, "x");
+  });
+
+  it("keeps answers and marks when the check after an update fails", async () => {
+    const { form } = await updated(offline);
+    assert.equal(active(form).notice!.code, "check_failed");
+    assert.equal(question(form, "a").value, "kept");
+    assert.equal(question(form, "a").change, "review");
+  });
+
+  it("keeps the marks until the confirming check succeeds", async () => {
+    const { form, calls } = await updated(checked(["a", "b"]), offline, checked(["a", "b"]), accepted());
+    await form.submit();
+    assert.equal(question(form, "a").change, "review");
+    await form.submit();
+    assert.equal(form.getSnapshot().status, "submitted");
+    assert.equal(calls.length, 7);
+  });
+
+  it("keeps the other options of a multiple choice", async () => {
+    const options = [{ id: "o1", label: "One" }, { id: "o2", label: "Two" }];
+    const multi = (list: typeof options) =>
+      field("m", { kind: "multi_choice", options: list.map((o) => o.id) }, { options: list });
+    const shape = { visible: ["m"], dependsOn: [] };
+    const { form } = await open(
+      rendered({ ...shape, fields: [multi(options)] }), conflict(),
+      rendered({ ...shape, revision: "r2", fields: [multi(options.slice(1))] }), checked(["m"]),
+    );
+    (question(form, "m") as Extract<KnownQuestion, { kind: "multi_choice" }>).setValue(["o1", "o2"]);
+    await form.submit();
+    assert.deepEqual(question(form, "m").value, ["o2"]);
+    assert.equal(question(form, "m").change, "review");
+  });
+
+  it("points to the hosted form when the answers are not in the expected form", async () => {
+    const { form } = await open(rendered(both), problem(422, "VALIDATION_FAILED"));
+    type(form, "a", "kept");
+    await form.submit();
+    assert.equal(active(form).notice!.code, "cannot_submit_here");
+    assert.equal(question(form, "a").value, "kept");
+  });
+
+  it("leaves out a presentation it does not know", async () => {
+    const { form } = await open(rendered({ fields: [field("a", textSpec, { presentation: "wheel" })] }));
+    assert.equal("presentation" in question(form, "a"), false);
+  });
+
+  it("does not change a violation list it has handed out", async () => {
+    const refused = () => problem(422, "FORM_ANSWERS_INVALID", { details: { violations: [{ code: "later_rule" }] } });
+    const { form } = await open(rendered(both), checked(["a", "b"]), refused());
+    const before = active(form).violations;
+    await form.submit();
+    assert.equal(active(form).violations.length, 1);
+    assert.equal(before.length, 0);
+  });
+
+  it("keeps the snapshot when stopping changes nothing", async () => {
+    const server = fakeFetch(rendered());
+    const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch });
+    const off = form.subscribe(() => {});
+    await until(form, (view) => view.status === "editing");
+    const view = form.getSnapshot();
+    off();
+    assert.equal(form.getSnapshot(), view);
+  });
+
+  it("treats a refusal it cannot read as an unknown result", async () => {
+    const refused = problem(422, "FORM_ANSWERS_INVALID", { details: { violations: [null] } });
+    const { form } = await open(rendered(both), checked(["a", "b"]), refused);
+    await form.submit();
+    assert.equal(active(form).status, "unconfirmed");
+  });
+});
