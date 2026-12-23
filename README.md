@@ -282,7 +282,8 @@ failures, attempt timeouts, retryable API problems, and HTTP 429, 502, 503, or
 is not retried. An operation that cannot be repeated, a read included, is sent again only
 when the server refused it with a 429 `RATE_LIMITED` problem marked
 `not_started: true`. A definite 401 refusal can trigger one token refresh and
-resend if you supplied an `accessToken` function and have an attempt left.
+resend if you supplied an `accessToken` function and have an attempt left; that
+resend is not a retry in this sense, so it applies to any operation.
 
 A retry waits for the longer of the server's hint (`Retry-After` or
 `retry_after_ms`) and an exponential backoff, plus a random spread. If the hint

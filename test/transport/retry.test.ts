@@ -16,6 +16,27 @@ const received = () => reply(200, { outlet: { id: "o1" } });
 const networkError = new Error("offline");
 const refused = () => problem(401, "UNAUTHORIZED");
 
+const unavailableFor = (retry_after_ms: number) => problem(503, "UNAVAILABLE", { retryable: true, retry_after_ms });
+
+describe("retry timing", () => {
+  it("starts no retry later than 15 seconds after the first attempt", async (t) => {
+    let now = 0;
+    t.mock.method(Date, "now", () => now);
+    const f = setup(2, [() => { now = 15_000; return unavailableFor(0); }, received()]);
+    assert.ok(await rejection(f.method(outletsGet)("o1")) instanceof InternalServerError);
+    assert.equal(f.calls.length, 1);
+  });
+
+  it("never retries before the server's hint", async () => {
+    const sentAt: number[] = [];
+    const at = (response: Response) => () => { sentAt.push(performance.now()); return response; };
+    const f = setup(2, [at(unavailableFor(400)), at(received())]);
+    await f.method(outletsGet)("o1");
+    // Timers may fire a few milliseconds early.
+    assert.ok(sentAt[1]! - sentAt[0]! >= 390);
+  });
+});
+
 for (const budget of [0, 2]) {
   describe(`re-dispatch with maxRetries=${budget}`, () => {
     const expectReplay = budget > 0;
@@ -38,7 +59,8 @@ for (const budget of [0, 2]) {
     it("re-sends an operation declared none only after a refusal marked not started", async () => {
       const limited = (extra: Record<string, unknown>) => problem(429, "RATE_LIMITED", { retryable: true, ...extra });
       const none = { ...outletsGet, idempotency: "none" as const };
-      for (const [first, sent] of [[limited({ not_started: true }), 2], [limited({}), 1]] as const) {
+      const other = problem(429, "QUOTA_EXCEEDED", { retryable: true, not_started: true });
+      for (const [first, sent] of [[limited({ not_started: true }), 2], [limited({}), 1], [other, 1]] as const) {
         const f = setup(budget, [first, networkError]);
         assert.ok(await rejection(f.method(none)("o1")));
         assert.equal(f.calls.length, expectReplay ? sent : 1);
