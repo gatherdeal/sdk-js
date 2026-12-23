@@ -203,7 +203,8 @@ export async function invoke<T>(
       const raw = await race(config.fetch(request.url, init), signal);
       const observed = responseMetadata(raw);
       metadata = observed;
-      const invalid = (message: string) => new InvalidResponseError(message, observed, context);
+      const invalid = (message: string, options?: ErrorOptions) =>
+        new InvalidResponseError(message, observed, context, options);
       if (raw.status === 0 || raw.redirected || raw.type === "opaqueredirect" || (raw.status >= 300 && raw.status < 400)) {
         // Cancellation is best effort. The redirect has already been refused.
         void raw.body?.cancel().catch(() => undefined);

@@ -155,7 +155,7 @@ export function failure(response: ResponseMetadata, text: string, context: Error
   }, context);
 }
 
-export function success(op: Operation, response: BufferedResponse, invalid: (message: string) => InvalidResponseError): unknown {
+export function success(op: Operation, response: BufferedResponse, invalid: (message: string, options?: ErrorOptions) => InvalidResponseError): unknown {
   if (response.status !== op.success.status) throw invalid(`expected HTTP ${op.success.status}`);
   if (op.success.body === "none") return undefined;
   if (op.success.body === "sse") throw invalid("expected a buffered operation");
@@ -167,6 +167,14 @@ export function success(op: Operation, response: BufferedResponse, invalid: (mes
   const missing = op.success.required.find((member) => !Object.hasOwn(body, member));
   if (missing !== undefined) throw invalid(`success body lacks "${missing}"`);
 
+  const { decode } = op as { readonly decode?: (data: unknown) => unknown };
+  const decoded = (value: unknown) => {
+    try {
+      return decode ? decode(value) : value;
+    } catch (cause) {
+      throw invalid("response could not be decoded", { cause });
+    }
+  };
   const result = op.result;
   switch (result.kind) {
     case "void":
@@ -174,20 +182,21 @@ export function success(op: Operation, response: BufferedResponse, invalid: (mes
     case "resource": {
       const resource = body[result.key];
       if (!isObject(resource)) throw invalid(`"${result.key}" is not an object`);
-      return resource;
+      return decoded(resource);
     }
     case "page": {
       const page = body[result.key];
       const { itemsField, hasNextPageField } = result.pagination;
-      if (!itemsField || !hasNextPageField || !isObject(page) || !Array.isArray(page[itemsField]) ||
+      const items = isObject(page) ? page[itemsField] : undefined;
+      if (!itemsField || !hasNextPageField || !isObject(page) || !Array.isArray(items) ||
         typeof page[hasNextPageField] !== "boolean") {
         throw invalid("page lacks an item array or a boolean continuation flag");
       }
-      return page;
+      return decode ? { ...page, [itemsField]: items.map(decoded) } : page;
     }
     case "object": {
       const { status: _status, ...fields } = body;
-      return fields;
+      return decoded(fields);
     }
   }
 }
