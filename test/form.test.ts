@@ -414,6 +414,21 @@ describe("form interruptions and updates", () => {
     assert.notEqual(calls[6]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
   });
 
+  it("drops a pending update once a send has checked the current revision", async () => {
+    const server = fakeFetch(rendered(both), conflict(), rendered(both), checked(["a", "b"], ["a"]));
+    const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch });
+    const off = form.subscribe(() => {});
+    await until(form, (view) => view.status === "editing");
+    await form.submit();
+    await form.submit();
+    assert.equal(active(form).notice!.code, "review_answers");
+    off();
+    form.subscribe(() => {});
+    assert.equal(active(form).checking, false);
+    await delay(0);
+    assert.equal(server.calls.length, 4);
+  });
+
   it("keeps the answers when the new revision cannot be rendered, unless the form is closed", async () => {
     const failed = await open(rendered(both), conflict(), offline);
     type(failed.form, "a", "kept");
@@ -482,8 +497,10 @@ describe("form interruptions and updates", () => {
   it("does not change a violation list it has handed out", async () => {
     const refused = () => problem(422, "FORM_ANSWERS_INVALID", { details: { violations: [{ code: "later_rule" }] } });
     const { form } = await open(rendered(both), checked(["a", "b"]), refused());
+    const done = form.submit();
+    assert.equal(active(form).status, "submitting");
     const before = active(form).violations;
-    await form.submit();
+    await done;
     assert.equal(active(form).violations.length, 1);
     assert.equal(before.length, 0);
   });

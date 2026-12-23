@@ -661,10 +661,18 @@ function draw(): void {
 // down: leaving a field answers it, and replacing the pressed button would lose
 // the click.
 let pressed = false;
-const redraw = () => void setTimeout(() => { if (!pressed) draw(); });
+let skipped = false;
+const redraw = () => void setTimeout(() => {
+  if (pressed) skipped = true;
+  else draw();
+});
 addEventListener("pointerdown", () => { pressed = true; }, true);
 for (const type of ["pointerup", "pointercancel"]) {
-  addEventListener(type, () => { pressed = false; redraw(); }, true);
+  addEventListener(type, () => {
+    pressed = false;
+    if (skipped) redraw();
+    skipped = false;
+  }, true);
 }
 form.subscribe(redraw);
 draw();
