@@ -233,7 +233,9 @@ function start(): void {
   byId("form").onsubmit = (event) => {
     event.preventDefault();
     void form.submit().then(({ focusId }) => {
+      // A refusal that concerns no single question has no focusId.
       if (focusId !== undefined) document.getElementById(focusId)?.focus();
+      else if (!byId("form-errors").hidden) byId("form-errors").focus();
     });
   };
   byId("retry").onclick = () => form.retry();

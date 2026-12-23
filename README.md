@@ -692,7 +692,9 @@ Your part of the page:
   `aria-describedby`. Set `aria-required` or `required`, and `aria-invalid`.
 - Put yes/no and choice groups in a `fieldset`.
 - Keep notices in a live region (`role="status"`), move focus to `focusId`, and
-  to the notice after the form was updated.
+  to the notice after the form was updated. A refused send can carry only
+  whole-form `violations` and no `focusId`: then move focus to where you show
+  them.
 - Set `dir="auto"` on form text and `lang` to `locale`.
 - Keep the honeypot out of the tab order and the accessibility tree.
 - With a content security policy, allow `connect-src https://api.gatherdeal.ai`.
