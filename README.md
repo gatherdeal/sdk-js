@@ -571,6 +571,109 @@ CRM tag assignment calls are now `client.crm.contactTagAssignments.add` and
 methods and `ContactTagAdd*` and `ContactTagRemove*` operation types remain
 available as deprecated aliases.
 
+## Forms in your site
+
+`@gatherdeal/sdk/form` shows a published GatherDeal form in your own page, with
+your own components. It has no UI, needs no API key, and submits from the
+visitor's browser. `code` is the 12 characters in the form's share link and
+`locale` is your page's language tag. Create the controller in the browser, not
+on your server, and create a new one when the code or the language changes.
+
+You give a component for each question kind you draw, and `unsupported` for
+everything else. A required question you cannot draw has to be answered on the
+hosted form, which `unsupported` links to.
+
+```ts
+import { createFormController, renderQuestion, type FormComponents, type KnownQuestion } from "@gatherdeal/sdk/form";
+
+const root = document.getElementById("contact")!;
+const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en" });
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function line(type: string, q: Extract<KnownQuestion, { kind: "text" | "email" | "phone" }>): Node {
+  const input = element("input", { id: q.id, type, value: q.value ?? "", disabled: q.disabled, required: q.required });
+  input.setAttribute("aria-invalid", String(q.violations.length > 0));
+  input.setAttribute("aria-describedby", `${q.id}-hint`);
+  input.addEventListener("change", () => q.setValue(input.value));
+  const hint = [q.help, ...q.violations.map((v) => v.message), q.change].filter(Boolean).join(" ");
+  return element("p", { dir: "auto" },
+    element("label", { htmlFor: q.id }, q.prompt), input, element("span", { id: `${q.id}-hint` }, hint));
+}
+
+const components: FormComponents<Node> = {
+  text: (q) => line("text", q),
+  email: (q) => line("email", q),
+  phone: (q) => line("tel", q),
+  unsupported: (q) => element("p", { dir: "auto" }, q.prompt, " ",
+    ...(q.hostedUrl ? [element("a", { id: q.id, href: q.hostedUrl }, q.message ?? "")] : [])),
+};
+
+async function send(): Promise<void> {
+  const { focusId } = await form.submit();
+  if (focusId) requestAnimationFrame(() => document.getElementById(focusId)?.focus());
+}
+
+function draw(): void {
+  const view = form.getSnapshot();
+  if (view.status === "loading") return root.replaceChildren(element("p", { role: "status" }, "…"));
+  if (view.status === "load_failed") {
+    return root.replaceChildren(element("p", { role: "status" }, view.message),
+      element("button", { type: "button", onclick: () => form.retry() }, "Try again"));
+  }
+  if (view.status === "unavailable" || view.status === "submitted") {
+    return root.replaceChildren(element("p", { role: "status" }, view.message));
+  }
+  const focused = document.activeElement?.id;
+  const honeypot = element("input", { hidden: true, tabIndex: -1, autocomplete: "off" });
+  honeypot.addEventListener("change", () => form.setHoneypot(honeypot.value));
+  const page = element("form", { noValidate: true, lang: view.locale, onsubmit: (e) => { e.preventDefault(); void send(); } },
+    element("h2", { dir: "auto" }, view.title),
+    element("p", { role: "status" }, [view.notice?.message, ...(view.notice?.removed ?? []), ...view.violations.map((v) => v.message)].filter(Boolean).join(" ")),
+    ...view.steps.map((step) => element("section", {},
+      ...(step.title ? [element("h3", {}, step.title)] : []),
+      ...step.questions.map((q) => renderQuestion(components, q, view)))),
+    honeypot,
+    element("p", {}, view.campaignNotice ?? ""),
+    view.status === "unconfirmed"
+      ? element("button", { type: "button", onclick: () => form.retry() }, "Try again")
+      : element("button", { disabled: view.status === "submitting" }, "Send"),
+    ...(view.canSendAsNew
+      ? [element("button", { type: "button", onclick: () => form.sendAsNew() }, "Send a new response anyway")] : []));
+  root.replaceChildren(page);
+  if (focused) document.getElementById(focused)?.focus();
+}
+
+// Draw after the browser has moved the focus.
+form.subscribe(() => requestAnimationFrame(draw));
+draw();
+```
+
+Use `renderQuestion` rather than switching over `question.kind` yourself: a
+later release can add a kind, which then goes to `unsupported`.
+
+Errors never reject `submit()`; they show in the snapshot. Pass `onError` to log
+error codes and request IDs. Answers are never written to browser storage and
+are not included in those errors.
+
+Your part of the page:
+
+- Show `campaignNotice` when it is present, and link your own privacy notice.
+- Tie a label to each question's `id`, and help and errors to it with
+  `aria-describedby`. Set `aria-required` or `required`, and `aria-invalid`.
+- Put yes/no and choice groups in a `fieldset`.
+- Keep notices in a live region (`role="status"`), move focus to `focusId`, and
+  to the notice after the form was updated.
+- Set `dir="auto"` on form text and `lang` to `locale`.
+- Keep the honeypot out of the tab order and the accessibility tree.
+- With a content security policy, allow `connect-src https://api.gatherdeal.ai`.
+
 ## Using from CommonJS
 
 ```js
