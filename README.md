@@ -104,8 +104,8 @@ await client.whatsapp.broadcastSuppressions.create({ to: "+12025550126" });
 ## Results
 
 Await a call to get its typed result. Resource, parameter, and operation-specific
-response types are available from `@gatherdeal/sdk/crm`, `@gatherdeal/sdk/identity`,
-and `@gatherdeal/sdk/whatsapp`.
+response types are available from `@gatherdeal/sdk/appointment`,
+`@gatherdeal/sdk/crm`, `@gatherdeal/sdk/identity`, and `@gatherdeal/sdk/whatsapp`.
 
 **Resource**
 
@@ -185,6 +185,147 @@ async function readMessageChanges(agentId: string, afterRev = 0): Promise<number
 
 const watermark = await readMessageChanges("agent-id");
 ```
+
+## Appointments
+
+`client.appointment` reads services, staff, rooms, opening hours and bookings,
+finds free times, and creates, moves and cancels bookings.
+
+Creating, moving or cancelling a booking can message the customer at once.
+Each of these writes takes two steps: preview it, show your user what the preview
+says, and write only after they agree. The preview writes nothing. Its
+`write_inputs` tie the write to what was shown, so send them back unchanged.
+
+In TypeScript, assert the params type when you add `write_inputs`, as below.
+The preview types some values, such as the price basis, more loosely than the
+write accepts.
+
+### Find a free time
+
+```ts
+const offerings = await client.appointment.offerings.list({ limit: 20 });
+const offeringId = offerings.data[0]!.id;
+
+const { candidates, zone } = await client.appointment.availability.get({
+  offering_id: offeringId,
+  from_date: "2030-03-04",
+  until_date: "2030-03-08",
+  duration_minutes: 60,
+  place_count: 1,
+});
+for (const time of candidates) console.log(time.start_at, time.end_at, zone);
+```
+
+Listing a time does not reserve it.
+
+### Preview, ask your user, then create
+
+```ts
+import type { BookingCreateParams } from "@gatherdeal/sdk/appointment";
+
+// Stand-ins for your own user interface and storage.
+declare function askUser(preview: unknown): Promise<boolean>;
+declare function save(key: string, params: BookingCreateParams): Promise<void>;
+
+const input = {
+  contact_id: "contact-id", // the CRM contact who books
+  destination: {
+    kind: "on_demand" as const,
+    offering_id: "offering-id",
+    start_at: "2030-03-04T02:00:00Z",
+    duration_minutes: 60,
+  },
+  places: [{ quantity: 1 }],
+};
+const preview = await client.appointment.bookings.previewCreate(input);
+// Show at least preview.review (time, price, messages to the customer),
+// preview.labels (names for the ids) and preview.findings.
+if (await askUser(preview)) {
+  const params = { ...input, ...preview.write_inputs } as BookingCreateParams;
+  const idempotencyKey = crypto.randomUUID();
+  await save(idempotencyKey, params);
+  const { id, warnings } = await client.appointment.bookings.create(params, { idempotencyKey });
+  console.log(id, warnings);
+}
+```
+
+For a session of a scheduled service, use
+`{ kind: "scheduled", occurrence_id }` as the destination, with the
+`occurrence_id` of the free time.
+
+If you do not know whether a write succeeded, for example after a timeout or a
+restart, call it again with the **same key and the same params**. A new key can
+book the customer twice. Do not preview again for a retry.
+
+If the write fails with `REVIEW_CHANGED` or `APPOINTMENT_VERSION_CHANGED`, what
+your user agreed to is out of date. Preview again, ask again, and use a new key.
+`CONFIRMATION_REQUIRED` and `FINDINGS_BLOCKED` mean that a booking rule refuses
+the write. An API key cannot override it; choose another time.
+
+### Move and cancel
+
+`previewReschedule` and `previewCancel` take the booking ID as `id` in their
+params. `reschedule` and `cancel` take it as the first argument. Their
+`write_inputs` also carry the booking version that was shown. Set
+`requested_by` to who asked: `"customer"` or `"business"`.
+
+```ts
+import type { BookingRescheduleParams } from "@gatherdeal/sdk/appointment";
+
+declare function askUser(preview: unknown): Promise<boolean>;
+
+const move = {
+  requested_by: "customer" as const,
+  destination: {
+    kind: "on_demand" as const,
+    offering_id: "offering-id",
+    start_at: "2030-03-05T02:00:00Z",
+    duration_minutes: 60,
+  },
+};
+const movePreview = await client.appointment.bookings.previewReschedule({ id: "booking-id", ...move });
+if (await askUser(movePreview)) {
+  await client.appointment.bookings.reschedule(
+    "booking-id",
+    { ...move, ...movePreview.write_inputs } as BookingRescheduleParams,
+    { idempotencyKey: crypto.randomUUID() }, // save it to retry
+  );
+}
+
+const cancellation = { requested_by: "customer" as const, reason: "Travelling that week" };
+const cancelPreview = await client.appointment.bookings.previewCancel({ id: "booking-id", ...cancellation });
+if (await askUser(cancelPreview)) {
+  await client.appointment.bookings.cancel(
+    "booking-id",
+    { ...cancellation, ...cancelPreview.write_inputs },
+    { idempotencyKey: crypto.randomUUID() }, // save it to retry
+  );
+}
+```
+
+The customer may see the cancellation `reason`.
+
+### List bookings
+
+```ts
+for await (const booking of client.appointment.bookings.list({
+  start_at: "2030-03-01T00:00:00Z",
+  sort: "start_at",
+})) {
+  console.log(booking.id, booking.start_at, booking.status);
+}
+```
+
+### API keys and outlets
+
+An API key with the needed permissions can call every appointment method except
+`bookings.previewRecord` and `bookings.record`, which record past appointments
+and need a user's access token. Availability for an API key lists only times
+that need no confirmation by staff.
+
+A key limited to some outlets works only in those outlets. Omit `outlet_id` to
+use all of them, or pass one of them to narrow a call. An outlet outside the
+key's outlets is refused.
 
 ## Raw responses
 
