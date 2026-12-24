@@ -100,6 +100,8 @@ export const problems = {
   PAGINATION_PARAMS_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
   PRECONDITION_FAILED: { status: 412, retryable: false },
   PRECONDITION_REQUIRED: { status: 428, retryable: false },
+  RATE_LIMITED: { status: 429, retryable: true, details: {} },
+  SCOPE_ERASED: { status: 410, retryable: false },
   UNAUTHORIZED: { status: 401, retryable: false },
   UNAVAILABLE: { status: 503, retryable: true },
   VALIDATION_FAILED: { status: 422, retryable: false },
@@ -119,6 +121,7 @@ export type ProblemDetails = {
   FEATURE_NOT_ENTITLED: T.FeatureNotEntitledDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
+  RATE_LIMITED: T.RateLimitedDetails;
 }
   & { [Code in typeof delegatedAccessCodes[0]]: T.DelegatedAccessDeniedDetails }
   & { [Code in typeof delegatedAccessCodes[1]]: T.DelegatedAccessDeniedDetails }

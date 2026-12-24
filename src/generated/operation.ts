@@ -64,7 +64,7 @@ export interface ProblemInfo {
 }
 
 /** One API operation with its call signature carried for typing. */
-export interface Operation<Args extends readonly unknown[] = readonly unknown[], Result = unknown, Code extends string = string> {
+export interface Operation<Args extends readonly unknown[] = readonly unknown[], Result = unknown, Code extends string = string, Findings = unknown> {
   readonly id: string;
   readonly method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   readonly path: string;
@@ -86,7 +86,8 @@ export interface Operation<Args extends readonly unknown[] = readonly unknown[],
   readonly authentication: "required" | "optional";
   readonly organizationKeys: boolean;
   readonly errors: readonly Code[];
-  readonly "~types"?: { readonly args: Args; readonly result: Result };
+  /** The findings member is the details of the operation's CONFIRMATION_REQUIRED and FINDINGS_BLOCKED when it declares findings. */
+  readonly "~types"?: { readonly args: Args; readonly result: Result; readonly findings?: Findings };
 }
 
 /** Options for a single request. */
@@ -160,7 +161,10 @@ export interface ErrorGuard<Code extends string, PD> {
 }
 
 /** The callable signature and error guard of an operation descriptor. */
-export type Method<O, PD> = O extends Operation<infer A, infer R, infer C> ? ((...args: A) => R) & ErrorGuard<C, PD> : never;
+export type Method<O, PD> = O extends Operation<infer A, infer R, infer C, infer F>
+  ? ((...args: A) => R) & ErrorGuard<C, unknown extends F ? PD
+    : Omit<PD, "CONFIRMATION_REQUIRED" | "FINDINGS_BLOCKED"> & Record<"CONFIRMATION_REQUIRED" | "FINDINGS_BLOCKED", F>>
+  : never;
 
 /** Maps a descriptor tree to the SDK's method namespaces. */
 export type Methods<T, PD> = { readonly [K in keyof T]: T[K] extends Operation ? Method<T[K], PD> : Methods<T[K], PD> };

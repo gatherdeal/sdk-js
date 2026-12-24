@@ -242,7 +242,7 @@ export type AgentStatus = "error" | "exiting" | "initializing" | "logged_out" | 
  * The reason the agent last stopped. The capacity_timeout value means
  * the wait for connection capacity expired.
  */
-export type AgentStopReason = "EXIT_COMMAND_RECEIVED" | "LOGGED_OUT" | "NATS_CONNECTION_CLOSED" | "PAIRING_FAILED" | "PAIRING_TIMEOUT" | "SHUTDOWN" | "UNKNOWN_ERROR" | "WHATSAPP_CONNECTION_TIMEOUT" | "WHATSAPP_RECONNECTION_TIMEOUT" | "WHATSAPP_TERMINAL_FAILURE" | "capacity_timeout" | (string & {});
+export type AgentStopReason = "EXIT_COMMAND_RECEIVED" | "LOGGED_OUT" | "NATS_CONNECTION_CLOSED" | "PAIRING_ACCOUNT_MISMATCH" | "PAIRING_FAILED" | "PAIRING_TIMEOUT" | "SHUTDOWN" | "UNKNOWN_ERROR" | "WHATSAPP_CONNECTION_TIMEOUT" | "WHATSAPP_RECONNECTION_TIMEOUT" | "WHATSAPP_TEMPORARY_BAN" | "WHATSAPP_TERMINAL_FAILURE" | "capacity_timeout" | "quota_revoked" | (string & {});
 
 export interface BatchCreateBroadcastSuppressionItem {
   /**
@@ -263,13 +263,13 @@ export interface BatchCreateBroadcastSuppressionResult {
 }
 
 /**
- * BatchRejectedDetails are the details of BATCH_REJECTED.
+ * Details of the BATCH_REJECTED error.
  */
 export interface BatchRejectedDetails {
   /**
-   * Complete is true when errors lists every item the owner found failing,
-   * false when the list is partial (a write-time failure or the size
-   * budget). Every index not listed is uncommitted with validity unknown.
+   * True when errors lists every item found failing, false when the list is
+   * partial. No item was written; whether an unlisted item is valid is then
+   * unknown.
    */
   complete: boolean;
 }
@@ -798,9 +798,10 @@ export interface ChatMessage {
    */
   merged_into_id?: string;
   /**
-   * remote: received; device: sent from the account's phone; api: sent
-   * through this API (the message shares its id with the send).
-   * Absent on a tombstone.
+   * remote: received; api: sent through this API (the message shares its id
+   * with the send); device: sent from another device of the account;
+   * unknown: sent by the account, but not provably through this API or from
+   * another device. Absent on a tombstone.
    */
   origin?: ChatMessageOrigin;
   /**
@@ -846,7 +847,7 @@ export interface ChatMessage {
   wid?: string;
 }
 
-export type ChatMessageOrigin = "api" | "device" | "remote" | (string & {});
+export type ChatMessageOrigin = "api" | "device" | "remote" | "unknown" | (string & {});
 
 export type ChatMessageSource = "backfill" | "history" | "live" | "on_demand" | (string & {});
 
@@ -933,19 +934,19 @@ export interface ChatRef {
 export type ChatType = "direct" | "group" | (string & {});
 
 /**
- * ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
+ * Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.
  */
 export interface ClientUpgradeRequiredDetails {
   /**
-   * Client is the user-agent product name, e.g. "gatherdeal-cli".
+   * Product name from the user agent, for example "gatherdeal-cli".
    */
   client: string;
   /**
-   * CurrentVersion is the version the request presented.
+   * Version the request presented.
    */
   current_version: string;
   /**
-   * MinVersion is the minimum accepted version (SemVer).
+   * Minimum accepted version (SemVer).
    */
   min_version: string;
 }
@@ -1475,7 +1476,8 @@ export interface ContentContacts {
 
 /**
  * ContentContext is the context shared by every content type: the quoted
- * message, mentions and whether the message was forwarded.
+ * message, mentions, whether the message was forwarded and the ad or post it
+ * came from.
  */
 export interface ContentContext {
   /**
@@ -1490,6 +1492,10 @@ export interface ContentContext {
    * The message this one quotes; absent when it quotes none.
    */
   quoted?: MessageKey;
+  /**
+   * The ad or post the message came from; absent when there is none.
+   */
+  referral?: ContentReferral;
 }
 
 /**
@@ -1666,6 +1672,57 @@ export interface ContentPollVote {
 }
 
 /**
+ * ContentReferral describes the ad or post a message came from, such as a
+ * click-to-WhatsApp ad. Its texts are written by whoever ran the ad, and its
+ * links are never fetched automatically. The sender's client supplies every
+ * field, so a referral is the sender's claim, not proof of an ad or a
+ * click. Each text and link is the sender's value, cut only to its byte
+ * bound; a link is not checked to be a URL, so a consumer judges it before
+ * use.
+ */
+export interface ContentReferral {
+  /**
+   * The source's text; absent when there is none.
+   */
+  body?: string;
+  /**
+   * The type of the source's preview media; absent when it has none.
+   */
+  media_type?: string;
+  /**
+   * A link to the source's preview media; absent when there is none.
+   */
+  media_url?: string;
+  /**
+   * The app the source ran in, such as `facebook`; absent when WhatsApp
+   * sent none.
+   */
+  source_app?: string;
+  /**
+   * The WhatsApp identifier of the source, not a UUID; absent when
+   * WhatsApp sent none.
+   */
+  source_id?: string;
+  /**
+   * The kind of source, such as `ad` or `post`, as WhatsApp sent it;
+   * absent when WhatsApp sent none.
+   */
+  source_type?: string;
+  /**
+   * A link to the source; absent when WhatsApp sent none.
+   */
+  source_url?: string;
+  /**
+   * A link to the preview media's thumbnail; absent when there is none.
+   */
+  thumbnail_url?: string;
+  /**
+   * The source's title; absent when there is none.
+   */
+  title?: string;
+}
+
+/**
  * ContentSticker is a sticker, including Lottie stickers.
  */
 export interface ContentSticker {
@@ -1689,6 +1746,9 @@ export interface ContentSticker {
  *     An empty topic indicates removal.
  *   - `group_participants_*` uses `participants`, with at least one entry.
  *   - `group_announce_changed` and `group_locked_changed` use `enabled`.
+ *   - `encryption_notice` uses no field.
+ *   - `block_changed` uses `is_blocked`.
+ *   - `unsupported` uses `stub_type` and optionally `stub_parameters`.
  */
 export interface ContentSystem {
   /**
@@ -1707,6 +1767,10 @@ export interface ContentSystem {
    */
   event: string;
   /**
+   * The new block state for `block_changed`; absent for other events.
+   */
+  is_blocked?: boolean;
+  /**
    * The new group name for `group_name_changed`; absent for other events.
    */
   name?: string;
@@ -1715,6 +1779,17 @@ export interface ContentSystem {
    * absent for other events.
    */
   participants?: Party[];
+  /**
+   * The stub's parameters in WhatsApp's order for `unsupported`, at most
+   * 16; empty values are kept. Absent for other events and when WhatsApp
+   * sent none.
+   */
+  stub_parameters?: string[];
+  /**
+   * The WhatsApp stub type name, such as `CHANGE_EPHEMERAL_SETTING`, for
+   * `unsupported`, at most 256 bytes; absent for other events.
+   */
+  stub_type?: string;
   /**
    * The new group topic for `group_topic_changed`; absent for other
    * events and when the topic was removed.
@@ -2294,41 +2369,37 @@ export interface CreateMessageTemplateParam {
 export type CreateMessageType = "edit" | "reaction" | "revoke" | "template" | "text";
 
 /**
- * DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
+ * Details of a delegated access refusal.
  */
 export interface DelegatedAccessDeniedDetails {
   /**
-   * MissingPermissions lists the permission keys the access lacks (reason
-   * missing_permissions).
+   * Permission keys the delegated access lacks; set with reason
+   * missing_permissions.
    */
   missing_permissions?: string[];
   reason: DelegatedAccessDenyReason;
 }
 
 /**
- * DelegatedAccessDenyReason names why the delegated-access gate refused a
- * request. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of
- * the 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION).
+ * Why a request made with delegated access was refused.
  */
 export type DelegatedAccessDenyReason = "audience_mismatch" | "credential_location" | "effect_not_allowed" | "expansion_not_allowed" | "feature_not_entitled" | "filter_not_allowed" | "impersonation_not_allowed" | "kind_not_allowed" | "missing_permissions" | "organization_key_not_admitted" | "organization_mismatch" | "outlet_not_allowed" | "principal_inactive" | "route_not_allowed" | "target_mismatch" | (string & {});
 
 /**
- * DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.
+ * Details of the DELEGATED_ACCESS_INACTIVE error.
  */
 export interface DelegatedAccessInactiveDetails {
   reason: DelegatedAccessInactiveReason;
 }
 
 /**
- * DelegatedAccessInactiveReason names why the server reports a delegated
- * credential inactive.
+ * Why a delegated access credential is no longer active.
  */
 export type DelegatedAccessInactiveReason = "expired" | "idle" | "revoked" | (string & {});
 
 /**
- * DelegatedAccessUnsupportedDetails are the details of
- * DELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum
- * delegated_access_contract_version the server requires.
+ * Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a
+ * delegated access version.
  */
 export interface DelegatedAccessUnsupportedDetails {
   contract_version: number;
@@ -2731,36 +2802,39 @@ export interface MessageTextOutput {
 export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
- * PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
+ * Details of the PAGINATION_CURSOR_INVALID error.
  */
 export interface PaginationCursorInvalidDetails {
   reason: PaginationCursorReason;
 }
 
 /**
- * PaginationCursorReason refines PAGINATION_CURSOR_INVALID.
+ * Why the pagination cursor was refused.
  */
 export type PaginationCursorReason = "malformed" | "query_mismatch" | "sort_mismatch" | "version" | (string & {});
 
 /**
- * PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.
+ * Details of the PAGINATION_PARAMS_INVALID error.
  */
 export interface PaginationParamsInvalidDetails {
   /**
-   * MaxOffset is the offset cap, set with reason offset_too_large.
+   * Largest number of rows a page request may skip; set with reason
+   * offset_too_large.
    */
   max_offset?: number;
   reason: PaginationParamsReason;
 }
 
 /**
- * PaginationParamsReason refines PAGINATION_PARAMS_INVALID.
+ * Why the pagination parameters were refused.
  */
 export type PaginationParamsReason = "offset_too_large" | "selector_conflict" | "sort_not_seekable" | "sort_unknown" | "total_invalid" | (string & {});
 
 /**
  * Party identifies a WhatsApp user from the receiving account's perspective.
- * Supply at least one of `lid` and `phone` as a device-less JID (`<digits>@<server>`).
+ * Both aliases are device-less JIDs (`<digits>@<server>`). `lid` is required
+ * except for the account itself and a bot: a phone number can later belong to
+ * another person, so it never names one alone.
  *
  *   - `lid` is the canonical identity: server `lid`, or `hosted.lid` for a
  *     Cloud-API-hosted business account (it behaves like a LID).
@@ -2773,7 +2847,7 @@ export type PaginationParamsReason = "offset_too_large" | "selector_conflict" | 
 export interface Party {
   /**
    * The user's LID JID (`<digits>@lid` or `<digits>@hosted.lid`); absent
-   * when unknown. At least one of `lid` and `phone` is present.
+   * only for the account itself or a bot.
    */
   lid?: string;
   /**
@@ -2801,6 +2875,47 @@ export interface PreviewMessageTemplateParam {
  * for no matches. Only resources you can read count.
  */
 export type Quantifier = "EVERY" | "NONE" | "SOME";
+
+/**
+ * What one request to an operation costs against the per-minute API rate limit,
+ * in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+ * its class and points in x-gd-rate. When a request is refused with
+ * RATE_LIMITED, wait for retry_after_ms before retrying.
+ */
+export type RateClass = "batch" | "heavy" | "read" | "send" | "write" | (string & {});
+
+/**
+ * The per-minute limit a request counts against. sold: your organization's API
+ * allowance (your own if you have no organization), counted in points. web:
+ * your use of the GatherDeal web apps, counted as one per request.
+ */
+export type RateLimitBudget = "sold" | "web" | (string & {});
+
+/**
+ * The API rate limit that refused the request. The refused request changed
+ * nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+ * from any other limit has no details.
+ */
+export interface RateLimitedDetails {
+  /**
+   * The limit that was exceeded.
+   */
+  budget?: RateLimitBudget;
+  /**
+   * The class of the refused operation.
+   */
+  class?: RateClass;
+  /**
+   * What the refused request costs, in the same unit as limit: points for the
+   * sold budget, 1 request for the web budget.
+   */
+  cost?: number;
+  /**
+   * The most that can be used per minute: points for the sold budget,
+   * requests for the web budget.
+   */
+  limit?: number;
+}
 
 export interface RenderedTemplateVariant {
   /**
@@ -3179,7 +3294,8 @@ export interface TemplateVariantParam {
 }
 
 /**
- * TotalMode selects whether a list response counts its rows.
+ * Whether a list response counts the matching rows: exact counts them, none
+ * does not.
  */
 export type TotalMode = "exact" | "none";
 

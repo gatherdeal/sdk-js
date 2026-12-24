@@ -1,11 +1,11 @@
 {
   "format_version": 1,
-  "set": "sha256:97c7cf6e1410280a5b59e721214bbeeb76e8db0df73434f64d0e155393eb614c",
+  "set": "sha256:5c1fd9591386375545a538aafe9f64a498359b702b306e98fb3742eb8c77430d",
   "services": [
     {
       "service": "agentic",
       "version": "v1",
-      "contract_sha256": "57e5093ed725ca5b67b796aa6cb7bc2adf38d774e8290cf1fbdfeb666aeca2c8",
+      "contract_sha256": "a2246962bd4c836018498bd29b3f45b36a82df7406d0449d7dd8b37df7f768f1",
       "public_ids": [
         "agentic.agent_activity_metrics.get",
         "agentic.agent_activity_metrics.turns.list",
@@ -64,14 +64,43 @@
       ]
     },
     {
+      "service": "appointment",
+      "version": "v1",
+      "contract_sha256": "1baa65d1a7f0b7c2e72330827a89616174860756eef074f05436dd94b2edbdba",
+      "public_ids": [
+        "appointment.availability.get",
+        "appointment.bookings.cancel",
+        "appointment.bookings.create",
+        "appointment.bookings.get",
+        "appointment.bookings.list",
+        "appointment.bookings.preview_cancel",
+        "appointment.bookings.preview_create",
+        "appointment.bookings.preview_record",
+        "appointment.bookings.preview_reschedule",
+        "appointment.bookings.record",
+        "appointment.bookings.reschedule",
+        "appointment.effective_weeks.get",
+        "appointment.offering_categories.get",
+        "appointment.offering_categories.list",
+        "appointment.offerings.get",
+        "appointment.offerings.list",
+        "appointment.resources.get",
+        "appointment.resources.list",
+        "appointment.settings.get"
+      ]
+    },
+    {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "2c565ec17645bbfcabc4fd053077609f073dc6174c3abfb24f99d2e0da28c01b",
+      "contract_sha256": "787e6cbe970ff58f2e17d251b023f0ba67d92de41e51cf7f63aaa5e03755e210",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
+        "crm.contact_duplicates.get",
         "crm.contact_duplicates.list",
         "crm.contact_external_events.create",
         "crm.contact_external_events.list",
+        "crm.contact_link_conflicts.list",
+        "crm.contact_link_conflicts.resolve",
         "crm.contact_logs.batch_create",
         "crm.contact_logs.create",
         "crm.contact_logs.list",
@@ -97,6 +126,7 @@
         "crm.contacts.find_or_create",
         "crm.contacts.get",
         "crm.contacts.list",
+        "crm.contacts.unlink_account",
         "crm.contacts.update",
         "crm.deal_snapshots.list",
         "crm.deals.create",
@@ -109,7 +139,12 @@
         "crm.field_definitions.unarchive",
         "crm.field_definitions.update",
         "crm.field_schemas.get",
-        "crm.lead_captures.list",
+        "crm.leads.claim",
+        "crm.leads.convert",
+        "crm.leads.get",
+        "crm.leads.list",
+        "crm.leads.resolve_contact",
+        "crm.leads.update",
         "crm.sales_pipelines.list",
         "crm.segment_memberships.batch_add",
         "crm.segment_memberships.batch_remove",
@@ -135,7 +170,7 @@
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "5056e940d958ae30796a67085f12f6910c39f2ebbf18d51fa801c8a635f1e187",
+      "contract_sha256": "a11f5782b8e429b819d8d6df6ee5f26435f2ee7b58d3f4b5e1346d55ebe9c1df",
       "public_ids": [
         "identity.outlets.get",
         "identity.outlets.list"
@@ -144,7 +179,7 @@
     {
       "service": "whatsapp",
       "version": "v1",
-      "contract_sha256": "2bd1425587d878969046b31c1df9ea035ae639a3f8b17daaeabbfe3efe6ccf2a",
+      "contract_sha256": "3e55896ddeb104ad767a8a5402bb86fd09cf599e2638c543c4da5a9aed6a3633",
       "public_ids": [
         "whatsapp.agents.create",
         "whatsapp.agents.delete",
@@ -189,8 +224,8 @@
   "files": [
     {
       "path": "agentic/v1/errors.ts",
-      "sha256": "85441b4205e9806a248785759deca1c24927d60faf3d624c0837655ddc0634f5",
-      "size": 9834
+      "sha256": "d1bb464e6cff6d55ffafba8513d30e55f05b33f64b2a701db8b088365e9a6d38",
+      "size": 9986
     },
     {
       "path": "agentic/v1/index.ts",
@@ -199,38 +234,58 @@
     },
     {
       "path": "agentic/v1/operations.ts",
-      "sha256": "d2c3c3e1ca74992fb4287431942a7a2ea46f206a0c51ff820ef70bb014ac5d36",
-      "size": 145147
+      "sha256": "82675c1a3161abae407a0e93d219ba773154ed7c965cc2a769693fffe43d0aff",
+      "size": 148189
     },
     {
       "path": "agentic/v1/types.ts",
-      "sha256": "66e1e3f59e89a548a742cbf63eb28145ba00749d1fee0ea8908ef90edc797428",
-      "size": 90776
+      "sha256": "f8ef815b90f48ed90fecbc60e09d7bd5d045d0a5dc7ce63b65c8d01cc434f57e",
+      "size": 93758
+    },
+    {
+      "path": "appointment/v1/errors.ts",
+      "sha256": "2e0371e28d3d390a1266dc461fa9d29cde1385cb2e3247e4fd3889fc9a27cfc0",
+      "size": 10170
+    },
+    {
+      "path": "appointment/v1/index.ts",
+      "sha256": "b5d29c967e3f3cfafdb4a9b52eec74a203ec26812115c80d14e0b05bda79c6ea",
+      "size": 8482
+    },
+    {
+      "path": "appointment/v1/operations.ts",
+      "sha256": "9d32f944461f5b72015753619d22cf65db8098a404f29c06a6a35012b0d05d67",
+      "size": 69598
+    },
+    {
+      "path": "appointment/v1/types.ts",
+      "sha256": "838b04911778f57c81660a940697763c7763205de9ece15c206af3d65375abae",
+      "size": 74314
     },
     {
       "path": "crm/v1/errors.ts",
-      "sha256": "899e1b81014cdc455fa8d1dd185163a95685fb7b7addab2bd195847e11ee7497",
-      "size": 9826
+      "sha256": "b0399a1a0305b6d9160baee43875c5eb39be0ab795b5301366966a9579735e76",
+      "size": 11903
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "c2931518a8cf8d987b2ccfc80a9bd4d30e4e18a4f937162f3c65b431e5164465",
-      "size": 21236
+      "sha256": "e15dee10ca69857a1338175255806f4f80b75ace29430f322968a337fae16b62",
+      "size": 24441
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "5e66bbbf0db0b9db90d99ef2136f197fc38e35f70803bd227e00aff6256bd4bc",
-      "size": 141864
+      "sha256": "5c7cb4e3bb25f22028cecd38559c3fb823cf32cae42ec9a3004f2a7971b6ee2c",
+      "size": 165700
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "a8f58d12676bd1b3c877e03ae94241a46d056edcc378b9e19c7b961b73ce1a4b",
-      "size": 68737
+      "sha256": "a7d37d58d4263091d773c2dfab0af3eda5aa69900deb53ef9b4b48abc0a6c90d",
+      "size": 86011
     },
     {
       "path": "identity/v1/errors.ts",
-      "sha256": "5c83dc5e042edaa26709bc9fdb419fbe0f6e0761be9a108cad089edb08e6bd6f",
-      "size": 4653
+      "sha256": "29dc1072b122b4993b4caf97be160efe9873c91d3335f46a94af7945915f46cc",
+      "size": 4754
     },
     {
       "path": "identity/v1/index.ts",
@@ -239,23 +294,23 @@
     },
     {
       "path": "identity/v1/operations.ts",
-      "sha256": "d4171def3a34800a6ad8acd424f0470b8d5f166e850b3abfaf2e08d9688626cf",
-      "size": 7914
+      "sha256": "cefa6b8e496df4e304e58f91a881f389c296392e0714f5e83df67a9a333d6b90",
+      "size": 7992
     },
     {
       "path": "identity/v1/types.ts",
-      "sha256": "8168d8f0089c72fe6bc924649e6164c335eb16a163cc0f8920fefff32c537390",
-      "size": 13375
+      "sha256": "ea5267e1de7648d339c267931c094ce004254c0ae1da75faed5580640b58fc3e",
+      "size": 14315
     },
     {
       "path": "operation.ts",
-      "sha256": "7d99e6d8576a7dccef5e1470d09548b44fe2c9fc8a98895eee1bafd05d08d311",
-      "size": 7522
+      "sha256": "0a45e823859c0c688fd30dca2edb31ac9237007c62824be6087afe5ee55aa272",
+      "size": 7857
     },
     {
       "path": "whatsapp/v1/errors.ts",
-      "sha256": "561d7c48ffc4a12244834e6e5bbedc46f6f9a5016f42937ecce3fe1e828c653e",
-      "size": 8533
+      "sha256": "557aeac07440d952da9c484244ca02e181ad417db2a7b1233cb87d195dc99603",
+      "size": 8694
     },
     {
       "path": "whatsapp/v1/index.ts",
@@ -264,13 +319,13 @@
     },
     {
       "path": "whatsapp/v1/operations.ts",
-      "sha256": "9c370ec5e6ef2fc1ad146d9ce1484ab365bc5946575f6335c3f7ccbd5f8ecbc7",
-      "size": 76623
+      "sha256": "142937ea01dbda9ccdd3203bc8a5718cd9d37c7da256b55da2000ac2447dd634",
+      "size": 78123
     },
     {
       "path": "whatsapp/v1/types.ts",
-      "sha256": "77290befcda36c9642db4f5fcb87ca810362f3d0b82c283c11d1e12afbd28279",
-      "size": 82628
+      "sha256": "1f47dd14a2c2247bbdf6be8d108ad6b61f095ef984e84347049970e013a52985",
+      "size": 86062
     }
   ]
 }

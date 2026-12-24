@@ -43,6 +43,7 @@ export type AgentActivityMetricsGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentActivityMetricsGet = {
@@ -73,6 +74,7 @@ export const agentActivityMetricsGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -130,6 +132,7 @@ export type AgentActivityMetricsListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentActivityMetricsTurnsList = {
@@ -190,6 +193,7 @@ export const agentActivityMetricsTurnsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -217,6 +221,7 @@ export type AgentBindingEffectiveConfigGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentBindingsEffectiveConfigGet = {
@@ -250,6 +255,7 @@ export const agentBindingsEffectiveConfigGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -302,6 +308,7 @@ export type AgentBindingListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentBindingsList = {
@@ -352,6 +359,7 @@ export const agentBindingsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -378,6 +386,8 @@ export type PublishedChangesetDetailCreateErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsCreate = {
@@ -404,6 +414,8 @@ export const agentChangesetsCreate = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -437,6 +449,8 @@ export type PublishedChangesetDetailDiscardErrorCode =
   | "FORBIDDEN"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsDiscard = {
@@ -463,6 +477,8 @@ export const agentChangesetsDiscard = {
     "FORBIDDEN",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -478,6 +494,7 @@ export type PublishedChangesetDetailGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsGet = {
@@ -501,6 +518,7 @@ export const agentChangesetsGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -520,6 +538,7 @@ export type PublishedChangesetItemGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsItemsGet = {
@@ -546,6 +565,7 @@ export const agentChangesetsItemsGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -590,6 +610,7 @@ export type PublishedChangesetItemListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsItemsList = {
@@ -640,6 +661,7 @@ export const agentChangesetsItemsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -686,6 +708,7 @@ export type PublishedChangesetDetailListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsList = {
@@ -734,6 +757,7 @@ export const agentChangesetsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -769,6 +793,8 @@ export type PublishedChangesetDetailPrepareErrorCode =
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsPrepare = {
@@ -802,6 +828,8 @@ export const agentChangesetsPrepare = {
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -853,6 +881,8 @@ export type PublishedChangesetDetailPublishErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsPublish = {
@@ -897,6 +927,8 @@ export const agentChangesetsPublish = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -941,6 +973,8 @@ export type PublishedChangesetDetailPutInstructionErrorCode =
   | "FORBIDDEN"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsPutInstruction = {
@@ -973,6 +1007,8 @@ export const agentChangesetsPutInstruction = {
     "FORBIDDEN",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1012,6 +1048,8 @@ export type PublishedChangesetDetailPutKnowledgeEntryErrorCode =
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsPutKnowledgeEntry = {
@@ -1043,6 +1081,8 @@ export const agentChangesetsPutKnowledgeEntry = {
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1090,6 +1130,8 @@ export type PublishedChangesetDetailPutSkillErrorCode =
   | "FORBIDDEN"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsPutSkill = {
@@ -1125,6 +1167,8 @@ export const agentChangesetsPutSkill = {
     "FORBIDDEN",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1149,6 +1193,8 @@ export type PublishedChangesetDetailRemoveItemErrorCode =
   | "FORBIDDEN"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsRemoveItem = {
@@ -1180,6 +1226,8 @@ export const agentChangesetsRemoveItem = {
     "FORBIDDEN",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1232,6 +1280,8 @@ export type PublishedChangesetDetailResumePublishErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsResumePublish = {
@@ -1277,6 +1327,8 @@ export const agentChangesetsResumePublish = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1332,6 +1384,8 @@ export type PublishedChangesetDetailRollbackErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentChangesetsRollback = {
@@ -1377,6 +1431,8 @@ export const agentChangesetsRollback = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1402,6 +1458,7 @@ export type AgentExecutionGetErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentExecutionsGet = {
@@ -1428,6 +1485,7 @@ export const agentExecutionsGet = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1505,6 +1563,7 @@ export type AgentExecutionListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentExecutionsList = {
@@ -1570,6 +1629,7 @@ export const agentExecutionsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1627,6 +1687,7 @@ export type FetchPagedAgentTraceOutputGetErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentExecutionsTraceGet = {
@@ -1662,6 +1723,7 @@ export const agentExecutionsTraceGet = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1683,6 +1745,7 @@ export type AgentInstructionGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentInstructionsGet = {
@@ -1712,6 +1775,7 @@ export const agentInstructionsGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1770,6 +1834,7 @@ export type AgentInstructionListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentInstructionsList = {
@@ -1826,6 +1891,7 @@ export const agentInstructionsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1898,6 +1964,7 @@ export type AgentSessionListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentSessionsList = {
@@ -1953,6 +2020,7 @@ export const agentSessionsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1982,6 +2050,8 @@ export type PublishedSimulationResultCancelTurnErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "UNAVAILABLE"
   | "VALIDATION_FAILED";
@@ -2015,6 +2085,8 @@ export const agentSimulationsCancelTurn = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "UNAVAILABLE",
     "VALIDATION_FAILED",
@@ -2041,6 +2113,7 @@ export type PublishedSimulationResultGetErrorCode =
   | "FORBIDDEN"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "UNAVAILABLE"
   | "VALIDATION_FAILED";
@@ -2070,6 +2143,7 @@ export const agentSimulationsGet = {
     "FORBIDDEN",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "UNAVAILABLE",
     "VALIDATION_FAILED",
@@ -2127,6 +2201,7 @@ export type PublishedSimulationResultListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentSimulationsList = {
@@ -2182,6 +2257,7 @@ export const agentSimulationsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2246,6 +2322,8 @@ export type PublishedSimulationResultSendErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "UNAVAILABLE"
   | "VALIDATION_FAILED";
@@ -2302,6 +2380,8 @@ export const agentSimulationsSend = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "UNAVAILABLE",
     "VALIDATION_FAILED",
@@ -2365,6 +2445,8 @@ export type PublishedSimulationResultStartErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "UNAVAILABLE"
   | "VALIDATION_FAILED";
@@ -2421,6 +2503,8 @@ export const agentSimulationsStart = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "UNAVAILABLE",
     "VALIDATION_FAILED",
@@ -2443,6 +2527,7 @@ export type AgentLayerSkillGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentSkillsGet = {
@@ -2472,6 +2557,7 @@ export const agentSkillsGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2538,6 +2624,7 @@ export type AgentLayerSkillListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentSkillsList = {
@@ -2599,6 +2686,7 @@ export const agentSkillsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2626,6 +2714,7 @@ export type AgentStepGetErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentStepsGet = {
@@ -2654,6 +2743,7 @@ export const agentStepsGet = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2675,6 +2765,7 @@ export type AgentStaffGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const aiStaffGet = {
@@ -2704,6 +2795,7 @@ export const aiStaffGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2772,6 +2864,7 @@ export type AgentStaffListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const aiStaffList = {
@@ -2830,6 +2923,7 @@ export const aiStaffList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2855,6 +2949,8 @@ export type KnowledgeEntryCreateErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesCreate = {
@@ -2880,6 +2976,8 @@ export const knowledgeEntriesCreate = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2904,6 +3002,8 @@ export type KnowledgeEntryDeleteErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesDelete = {
@@ -2932,6 +3032,8 @@ export const knowledgeEntriesDelete = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2952,6 +3054,7 @@ export type KnowledgeEntryGetErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesGet = {
@@ -2976,6 +3079,7 @@ export const knowledgeEntriesGet = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3036,6 +3140,7 @@ export type KnowledgeEntryListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesList = {
@@ -3092,6 +3197,7 @@ export const knowledgeEntriesList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3152,6 +3258,8 @@ export type KnowledgeEntryPublishErrorCode =
   | "NOT_FOUND"
   | "PRECONDITION_FAILED"
   | "PRECONDITION_REQUIRED"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesPublish = {
@@ -3187,6 +3295,8 @@ export const knowledgeEntriesPublish = {
     "NOT_FOUND",
     "PRECONDITION_FAILED",
     "PRECONDITION_REQUIRED",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3245,6 +3355,8 @@ export type KnowledgeEntryReindexErrorCode =
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesReindex = {
@@ -3277,6 +3389,8 @@ export const knowledgeEntriesReindex = {
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3311,6 +3425,8 @@ export type KnowledgeEntrySearchErrorCode =
   | "FORBIDDEN"
   | "IMPERSONATION_NOT_ALLOWED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesSearch = {
@@ -3338,6 +3454,8 @@ export const knowledgeEntriesSearch = {
     "FORBIDDEN",
     "IMPERSONATION_NOT_ALLOWED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3362,6 +3480,8 @@ export type KnowledgeEntryUnpublishErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesUnpublish = {
@@ -3390,6 +3510,8 @@ export const knowledgeEntriesUnpublish = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3420,6 +3542,8 @@ export type KnowledgeEntryUpdateErrorCode =
   | "NOT_FOUND"
   | "PRECONDITION_FAILED"
   | "PRECONDITION_REQUIRED"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntriesUpdate = {
@@ -3449,6 +3573,8 @@ export const knowledgeEntriesUpdate = {
     "NOT_FOUND",
     "PRECONDITION_FAILED",
     "PRECONDITION_REQUIRED",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3470,6 +3596,7 @@ export type KnowledgeEntryRevisionGetErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntryRevisionsGet = {
@@ -3495,6 +3622,7 @@ export const knowledgeEntryRevisionsGet = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3547,6 +3675,7 @@ export type KnowledgeEntryRevisionListErrorCode =
   | "NOT_FOUND"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntryRevisionsList = {
@@ -3598,6 +3727,7 @@ export const knowledgeEntryRevisionsList = {
     "NOT_FOUND",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3627,6 +3757,8 @@ export type KnowledgeEntryRevisionRestoreErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeEntryRevisionsRestore = {
@@ -3654,6 +3786,8 @@ export const knowledgeEntryRevisionsRestore = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3673,6 +3807,7 @@ export type KnowledgeIndexSummaryGetErrorCode =
   | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeIndexGet = {
@@ -3695,6 +3830,7 @@ export const knowledgeIndexGet = {
     "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3715,6 +3851,7 @@ export type KnowledgePublicationReceiptGetErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgePublicationsGet = {
@@ -3739,6 +3876,7 @@ export const knowledgePublicationsGet = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3791,6 +3929,7 @@ export type KnowledgePublicationReceiptListErrorCode =
   | "NOT_FOUND"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgePublicationsList = {
@@ -3842,6 +3981,7 @@ export const knowledgePublicationsList = {
     "NOT_FOUND",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3867,6 +4007,8 @@ export type KnowledgeTopicCreateErrorCode =
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeTopicsCreate = {
@@ -3892,6 +4034,8 @@ export const knowledgeTopicsCreate = {
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3909,6 +4053,8 @@ export type KnowledgeTopicDeleteErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeTopicsDelete = {
@@ -3934,6 +4080,8 @@ export const knowledgeTopicsDelete = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -3948,6 +4096,7 @@ export type KnowledgeTopicGetErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeTopicsGet = {
@@ -3970,6 +4119,7 @@ export const knowledgeTopicsGet = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -4016,6 +4166,7 @@ export type KnowledgeTopicListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeTopicsList = {
@@ -4064,6 +4215,7 @@ export const knowledgeTopicsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -4081,6 +4233,8 @@ export type KnowledgeTopicUpdateErrorCode =
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
+  | "RATE_LIMITED"
+  | "SCOPE_ERASED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const knowledgeTopicsUpdate = {
@@ -4105,6 +4259,8 @@ export const knowledgeTopicsUpdate = {
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
+    "RATE_LIMITED",
+    "SCOPE_ERASED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],

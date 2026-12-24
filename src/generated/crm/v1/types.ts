@@ -96,13 +96,13 @@ export interface BatchCreateContactTagItem {
 }
 
 /**
- * BatchRejectedDetails are the details of BATCH_REJECTED.
+ * Details of the BATCH_REJECTED error.
  */
 export interface BatchRejectedDetails {
   /**
-   * Complete is true when errors lists every item the owner found failing,
-   * false when the list is partial (a write-time failure or the size
-   * budget). Every index not listed is uncommitted with validity unknown.
+   * True when errors lists every item found failing, false when the list is
+   * partial. No item was written; whether an unlisted item is valid is then
+   * unknown.
    */
   complete: boolean;
 }
@@ -161,6 +161,36 @@ export interface BooleanValueOutput {
   value: boolean;
 }
 
+/**
+ * The finding CRM_CONTACT_MERGE_NEW_OUTLETS. Never localized; clients render copy from code and details.
+ */
+export interface CRMContactMergeNewOutletsFinding {
+  code: "CRM_CONTACT_MERGE_NEW_OUTLETS";
+  details: ContactMergeFindingDetails;
+  enforcement: FindingEnforcement;
+  /**
+   * Opaque identity of the finding as evaluated; a caller allowed to confirm echoes it with code.
+   */
+  fingerprint: string;
+  governed_by?: FindingGovernedBy;
+  subject: ContactMergeSubject;
+}
+
+/**
+ * The finding CRM_CONTACT_MERGE_VALUES_DROPPED. Never localized; clients render copy from code and details.
+ */
+export interface CRMContactMergeValuesDroppedFinding {
+  code: "CRM_CONTACT_MERGE_VALUES_DROPPED";
+  details: ContactMergeFindingDetails;
+  enforcement: FindingEnforcement;
+  /**
+   * Opaque identity of the finding as evaluated; a caller allowed to confirm echoes it with code.
+   */
+  fingerprint: string;
+  governed_by?: FindingGovernedBy;
+  subject: ContactMergeSubject;
+}
+
 export type CRMEvent = ContactCreated | ContactDeleted | ContactMergedEvent | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated;
 
 /**
@@ -178,19 +208,19 @@ export interface ChoiceOptionLabel {
 }
 
 /**
- * ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
+ * Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.
  */
 export interface ClientUpgradeRequiredDetails {
   /**
-   * Client is the user-agent product name, e.g. "gatherdeal-cli".
+   * Product name from the user agent, for example "gatherdeal-cli".
    */
   client: string;
   /**
-   * CurrentVersion is the version the request presented.
+   * Version the request presented.
    */
   current_version: string;
   /**
-   * MinVersion is the minimum accepted version (SemVer).
+   * Minimum accepted version (SemVer).
    */
   min_version: string;
 }
@@ -475,6 +505,73 @@ export type ContactKind = "company" | "personal" | (string & {});
  */
 export type ContactKindParam = "company" | "personal";
 
+/**
+ * ContactLinkConflict is an account without a contact that waits for staff.
+ */
+export interface ContactLinkConflict {
+  /**
+   * Why the account has no contact.
+   */
+  cause: ContactLinkConflictCause;
+  /**
+   * Contact that holds the phone's history now, after any merge; absent when
+   * no contact holds the number.
+   */
+  contact_id?: string;
+  /**
+   * When the account was left without the contact.
+   */
+  create_at: string;
+  /**
+   * Whether that contact belongs to an account now.
+   */
+  has_owner: boolean;
+  /**
+   * Link conflict identifier.
+   */
+  id: string;
+  /**
+   * Whether that contact was deleted: same_person then needs
+   * target_contact_id, which only an unlinked conflict takes.
+   */
+  is_contact_deleted: boolean;
+  /**
+   * Whether the new account had that contact, or one merged into it, before.
+   */
+  is_former_contact: boolean;
+  /**
+   * Whether the account's phone is on a contact of another account now.
+   */
+  is_phone_on_other_account: boolean;
+  /**
+   * Revision of that contact's account link.
+   */
+  link_revision: number;
+  /**
+   * Name of the account.
+   */
+  name: string;
+  /**
+   * Phone of the account.
+   */
+  phone?: string;
+  /**
+   * Account without a contact.
+   */
+  user_id: string;
+}
+
+/**
+ * ContactLinkConflictCause is why an account has no contact.
+ */
+export type ContactLinkConflictCause = "further_phone" | "linked_before" | "no_head_office" | "no_phone" | "phone_occupied" | "unlinked" | (string & {});
+
+/**
+ * ContactLinkResolution is what staff decided about the person behind the new
+ * account.
+ */
+export type ContactLinkResolution = "different_person" | "same_person";
+
 export interface ContactLog {
   /**
    * Identifier of the contact the note belongs to.
@@ -504,13 +601,33 @@ export interface ContactLog {
 
 export interface ContactMerge {
   /**
-   * Instant when local work and all acknowledgements completed.
+   * Instant when every participant had finished.
    */
   completed_at?: string;
+  /**
+   * Names of the values that were not kept.
+   */
+  dropped_values: ContactMergeDroppedValue[];
+  /**
+   * Further values that were not kept, whose names need crm.sensitive_field.read.
+   */
+  dropped_values_hidden?: number;
   /**
    * Record identifier.
    */
   id: string;
+  /**
+   * Operator who acted as the requesting user.
+   */
+  impersonator_user_id?: string;
+  /**
+   * Records found on the merged contact after the merge.
+   */
+  late_check: ContactMergeLateCheck;
+  /**
+   * Merged contact as it is now.
+   */
+  loser: ContactMergeContact;
   /**
    * Identifier of the merged contact.
    */
@@ -520,17 +637,125 @@ export interface ContactMerge {
    */
   participants: ContactMergeParticipant[];
   /**
-   * Identifier of the requesting user.
+   * How the requester knew both are the same person.
+   */
+  reason?: string;
+  /**
+   * Identifier of the requesting user, or of the organization key.
    */
   requested_by_id: string;
+  /**
+   * Who that is.
+   */
+  requester: ContactMergeRequester;
   /**
    * Current processing state.
    */
   status: ContactMergeStatus;
   /**
+   * Surviving contact as it is now.
+   */
+  survivor: ContactMergeContact;
+  /**
    * Identifier of the surviving contact.
    */
   survivor_id: string;
+}
+
+/**
+ * ContactMergeArea names who holds records of a contact.
+ */
+export type ContactMergeArea = "agentic" | "appointment" | "billing" | "crm" | "marketing" | "messaging" | (string & {});
+
+export interface ContactMergeAttributeConflictDetails {
+  /**
+   * Names of the custom attributes; no values.
+   */
+  attributes: string[];
+}
+
+/**
+ * ContactMergeContact shows one contact of a merge as it is stored now.
+ */
+export interface ContactMergeContact {
+  /**
+   * The contact was deleted with its data.
+   */
+  is_erased?: boolean;
+  /**
+   * The caller may not see this contact.
+   */
+  is_restricted?: boolean;
+  /**
+   * Current name; absent when the contact is restricted or erased.
+   */
+  name?: string;
+}
+
+/**
+ * ContactMergeContactDetails names the contact a merge refusal is about.
+ */
+export interface ContactMergeContactDetails {
+  /**
+   * Contact of the request that is the reason.
+   */
+  contact_id: string;
+}
+
+/**
+ * ContactMergeDroppedValue names a value a merge does not keep, never the value.
+ */
+export interface ContactMergeDroppedValue {
+  /**
+   * The other contact, for a value that points to one the caller may see.
+   */
+  contact_id?: string;
+  /**
+   * How many of them go; absent for a single value.
+   */
+  count?: number;
+  /**
+   * Custom field classified sensitive; only callers who may read it get its name.
+   */
+  is_sensitive?: boolean;
+  /**
+   * Where the value is kept.
+   */
+  kind: ContactMergeValueKind;
+  /**
+   * Property name, custom field key, identifier type or relation.
+   */
+  name: string;
+}
+
+/**
+ * ContactMergeFindingDetails is what a merge finding shows; its code decides
+ * which list is set.
+ */
+export interface ContactMergeFindingDetails {
+  /**
+   * Sensitive custom fields that both contacts hold, equal or not, for a caller without crm.sensitive_field.read.
+   */
+  hidden_count?: number;
+  /**
+   * Outlets that will newly see the surviving contact, with CRM_CONTACT_MERGE_NEW_OUTLETS.
+   */
+  outlet_ids?: string[];
+  /**
+   * Values that are not kept, with CRM_CONTACT_MERGE_VALUES_DROPPED.
+   */
+  values?: ContactMergeDroppedValue[];
+}
+
+export interface ContactMergeHoldingDetails {
+  /**
+   * How many the contact to merge holds there.
+   */
+  count: number;
+  /**
+   * Who holds the records or value; crm is this service.
+   */
+  service: ContactMergeArea;
 }
 
 export interface ContactMergeIdentifierConflictDetails {
@@ -539,6 +764,53 @@ export interface ContactMergeIdentifierConflictDetails {
    */
   types: ContactIdentifierType[];
 }
+
+/**
+ * ContactMergeLateCheck tells staff whether records reached the merged contact
+ * after the gate looked. It is information, not a safety mechanism.
+ */
+export interface ContactMergeLateCheck {
+  /**
+   * Instant of the last check.
+   */
+  checked_at?: string;
+  /**
+   * Instant of the one automatic check that is still to run.
+   */
+  due_at?: string;
+  /**
+   * Operator who acted as that user.
+   */
+  impersonator_user_id?: string;
+  /**
+   * Who asked for the last check; absent when it was the automatic one.
+   */
+  requested_by_id?: string;
+  /**
+   * Outcome per asked service; empty before the first check.
+   */
+  services: ContactMergeLateCheckService[];
+}
+
+export interface ContactMergeLateCheckService {
+  /**
+   * Records that stay on the merged contact.
+   */
+  count: number;
+  /**
+   * Service that was asked.
+   */
+  service: ContactMergeService;
+  /**
+   * Outcome for this service.
+   */
+  status: ContactMergeLateCheckStatus;
+}
+
+/**
+ * ContactMergeLateCheckStatus is what the late check found in one service.
+ */
+export type ContactMergeLateCheckStatus = "clear" | "needs_attention" | "not_checked" | (string & {});
 
 export interface ContactMergeParticipant {
   /**
@@ -578,9 +850,54 @@ export type ContactMergeParticipantReason = "fenced" | "job_exhausted" | "pendin
 
 export type ContactMergeParticipantStatus = "accepted" | "applied" | "failed" | "pending" | "rejected" | (string & {});
 
+/**
+ * ContactMergeRequester is who asked for a merge.
+ */
+export interface ContactMergeRequester {
+  /**
+   * User or organization key; absent when an old merge does not tell.
+   */
+  kind?: ContactMergeRequesterKind;
+  /**
+   * Name of the user, or of the key at that time.
+   */
+  name?: string;
+}
+
+/**
+ * ContactMergeRequesterKind is who asked for a merge.
+ */
+export type ContactMergeRequesterKind = "organization_key" | "user" | (string & {});
+
 export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "ecommerce" | "marketing" | "messaging" | "pos" | (string & {});
 
 export type ContactMergeStatus = "blocked" | "completed" | "pending" | (string & {});
+
+/**
+ * ContactMergeSubject is the ordered pair a merge finding is about.
+ */
+export interface ContactMergeSubject {
+  /**
+   * Contact to merge away.
+   */
+  loser_id: string;
+  /**
+   * Contact to keep.
+   */
+  survivor_id: string;
+}
+
+export interface ContactMergeUnavailableDetails {
+  /**
+   * Service that did not answer or did not report a needed count.
+   */
+  service: ContactMergeArea;
+}
+
+/**
+ * ContactMergeValueKind names where a value is kept on a contact.
+ */
+export type ContactMergeValueKind = "company" | "customer_share" | "field" | "identifier" | "profile" | "relationship" | "statement_link" | (string & {});
 
 /**
  * ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
@@ -992,6 +1309,37 @@ export interface ContactCapabilities {
   id: string;
 }
 
+export interface ConvertLeadParam {
+  /**
+   * Deal amount.
+   */
+  amount?: string;
+  /**
+   * Expected close date (YYYY-MM-DD).
+   */
+  close_date?: string;
+  /**
+   * ISO 4217 code. Defaults to the organization currency.
+   */
+  currency?: CurrencyParam | null;
+  /**
+   * Deal name.
+   */
+  name: string;
+  /**
+   * Outlet staff. Defaults to the lead owner, then the caller.
+   */
+  owner_id?: string;
+  /**
+   * Destination pipeline.
+   */
+  pipeline_id: string;
+  /**
+   * Stage in that pipeline.
+   */
+  stage_id: string;
+}
+
 /**
  * Supply `person` or `company` to set profile details for the matching
  * `kind`. Omitting profile details creates an empty profile.
@@ -1007,7 +1355,7 @@ export interface CreateContactParam {
    */
   fields?: Record<string, BooleanValue | DateValue | DecimalValue | EmailValue | IntegerValue | MultiChoiceValue | PhoneValue | SingleChoiceValue | TextValue> | null;
   /**
-   * Sensitive identifiers by type. Needs crm.sensitive_field.write.
+   * Sensitive identifiers by type. Needs crm.contact_identifier.write.
    */
   identifiers?: IdentifierParam | null;
   /**
@@ -1047,9 +1395,14 @@ export interface CreateContactLogParam {
   content: string;
 }
 
-export interface CreateContactMergeParam {
+/**
+ * A finding of createContactMerge, discriminated by code: one of CRM_CONTACT_MERGE_NEW_OUTLETS, CRM_CONTACT_MERGE_VALUES_DROPPED.
+ */
+export type CreateContactMergeFinding = CRMContactMergeNewOutletsFinding | CRMContactMergeValuesDroppedFinding;
+
+export interface CreateContactMergeRequest {
   /**
-   * CandidateID is the open duplicate candidate under review. Staff send it with PreviewVersion.
+   * CandidateID is the open duplicate candidate under review, if there is one. It is the one the preview named.
    */
   candidate_id?: string;
   /**
@@ -1063,9 +1416,13 @@ export interface CreateContactMergeParam {
    */
   loser_id: string;
   /**
-   * PreviewVersion is the version a merge preview of this pair returned; a local change since then answers 409.
+   * PreviewVersion is the version a merge preview of this pair returned, required for staff; a local change since then answers 409.
    */
   preview_version?: string;
+  /**
+   * How the requester knows that both are the same person, at most 500 characters. Staff must send it.
+   */
+  reason?: string;
   /**
    * Additional authorized outlets from the losing contact.
    */
@@ -1139,6 +1496,25 @@ export interface CreateFieldDefinitionParam {
    * Value constraints.
    */
   spec: BooleanFieldSpec | DateFieldSpec | DecimalFieldSpec | EmailFieldSpec | IntegerFieldSpec | MultiChoiceFieldSpec | PhoneFieldSpec | SingleChoiceFieldSpec | TextFieldSpec;
+}
+
+export interface CreateLeadContact {
+  /**
+   * Optional email.
+   */
+  email?: string;
+  /**
+   * Tenant-defined contact fields.
+   */
+  fields?: Record<string, BooleanValue | DateValue | DecimalValue | EmailValue | IntegerValue | MultiChoiceValue | PhoneValue | SingleChoiceValue | TextValue> | null;
+  /**
+   * Person's name.
+   */
+  name: string;
+  /**
+   * Optional unverified phone.
+   */
+  phone?: string | null;
 }
 
 /**
@@ -1238,12 +1614,12 @@ export interface CreateTaskParam {
 }
 
 /**
- * Currency represents an ISO 4217 currency code.
+ * ISO 4217 currency code.
  */
 export type Currency = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL" | (string & {});
 
 /**
- * Currency represents an ISO 4217 currency code.
+ * ISO 4217 currency code.
  */
 export type CurrencyParam = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL";
 
@@ -1271,6 +1647,9 @@ export interface DateFieldSpecOutput {
   min?: string;
 }
 
+/**
+ * A calendar date written as YYYY-MM-DD.
+ */
 export interface DateValue {
   kind: "date";
   /**
@@ -1279,6 +1658,9 @@ export interface DateValue {
   value: string;
 }
 
+/**
+ * A calendar date written as YYYY-MM-DD.
+ */
 export interface DateValueOutput {
   kind: "date";
   /**
@@ -1326,6 +1708,10 @@ export interface Deal {
    * it.
    */
   revision: string;
+  /**
+   * Source lead, when readable.
+   */
+  source_lead_id?: string;
   /**
    * Current stage reference within the pipeline.
    */
@@ -1379,6 +1765,10 @@ export interface DealSummary {
    * it.
    */
   revision: string;
+  /**
+   * Source lead, when readable.
+   */
+  source_lead_id?: string;
   /**
    * Current stage reference within the pipeline.
    */
@@ -1499,7 +1889,9 @@ export interface DecimalFieldSpecOutput {
 }
 
 /**
- * DecimalValue holds a decimal in its submitted scale.
+ * A decimal number written as text, for example "12.50", without a trailing point.
+ * A minus sign is allowed and leading zeros are not: "-5" and "12.50" are valid,
+ * "012" and "12." are not. The number of fractional digits is preserved.
  */
 export interface DecimalValue {
   kind: "decimal";
@@ -1510,7 +1902,9 @@ export interface DecimalValue {
 }
 
 /**
- * DecimalValue holds a decimal in its submitted scale.
+ * A decimal number written as text, for example "12.50", without a trailing point.
+ * A minus sign is allowed and leading zeros are not: "-5" and "12.50" are valid,
+ * "012" and "12." are not. The number of fractional digits is preserved.
  */
 export interface DecimalValueOutput {
   kind: "decimal";
@@ -1521,41 +1915,37 @@ export interface DecimalValueOutput {
 }
 
 /**
- * DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
+ * Details of a delegated access refusal.
  */
 export interface DelegatedAccessDeniedDetails {
   /**
-   * MissingPermissions lists the permission keys the access lacks (reason
-   * missing_permissions).
+   * Permission keys the delegated access lacks; set with reason
+   * missing_permissions.
    */
   missing_permissions?: string[];
   reason: DelegatedAccessDenyReason;
 }
 
 /**
- * DelegatedAccessDenyReason names why the delegated-access gate refused a
- * request. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of
- * the 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION).
+ * Why a request made with delegated access was refused.
  */
 export type DelegatedAccessDenyReason = "audience_mismatch" | "credential_location" | "effect_not_allowed" | "expansion_not_allowed" | "feature_not_entitled" | "filter_not_allowed" | "impersonation_not_allowed" | "kind_not_allowed" | "missing_permissions" | "organization_key_not_admitted" | "organization_mismatch" | "outlet_not_allowed" | "principal_inactive" | "route_not_allowed" | "target_mismatch" | (string & {});
 
 /**
- * DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.
+ * Details of the DELEGATED_ACCESS_INACTIVE error.
  */
 export interface DelegatedAccessInactiveDetails {
   reason: DelegatedAccessInactiveReason;
 }
 
 /**
- * DelegatedAccessInactiveReason names why the server reports a delegated
- * credential inactive.
+ * Why a delegated access credential is no longer active.
  */
 export type DelegatedAccessInactiveReason = "expired" | "idle" | "revoked" | (string & {});
 
 /**
- * DelegatedAccessUnsupportedDetails are the details of
- * DELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum
- * delegated_access_contract_version the server requires.
+ * Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a
+ * delegated access version.
  */
 export interface DelegatedAccessUnsupportedDetails {
   contract_version: number;
@@ -1726,6 +2116,29 @@ export interface FieldSchema {
 }
 
 /**
+ * The policy outcome of the finding: block refuses the request, confirm refuses it until a permitted caller confirms, notify never refuses.
+ */
+export type FindingEnforcement = "block" | "confirm" | "notify" | (string & {});
+
+/**
+ * The setting a finding's rule comes from; present only for callers allowed to read it.
+ */
+export interface FindingGovernedBy {
+  /**
+   * The scope whose value applied.
+   */
+  effective_scope: string;
+  /**
+   * The scope's identifier; absent for the default layer.
+   */
+  scope_id?: string;
+  /**
+   * The setting the rule comes from.
+   */
+  setting: string;
+}
+
+/**
  * Group combines `rules` and nested `groups` using `conjunction` (`AND` or
  * `OR`). Set `negated` to true to reverse the result of the whole group.
  *
@@ -1761,7 +2174,7 @@ export interface GroupParam {
 
 /**
  * IdentifierInput holds the sensitive identifiers to set on create. Needs
- * crm.sensitive_field.write; responses never carry the values.
+ * crm.contact_identifier.write; responses never carry the values.
  */
 export interface IdentifierParam {
   /**
@@ -1777,7 +2190,7 @@ export interface IdentifierParam {
    */
   my_nric?: string | null;
   /**
-   * Passport number, as COUNTRY:NUMBER.
+   * Passport number, or COUNTRY:NUMBER when the issuing country is known.
    */
   my_passport?: string | null;
 }
@@ -1800,7 +2213,7 @@ export interface IdentifierPatchParam {
    */
   my_nric?: string | null;
   /**
-   * Passport number, as COUNTRY:NUMBER.
+   * Passport number, or COUNTRY:NUMBER when the issuing country is known.
    */
   my_passport?: string | null;
 }
@@ -1892,54 +2305,293 @@ export interface KeyedAcknowledgment {
 
 export type Language = string;
 
-export interface LeadCapture {
+export interface Lead {
   /**
-   * Time CRM recorded the submission.
+   * Same visibility as contact_id.
+   */
+  contact?: LeadContactRef;
+  /**
+   * Set only if the caller sees the contact here.
+   */
+  contact_id?: string;
+  /**
+   * Time CRM recorded the lead.
    */
   create_at: string;
   /**
-   * Capture identifier for manual linking.
+   * Converted deal, when readable.
+   */
+  deal_id?: string;
+  /**
+   * Lead identifier.
    */
   id: string;
   /**
-   * Mapping approved for the submitted revision.
+   * Why staff marked this lead invalid, if recorded.
    */
-  mapping_id: string;
+  invalid_reason?: LeadInvalidReason;
   /**
-   * Mapping version used at submission.
+   * New, and unowned or over 24h old.
    */
-  mapping_version: number;
+  is_attention_needed: boolean;
   /**
-   * Masked email while review data is retained.
-   */
-  masked_email?: string;
-  /**
-   * Masked phone while review data is retained.
-   */
-  masked_phone?: string;
-  /**
-   * Outlet that owns this capture.
+   * Outlet that owns the lead.
    */
   outlet_id: string;
   /**
-   * Why this submission needs review.
+   * Staff member who works the lead.
    */
-  reason?: LeadCaptureReviewReason;
+  owner_id?: string;
   /**
-   * Form response identifier.
+   * Held submitted, else contact's primary.
    */
-  response_id: string;
+  phone?: string;
   /**
-   * Current capture state.
+   * Whether the lead has a contact.
    */
-  state: LeadCaptureState;
+  resolution: LeadResolution;
+  /**
+   * Form of a form response.
+   */
+  source_definition_id?: string;
+  /**
+   * Source record, such as the form response.
+   */
+  source_id: string;
+  /**
+   * Kind of source that produced the lead.
+   */
+  source_kind: LeadSourceKind;
+  /**
+   * Form revision of a form response.
+   */
+  source_revision_id?: string;
+  /**
+   * Form title at submission.
+   */
+  source_title?: string;
+  /**
+   * Work status.
+   */
+  status: LeadStatus;
+  /**
+   * Time of the submission.
+   */
+  submitted_at: string;
+  /**
+   * Submitted name while held.
+   */
+  submitted_name?: string;
+  /**
+   * Why it has no contact.
+   */
+  unresolved_reason?: LeadUnresolvedReason;
+  /**
+   * Time the lead last changed.
+   */
+  update_at: string;
+  /**
+   * Campaign values of the submission.
+   */
+  utm?: LeadUTM;
 }
 
-export type LeadCaptureReviewReason = "cross_outlet_holder" | "email_only" | "no_phone" | "task_invalid" | (string & {});
+export interface LeadAlreadyOwnedDetails {
+  /**
+   * Current owner of the lead.
+   */
+  owner_id: string;
+}
 
-export type LeadCaptureState = "created" | "linked" | "needs_review" | "resolved" | (string & {});
+/**
+ * LeadContact is what the visitor submitted. It is unverified.
+ */
+export interface LeadContact {
+  /**
+   * Submitted email address.
+   */
+  email?: string;
+  /**
+   * Submitted name.
+   */
+  name?: string;
+  /**
+   * Submitted phone number.
+   */
+  phone?: string;
+}
 
-export type LeadCaptureStateParam = "created" | "linked" | "needs_review" | "resolved";
+export interface LeadContactRef {
+  /**
+   * Contact identifier.
+   */
+  id: string;
+  /**
+   * Contact's current name.
+   */
+  name: string;
+}
+
+export interface LeadDetail {
+  /**
+   * Same visibility as contact_id.
+   */
+  contact?: LeadContactRef;
+  /**
+   * Set only if the caller sees the contact here.
+   */
+  contact_id?: string;
+  /**
+   * Time CRM recorded the lead.
+   */
+  create_at: string;
+  /**
+   * Converted deal, when readable.
+   */
+  deal_id?: string;
+  /**
+   * Lead identifier.
+   */
+  id: string;
+  /**
+   * Why staff marked this lead invalid, if recorded.
+   */
+  invalid_reason?: LeadInvalidReason;
+  /**
+   * New, and unowned or over 24h old.
+   */
+  is_attention_needed: boolean;
+  /**
+   * Outlet that owns the lead.
+   */
+  outlet_id: string;
+  /**
+   * Staff member who works the lead.
+   */
+  owner_id?: string;
+  /**
+   * Held submitted, else contact's primary.
+   */
+  phone?: string;
+  /**
+   * Whether the lead has a contact.
+   */
+  resolution: LeadResolution;
+  /**
+   * Form of a form response.
+   */
+  source_definition_id?: string;
+  /**
+   * Source record, such as the form response.
+   */
+  source_id: string;
+  /**
+   * Kind of source that produced the lead.
+   */
+  source_kind: LeadSourceKind;
+  /**
+   * Form revision of a form response.
+   */
+  source_revision_id?: string;
+  /**
+   * Form title at submission.
+   */
+  source_title?: string;
+  /**
+   * Work status.
+   */
+  status: LeadStatus;
+  /**
+   * Time of the submission.
+   */
+  submitted_at: string;
+  /**
+   * Submitted details while held.
+   */
+  submitted_contact?: LeadContact;
+  /**
+   * Submitted name while held.
+   */
+  submitted_name?: string;
+  /**
+   * Why it has no contact.
+   */
+  unresolved_reason?: LeadUnresolvedReason;
+  /**
+   * Time the lead last changed.
+   */
+  update_at: string;
+  /**
+   * Campaign values of the submission.
+   */
+  utm?: LeadUTM;
+}
+
+export type LeadInvalidReason = "duplicate" | "not_interested" | "other" | "spam" | "unreachable" | (string & {});
+
+export type LeadInvalidReasonParam = "duplicate" | "not_interested" | "other" | "spam" | "unreachable";
+
+/**
+ * LeadResolution is the contact state of a lead, apart from its sales status.
+ */
+export type LeadResolution = "created" | "linked" | "unresolved" | (string & {});
+
+/**
+ * LeadResolution is the contact state of a lead, apart from its sales status.
+ */
+export type LeadResolutionParam = "created" | "linked" | "unresolved";
+
+export type LeadSourceKind = "form_response" | (string & {});
+
+export type LeadStatus = "contacted" | "invalid" | "new" | "qualified" | (string & {});
+
+export type LeadStatusParam = "contacted" | "invalid" | "new" | "qualified";
+
+export interface LeadTransitionInvalidDetails {
+  /**
+   * Current status.
+   */
+  from: LeadStatus;
+  /**
+   * Requested status.
+   */
+  to: LeadStatus;
+}
+
+/**
+ * LeadUTM is the campaign of the submission. It never goes into diagnostics.
+ */
+export interface LeadUTM {
+  /**
+   * Campaign name.
+   */
+  utm_campaign?: string;
+  /**
+   * Campaign content.
+   */
+  utm_content?: string;
+  /**
+   * Campaign medium.
+   */
+  utm_medium?: string;
+  /**
+   * Campaign source.
+   */
+  utm_source?: string;
+  /**
+   * Campaign term.
+   */
+  utm_term?: string;
+}
+
+export type LeadUnresolvedReason = "auto_create_limit" | "contact_deleted" | "cross_outlet_holder" | "email_only" | "no_contact_details" | (string & {});
+
+export interface LinkLeadContact {
+  /**
+   * Existing contact at this outlet.
+   */
+  contact_id: string;
+}
 
 export interface MultiChoiceFieldSpec {
   kind: "multi_choice";
@@ -1974,8 +2626,7 @@ export interface MultiChoiceFieldSpecOutput {
 }
 
 /**
- * MultiChoiceValue is an unordered selection. An explicit empty selection uses
- * a non-nil empty slice, which encodes as [].
+ * Order does not matter. Send an empty array for no selections.
  */
 export interface MultiChoiceValue {
   kind: "multi_choice";
@@ -1986,8 +2637,7 @@ export interface MultiChoiceValue {
 }
 
 /**
- * MultiChoiceValue is an unordered selection. An explicit empty selection uses
- * a non-nil empty slice, which encodes as [].
+ * Order does not matter. Send an empty array for no selections.
  */
 export interface MultiChoiceValueOutput {
   kind: "multi_choice";
@@ -2008,30 +2658,31 @@ export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "E
 export type OperatorParam = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
- * PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
+ * Details of the PAGINATION_CURSOR_INVALID error.
  */
 export interface PaginationCursorInvalidDetails {
   reason: PaginationCursorReason;
 }
 
 /**
- * PaginationCursorReason refines PAGINATION_CURSOR_INVALID.
+ * Why the pagination cursor was refused.
  */
 export type PaginationCursorReason = "malformed" | "query_mismatch" | "sort_mismatch" | "version" | (string & {});
 
 /**
- * PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.
+ * Details of the PAGINATION_PARAMS_INVALID error.
  */
 export interface PaginationParamsInvalidDetails {
   /**
-   * MaxOffset is the offset cap, set with reason offset_too_large.
+   * Largest number of rows a page request may skip; set with reason
+   * offset_too_large.
    */
   max_offset?: number;
   reason: PaginationParamsReason;
 }
 
 /**
- * PaginationParamsReason refines PAGINATION_PARAMS_INVALID.
+ * Why the pagination parameters were refused.
  */
 export type PaginationParamsReason = "offset_too_large" | "selector_conflict" | "sort_not_seekable" | "sort_unknown" | "total_invalid" | (string & {});
 
@@ -2052,7 +2703,7 @@ export interface PartialUpdateContactByIDParam {
   /**
    * Sensitive identifiers as a JSON Merge Patch: a value sets its type, a
    * member null clears that type, and null clears every type. Needs
-   * crm.sensitive_field.write.
+   * crm.contact_identifier.write.
    */
   identifiers?: IdentifierPatchParam | null;
   /**
@@ -2124,17 +2775,25 @@ export interface PatchOpReplace {
 export type PersonGender = "female" | "male" | "non_binary" | "other" | "prefer_not_to_say" | (string & {});
 
 export interface PhoneFieldSpec {
+  /**
+   * MY or SG. Omit to require international input.
+   */
+  default_region?: string;
   kind: "phone";
 }
 
 export interface PhoneFieldSpecOutput {
+  /**
+   * MY or SG. Omit to require international input.
+   */
+  default_region?: string;
   kind: "phone";
 }
 
 export interface PhoneValue {
   kind: "phone";
   /**
-   * The phone number with its calling code.
+   * The phone number. Include the calling code unless the question has a default region.
    */
   value: string;
 }
@@ -2142,7 +2801,7 @@ export interface PhoneValue {
 export interface PhoneValueOutput {
   kind: "phone";
   /**
-   * The phone number with its calling code.
+   * The phone number. Include the calling code unless the question has a default region.
    */
   value: string;
 }
@@ -2199,6 +2858,47 @@ export type Quantifier = "EVERY" | "NONE" | "SOME" | (string & {});
  */
 export type QuantifierParam = "EVERY" | "NONE" | "SOME";
 
+/**
+ * What one request to an operation costs against the per-minute API rate limit,
+ * in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+ * its class and points in x-gd-rate. When a request is refused with
+ * RATE_LIMITED, wait for retry_after_ms before retrying.
+ */
+export type RateClass = "batch" | "heavy" | "read" | "send" | "write" | (string & {});
+
+/**
+ * The per-minute limit a request counts against. sold: your organization's API
+ * allowance (your own if you have no organization), counted in points. web:
+ * your use of the GatherDeal web apps, counted as one per request.
+ */
+export type RateLimitBudget = "sold" | "web" | (string & {});
+
+/**
+ * The API rate limit that refused the request. The refused request changed
+ * nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+ * from any other limit has no details.
+ */
+export interface RateLimitedDetails {
+  /**
+   * The limit that was exceeded.
+   */
+  budget?: RateLimitBudget;
+  /**
+   * The class of the refused operation.
+   */
+  class?: RateClass;
+  /**
+   * What the refused request costs, in the same unit as limit: points for the
+   * sold budget, 1 request for the web budget.
+   */
+  cost?: number;
+  /**
+   * The most that can be used per minute: points for the sold budget,
+   * requests for the web budget.
+   */
+  limit?: number;
+}
+
 export interface RecordContactExternalEventParam {
   /**
    * Live CRM contact that the source event belongs to.
@@ -2230,6 +2930,41 @@ export interface ReferenceNotFoundDetails {
    * JSON pointer fragment locating the unavailable reference in the request body.
    */
   pointer?: string;
+}
+
+export interface ResolveContactLinkConflictParam {
+  /**
+   * Contact the list showed, if any.
+   */
+  contact_id?: string;
+  /**
+   * Its revision as the list showed it; 0 without contact.
+   */
+  link_revision: number;
+  /**
+   * Why; required for same_person.
+   */
+  reason?: string;
+  /**
+   * Whether the new account belongs to the person behind the contact.
+   */
+  resolution: ContactLinkResolution;
+  /**
+   * With same_person on an unlinked conflict: another contact, without an
+   * account, to link instead of contact_id.
+   */
+  target_contact_id?: string;
+}
+
+export interface ResolveLeadContactParam {
+  /**
+   * Create a person at the lead outlet.
+   */
+  create?: CreateLeadContact | null;
+  /**
+   * Link a readable contact. Supply exactly one of link and create.
+   */
+  link?: LinkLeadContact | null;
 }
 
 export interface ResolveOutletContactParam {
@@ -2799,9 +3534,17 @@ export interface TextValueOutput {
 }
 
 /**
- * TotalMode selects whether a list response counts its rows.
+ * Whether a list response counts the matching rows: exact counts them, none
+ * does not.
  */
 export type TotalMode = "exact" | "none";
+
+export interface UnlinkContactAccountParam {
+  /**
+   * Why the account is taken off.
+   */
+  reason: string;
+}
 
 export interface UpdateContactTagGroupParam {
   /**
@@ -2858,6 +3601,21 @@ export interface UpdateFieldDefinitionParam {
    * New label by locale.
    */
   label?: Record<string, string> | null;
+}
+
+export interface UpdateLeadParam {
+  /**
+   * Only for invalid leads. Null clears it; reopening clears it automatically.
+   */
+  invalid_reason?: LeadInvalidReasonParam | null;
+  /**
+   * Staff user at this outlet, or null to unassign.
+   */
+  owner_id?: string | null;
+  /**
+   * Next sales status.
+   */
+  status?: LeadStatusParam;
 }
 
 export interface UpdateSegmentParam {
