@@ -45,7 +45,7 @@ check(GatherDeal === NamedGatherDeal, "constructor exports");
 for (const name of ["createClient", "paginate", "operations", "problems", "service"]) {
   check(!(name in sdk), `unexpected root export ${name}`);
 }
-check(service.crm.name === "crm" && service.identity.name === "identity" && service.whatsapp.name === "whatsapp", "service metadata");
+check(service.appointment.name === "appointment" && service.crm.name === "crm" && service.identity.name === "identity" && service.whatsapp.name === "whatsapp", "service metadata");
 check(operations.identity.outlets.list.id === "identity.outlets.list", "operation tree");
 check(problems.identity.IDENTITY_OUTLET_NOT_FOUND.status === 404, "problem table");
 

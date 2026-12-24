@@ -20,6 +20,7 @@
   "types": "./dist/index.d.cts",
   "typesVersions": {
     "*": {
+      "appointment": ["./dist/appointment.d.cts"],
       "crm": ["./dist/crm.d.cts"],
       "identity": ["./dist/identity.d.cts"],
       "whatsapp": ["./dist/whatsapp.d.cts"],
@@ -39,6 +40,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./appointment": {
+      "import": {
+        "types": "./dist/appointment.d.ts",
+        "default": "./dist/appointment.js"
+      },
+      "require": {
+        "types": "./dist/appointment.d.cts",
+        "default": "./dist/appointment.cjs"
       }
     },
     "./crm": {
