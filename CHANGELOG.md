@@ -33,3 +33,9 @@
 - Retries are safer: only calls that are safe to repeat are retried, a problem
   marked `retryable: false` is not retried, and a retry never starts before the
   server's hint.
+- **Breaking:** if the server asks you to wait more than 10 seconds before
+  retrying, the error is now thrown at once. Before, the SDK waited up to 60
+  seconds.
+- **Breaking:** no retry starts more than 15 seconds after the first attempt,
+  whatever `maxRetries` says. With the default 60-second timeout, a call that
+  timed out is no longer retried.
