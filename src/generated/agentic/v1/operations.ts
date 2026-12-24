@@ -987,7 +987,7 @@ export const agentChangesetsPutInstruction = {
   body: "required",
   success: { status: 200, body: "json", required: ["id", "is_policy_check_pending_at_publication", "revision", "state", "status"] },
   result: { kind: "object" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -1062,7 +1062,7 @@ export const agentChangesetsPutKnowledgeEntry = {
   body: "required",
   success: { status: 200, body: "json", required: ["id", "revision", "state", "status"] },
   result: { kind: "object" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -1144,7 +1144,7 @@ export const agentChangesetsPutSkill = {
   body: "required",
   success: { status: 200, body: "json", required: ["id", "is_policy_check_pending_at_publication", "revision", "state", "status"] },
   result: { kind: "object" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -1209,7 +1209,7 @@ export const agentChangesetsRemoveItem = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: false,
   errors: [

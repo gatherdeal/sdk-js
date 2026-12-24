@@ -594,7 +594,7 @@ export type BookingPreviewCancelResponse = {
    */
   findings?: T.BookingFinding[];
   /**
-   * Display names of the ids in review.
+   * Display names of the ids in review, seat types included.
    */
   labels: T.ReviewLabel[];
   /**
@@ -676,7 +676,7 @@ export type BookingPreviewCreateResponse = {
    */
   findings?: T.BookingFinding[];
   /**
-   * Display names of the ids in review.
+   * Display names of the ids in review, seat types included.
    */
   labels: T.ReviewLabel[];
   /**
@@ -882,7 +882,7 @@ export type BookingPreviewRescheduleResponse = {
    */
   findings?: T.BookingFinding[];
   /**
-   * Display names of the ids in review.
+   * Display names of the ids in review, seat types included.
    */
   labels: T.ReviewLabel[];
   /**

@@ -46,25 +46,6 @@ export interface AcceptedLineOutput {
   unit_price: string;
 }
 
-export interface AcceptedPrice {
-  /**
-   * How the price is counted.
-   */
-  basis: PriceBasisParam;
-  /**
-   * Currency of the amounts, as an ISO 4217 code.
-   */
-  currency: CurrencyParam;
-  /**
-   * Unique by series_index + place_class_id + unit_price.
-   */
-  lines: AcceptedLine[];
-  /**
-   * Total of all lines, as a decimal string.
-   */
-  total: string;
-}
-
 export interface AcceptedPriceOutput {
   /**
    * How the price is counted.
@@ -82,13 +63,6 @@ export interface AcceptedPriceOutput {
    * Total of all lines, as a decimal string.
    */
   total: string;
-}
-
-export interface AcceptedTerms {
-  /**
-   * The agreed price.
-   */
-  price: AcceptedPrice;
 }
 
 export interface AcceptedTermsOutput {
@@ -978,7 +952,7 @@ export interface CreateBookingRequest {
   /**
    * The price shown.
    */
-  accepted_terms: AcceptedTerms;
+  accepted_terms: SentTerms;
   /**
    * CRM contact id of the customer who books.
    */
@@ -993,10 +967,11 @@ export interface CreateBookingRequest {
    */
   expected_review_digest?: string;
   /**
-   * True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if
-   * nobody does.
+   * True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in
+   * the web app; otherwise it is cancelled when the hold ends, and the customer may be told. With
+   * is_waitlist_accepted a full session puts the booking on the waitlist, and true is refused.
    */
-  is_confirmed_immediately?: boolean;
+  is_confirmed_immediately?: boolean | null;
   /**
    * True joins the waitlist when the session is full.
    */
@@ -1032,7 +1007,8 @@ export interface CreateBookingReview {
    */
   end_at: string;
   /**
-   * How long a pending booking is held, in seconds. Absent for other statuses.
+   * How long a pending booking is held, in seconds; the hold ends at the start of the appointment at the
+   * latest. Absent for other statuses.
    */
   hold_seconds?: number;
   /**
@@ -1084,7 +1060,8 @@ export interface CreateBookingReview {
    */
   start_at: string;
   /**
-   * Status the new booking gets.
+   * Status the new booking gets. A pending one is cancelled unless staff confirm it in the web app before
+   * its hold ends, and the customer may be told.
    */
   status: BookingStatus;
   /**
@@ -1102,7 +1079,7 @@ export interface CreateWriteInputs {
   /**
    * The price shown.
    */
-  accepted_terms: AcceptedTermsOutput;
+  accepted_terms: SentTermsOutput;
   /**
    * Ties the booking to the preview. A delegated login or an API key has to
    * send it.
@@ -1114,11 +1091,6 @@ export interface CreateWriteInputs {
  * ISO 4217 currency code.
  */
 export type Currency = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL" | (string & {});
-
-/**
- * ISO 4217 currency code.
- */
-export type CurrencyParam = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL";
 
 export type CustomerAction = "amend" | "book" | "cancel" | "reschedule" | (string & {});
 
@@ -1572,7 +1544,7 @@ export interface MoveWriteInputs {
   /**
    * The price shown. Only for a move the customer asked for.
    */
-  accepted_terms?: AcceptedTermsOutput;
+  accepted_terms?: SentTermsOutput;
   /**
    * Ties the move to the preview. A delegated login or an API key has to send
    * it.
@@ -1998,10 +1970,11 @@ export interface PreviewBookingParam {
    */
   destination: PrivateBookingDestination | ScheduledBookingDestination;
   /**
-   * True creates the booking as confirmed. Otherwise it is pending until staff confirm it, and lapses if
-   * nobody does.
+   * True, or left out, creates the booking as confirmed. False holds it as pending until staff confirm it in
+   * the web app; otherwise it is cancelled when the hold ends, and the customer may be told. With
+   * is_waitlist_accepted a full session puts the booking on the waitlist, and true is refused.
    */
-  is_confirmed_immediately?: boolean;
+  is_confirmed_immediately?: boolean | null;
   /**
    * True joins the waitlist when the session is full.
    */
@@ -2085,11 +2058,6 @@ export interface Price {
  * What a price is for: per_party (the whole booking) or per_place (each place).
  */
 export type PriceBasis = "per_party" | "per_place" | (string & {});
-
-/**
- * What a price is for: per_party (the whole booking) or per_place (each place).
- */
-export type PriceBasisParam = "per_party" | "per_place";
 
 export interface PrivateBookingDestination {
   /**
@@ -2181,7 +2149,7 @@ export interface RecordBookingWriteInputs {
   /**
    * The terms that the preview of this recording returned. The write is refused when they have changed.
    */
-  accepted_terms: AcceptedTermsOutput;
+  accepted_terms: SentTermsOutput;
 }
 
 /**
@@ -2193,7 +2161,7 @@ export interface RecordPastBookingRequest {
   /**
    * The terms that the preview of this recording returned. The write is refused when they have changed.
    */
-  accepted_terms: AcceptedTerms;
+  accepted_terms: SentTerms;
   /**
    * CRM contact id of the customer who booked.
    */
@@ -2280,7 +2248,7 @@ export interface RescheduleBookingRequest {
   /**
    * The price shown. Only for a move the customer asked for.
    */
-  accepted_terms?: AcceptedTerms | null;
+  accepted_terms?: SentTerms | null;
   /**
    * Session or free time to move to.
    */
@@ -2500,6 +2468,72 @@ export interface ScheduledBookingDestination {
    * For a move only: the places by class in the new session. Without it the classes stay.
    */
   places?: PlaceSelection[] | null;
+}
+
+/**
+ * The price in accepted_terms.
+ */
+export interface SentPrice {
+  /**
+   * Send back what the preview answered.
+   */
+  basis: string;
+  /**
+   * Send back what the preview answered.
+   */
+  currency: string;
+  /**
+   * Unique by series_index + place_class_id + unit_price.
+   */
+  lines: AcceptedLine[];
+  /**
+   * Total of all lines, as a decimal string.
+   */
+  total: string;
+}
+
+/**
+ * The price in accepted_terms.
+ */
+export interface SentPriceOutput {
+  /**
+   * Send back what the preview answered.
+   */
+  basis: string;
+  /**
+   * Send back what the preview answered.
+   */
+  currency: string | null;
+  /**
+   * Unique by series_index + place_class_id + unit_price.
+   */
+  lines: AcceptedLineOutput[];
+  /**
+   * Total of all lines, as a decimal string.
+   */
+  total: string;
+}
+
+/**
+ * The price you agree to. Send the accepted_terms that the preview answered,
+ * unchanged.
+ */
+export interface SentTerms {
+  /**
+   * The agreed price.
+   */
+  price: SentPrice;
+}
+
+/**
+ * The price you agree to. Send the accepted_terms that the preview answered,
+ * unchanged.
+ */
+export interface SentTermsOutput {
+  /**
+   * The agreed price.
+   */
+  price: SentPriceOutput;
 }
 
 /**

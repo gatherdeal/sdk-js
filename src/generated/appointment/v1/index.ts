@@ -37,7 +37,7 @@ export const operations = {
     /**
      * Create a booking.
      *
-     * Creates a booking for an existing CRM contact and may message the customer at once. Preview it first and send back the preview's write_inputs.
+     * Creates a booking for an existing CRM contact and may message the customer at once. The booking is confirmed unless is_confirmed_immediately is false: then it is pending until staff confirm it in the web app, else it is cancelled when the hold ends and the customer may be told. Preview it first and send back the preview's write_inputs.
      *
      * A retry returns the current state of the same resource.
      *
@@ -73,7 +73,7 @@ export const operations = {
     /**
      * Preview Booking
      *
-     * Returns what creating this booking would do: its terms, findings and review. Nothing is written; the create needs the returned write_inputs.
+     * Returns what creating this booking would do: its terms, findings and review. review.status says what the booking becomes: confirmed, unless is_confirmed_immediately is false or it joins the waitlist. A pending one is cancelled when review.hold_seconds end, unless staff confirm it in the web app, and the customer may be told. Nothing is written; the create needs the returned write_inputs.
      *
      * Requires the permissions `appointment.booking.write`.
      */

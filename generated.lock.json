@@ -1,11 +1,11 @@
 {
   "format_version": 1,
-  "set": "sha256:5c1fd9591386375545a538aafe9f64a498359b702b306e98fb3742eb8c77430d",
+  "set": "sha256:260f691d05786104c910b1ec73724651d1588a3a7b86d95f401d8cd09afd90e4",
   "services": [
     {
       "service": "agentic",
       "version": "v1",
-      "contract_sha256": "a2246962bd4c836018498bd29b3f45b36a82df7406d0449d7dd8b37df7f768f1",
+      "contract_sha256": "c77ef93c75a022673f7703451051434e9d0f57ad2427c289699882b4b5afdae0",
       "public_ids": [
         "agentic.agent_activity_metrics.get",
         "agentic.agent_activity_metrics.turns.list",
@@ -66,7 +66,7 @@
     {
       "service": "appointment",
       "version": "v1",
-      "contract_sha256": "1baa65d1a7f0b7c2e72330827a89616174860756eef074f05436dd94b2edbdba",
+      "contract_sha256": "7e9c7adf5e68a1e23db9340bfe4ae328cf2ef3e8869eaa7a3b22d8e41d829c15",
       "public_ids": [
         "appointment.availability.get",
         "appointment.bookings.cancel",
@@ -170,7 +170,7 @@
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "a11f5782b8e429b819d8d6df6ee5f26435f2ee7b58d3f4b5e1346d55ebe9c1df",
+      "contract_sha256": "52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f",
       "public_ids": [
         "identity.outlets.get",
         "identity.outlets.list"
@@ -234,7 +234,7 @@
     },
     {
       "path": "agentic/v1/operations.ts",
-      "sha256": "82675c1a3161abae407a0e93d219ba773154ed7c965cc2a769693fffe43d0aff",
+      "sha256": "022fc82f7077096f8b934806217886c1acda7ac84d8e5ecce66ebb6f56954a05",
       "size": 148189
     },
     {
@@ -249,18 +249,18 @@
     },
     {
       "path": "appointment/v1/index.ts",
-      "sha256": "b5d29c967e3f3cfafdb4a9b52eec74a203ec26812115c80d14e0b05bda79c6ea",
-      "size": 8482
+      "sha256": "a3046099018b918f037e3aec35003dd73ae28261fd79d56cbe75a5f638e34a07",
+      "size": 8927
     },
     {
       "path": "appointment/v1/operations.ts",
-      "sha256": "9d32f944461f5b72015753619d22cf65db8098a404f29c06a6a35012b0d05d67",
-      "size": 69598
+      "sha256": "51223e4f696464b735dae8126a5df41620089ef86da82cc9bf9e038d17e8a440",
+      "size": 69661
     },
     {
       "path": "appointment/v1/types.ts",
-      "sha256": "838b04911778f57c81660a940697763c7763205de9ece15c206af3d65375abae",
-      "size": 74314
+      "sha256": "c0c92dc837efc8931188aabd87b52ef87b96fcd274b9da4f90619b36291ffee4",
+      "size": 73925
     },
     {
       "path": "crm/v1/errors.ts",
