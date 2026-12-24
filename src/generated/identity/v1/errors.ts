@@ -33,6 +33,7 @@ export const problems = {
   INTERNAL_ERROR: { status: 500, retryable: false },
   PAGINATION_CURSOR_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
   PAGINATION_PARAMS_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
+  RATE_LIMITED: { status: 429, retryable: true, details: {} },
   UNAUTHORIZED: { status: 401, retryable: false },
   VALIDATION_FAILED: { status: 422, retryable: false },
 } as const satisfies Readonly<Record<string, ProblemInfo>>;
@@ -44,6 +45,7 @@ export type ProblemDetails = {
   CLIENT_UPGRADE_REQUIRED: T.ClientUpgradeRequiredDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
+  RATE_LIMITED: T.RateLimitedDetails;
 }
   & { [Code in typeof delegatedAccessCodes[0]]: T.DelegatedAccessDeniedDetails }
   & { [Code in typeof delegatedAccessCodes[1]]: T.DelegatedAccessDeniedDetails }

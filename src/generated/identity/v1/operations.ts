@@ -28,6 +28,7 @@ export type OutletGetErrorCode =
   | "IDENTITY_OUTLET_MEMBERSHIP_REQUIRED"
   | "IDENTITY_OUTLET_NOT_FOUND"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const outletsGet = {
@@ -56,6 +57,7 @@ export const outletsGet = {
     "IDENTITY_OUTLET_MEMBERSHIP_REQUIRED",
     "IDENTITY_OUTLET_NOT_FOUND",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -148,6 +150,7 @@ export type OutletListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const outletsList = {
@@ -208,6 +211,7 @@ export const outletsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],

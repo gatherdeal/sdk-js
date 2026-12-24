@@ -2,6 +2,7 @@
 import { GatherDeal, type APIPromise, type FeedOptions, type Page, type PagePromise } from "../src/index.js";
 // @ts-expect-error descriptor types belong to the internal entry
 import type { Operation } from "../src/index.js";
+import type { BookingCreateParams } from "../src/appointment.js";
 import type { Outlet } from "../src/identity.js";
 import type { ChatMessageFeedListResponse } from "../src/whatsapp.js";
 
@@ -72,4 +73,19 @@ export async function checks(error: unknown): Promise<void> {
   await whatsapp.broadcasts.cancel("b1");
   // @ts-expect-error a command on an item takes its ID positionally
   void whatsapp.broadcasts.cancel({ broadcast_id: "b1" });
+
+  const { appointment } = new GatherDeal({ apiKey: null });
+  const slot = { offering_id: "s1", from_date: "2030-03-04", until_date: "2030-03-04", duration_minutes: 60, place_count: 1 };
+  const free: string | undefined = (await appointment.availability.get(slot)).candidates[0]?.start_at;
+  const params: BookingCreateParams = {
+    contact_id: "c1",
+    destination: { kind: "scheduled", occurrence_id: "o1" },
+    places: [{ quantity: 1 }],
+    accepted_terms: { price: { basis: "per_party", currency: "SGD", lines: [], total: "80.00" } },
+  };
+  await appointment.bookings.create(params, { idempotencyKey: "key" });
+  // @ts-expect-error a preview writes nothing and takes no key
+  void appointment.bookings.previewCreate(params, { idempotencyKey: "key" });
+  // @ts-expect-error cancelling takes the booking ID positionally
+  void appointment.bookings.cancel({ id: "b1", expected_version: 1, reason: "r", requested_by: "customer" });
 }

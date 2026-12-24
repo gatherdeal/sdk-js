@@ -14,6 +14,7 @@ export type AgentCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "UNAVAILABLE"
   | "VALIDATION_FAILED"
@@ -41,6 +42,7 @@ export const agentsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "UNAVAILABLE",
     "VALIDATION_FAILED",
@@ -65,6 +67,7 @@ export type AgentDeleteErrorCode =
   | "CONFLICT"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENTS_FENCED"
@@ -90,6 +93,7 @@ export const agentsDelete = {
     "CONFLICT",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENTS_FENCED",
@@ -110,6 +114,7 @@ export type AgentGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_NOT_FOUND";
@@ -133,6 +138,7 @@ export const agentsGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_NOT_FOUND",
@@ -193,6 +199,7 @@ export type AgentListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const agentsList = {
@@ -243,6 +250,7 @@ export const agentsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -265,6 +273,7 @@ export type AgentPairingGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_NOT_FOUND";
@@ -288,6 +297,7 @@ export const agentsPairingGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_NOT_FOUND",
@@ -305,9 +315,11 @@ export type AgentUpdateErrorCode =
   | "INTERNAL_ERROR"
   | "PRECONDITION_FAILED"
   | "PRECONDITION_REQUIRED"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "UNAVAILABLE"
   | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_LINKED"
   | "WHATSAPP_AGENT_NOT_FOUND"
   | "WHATSAPP_AGENT_OUTLET_INVALID"
   | "WHATSAPP_SYSTEM_AGENT_UNASSIGNABLE";
@@ -320,7 +332,7 @@ export const agentsUpdate = {
   body: "required",
   success: { status: 200, body: "json", required: ["agent", "status"] },
   result: { kind: "resource", key: "agent" },
-  idempotency: "safe",
+  idempotency: "none",
   conditional: { read: "whatsapp.agents.get" },
   authentication: "required",
   organizationKeys: false,
@@ -333,9 +345,11 @@ export const agentsUpdate = {
     "INTERNAL_ERROR",
     "PRECONDITION_FAILED",
     "PRECONDITION_REQUIRED",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "UNAVAILABLE",
     "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_LINKED",
     "WHATSAPP_AGENT_NOT_FOUND",
     "WHATSAPP_AGENT_OUTLET_INVALID",
     "WHATSAPP_SYSTEM_AGENT_UNASSIGNABLE",
@@ -365,6 +379,7 @@ export type BroadcastSuppressionBatchCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 /** Codes of the items a whatsapp.broadcast_suppressions.batch_create BATCH_REJECTED lists by index. */
@@ -391,6 +406,7 @@ export const broadcastSuppressionsBatchCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -413,6 +429,7 @@ export type BroadcastSuppressionCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const broadcastSuppressionsCreate = {
@@ -435,6 +452,7 @@ export const broadcastSuppressionsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -448,6 +466,7 @@ export type BroadcastSuppressionDeleteErrorCode =
   | "CONFLICT"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND";
@@ -460,7 +479,7 @@ export const broadcastSuppressionsDelete = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -470,6 +489,7 @@ export const broadcastSuppressionsDelete = {
     "CONFLICT",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND",
@@ -521,6 +541,7 @@ export type BroadcastSuppressionListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const broadcastSuppressionsList = {
@@ -569,6 +590,7 @@ export const broadcastSuppressionsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -584,6 +606,7 @@ export type BroadcastCancelErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND"
@@ -609,6 +632,7 @@ export const broadcastsCancel = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -632,6 +656,7 @@ export type BroadcastCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_SENDER_UNAVAILABLE"
@@ -658,6 +683,7 @@ export const broadcastsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_SENDER_UNAVAILABLE",
@@ -672,6 +698,7 @@ export type BroadcastGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND";
@@ -693,6 +720,7 @@ export const broadcastsGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -744,6 +772,7 @@ export type BroadcastListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const broadcastsList = {
@@ -792,6 +821,7 @@ export const broadcastsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -807,6 +837,7 @@ export type BroadcastPauseErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND"
@@ -820,7 +851,7 @@ export const broadcastsPause = {
   body: "none",
   success: { status: 200, body: "json", required: ["broadcast", "status"] },
   result: { kind: "resource", key: "broadcast" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -832,6 +863,7 @@ export const broadcastsPause = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -865,6 +897,7 @@ export type BroadcastRecipientAddErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND"
@@ -894,6 +927,7 @@ export const broadcastsRecipientsAdd = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -961,6 +995,7 @@ export type BroadcastRecipientListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND";
@@ -1013,6 +1048,7 @@ export const broadcastsRecipientsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -1033,6 +1069,7 @@ export type BroadcastRecipientRemoveErrorCode =
   | "CONFLICT"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND"
@@ -1049,7 +1086,7 @@ export const broadcastsRecipientsRemove = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1059,6 +1096,7 @@ export const broadcastsRecipientsRemove = {
     "CONFLICT",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -1083,6 +1121,7 @@ export type BroadcastResumeErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND"
@@ -1111,6 +1150,7 @@ export const broadcastsResume = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -1135,6 +1175,7 @@ export type BroadcastStartErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_ACTIVE_LIMIT_REACHED"
@@ -1165,6 +1206,7 @@ export const broadcastsStart = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_ACTIVE_LIMIT_REACHED",
@@ -1191,6 +1233,7 @@ export type BroadcastUpdateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_BROADCAST_NOT_FOUND"
@@ -1208,7 +1251,7 @@ export const broadcastsUpdate = {
   body: "required",
   success: { status: 200, body: "json", required: ["broadcast", "status"] },
   result: { kind: "resource", key: "broadcast" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1220,6 +1263,7 @@ export const broadcastsUpdate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_BROADCAST_NOT_FOUND",
@@ -1242,6 +1286,7 @@ export type ChatMessageGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_MESSAGE_NOT_FOUND";
@@ -1265,6 +1310,7 @@ export const chatMessagesGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_MESSAGE_NOT_FOUND",
@@ -1312,6 +1358,7 @@ export type ChatMessageFeedListErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_NOT_FOUND";
@@ -1337,6 +1384,7 @@ export const chatMessagesList = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_NOT_FOUND",
@@ -1356,6 +1404,7 @@ export type ChatGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_CHAT_NOT_FOUND";
@@ -1379,6 +1428,7 @@ export const chatsGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_CHAT_NOT_FOUND",
@@ -1434,6 +1484,7 @@ export type ChatListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_NOT_FOUND";
@@ -1484,6 +1535,7 @@ export const chatsList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_NOT_FOUND",
@@ -1539,6 +1591,7 @@ export type ChatMessageListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_CHAT_NOT_FOUND";
@@ -1589,6 +1642,7 @@ export const chatsMessagesList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_CHAT_NOT_FOUND",
@@ -1606,6 +1660,7 @@ export type MessageTemplateCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_TEMPLATE_LIMIT_REACHED"
@@ -1630,6 +1685,7 @@ export const messageTemplatesCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_TEMPLATE_LIMIT_REACHED",
@@ -1645,6 +1701,7 @@ export type MessageTemplateDeleteErrorCode =
   | "CONFLICT"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_TEMPLATE_NOT_FOUND";
@@ -1667,6 +1724,7 @@ export const messageTemplatesDelete = {
     "CONFLICT",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_TEMPLATE_NOT_FOUND",
@@ -1680,6 +1738,7 @@ export type MessageTemplateGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_TEMPLATE_NOT_FOUND";
@@ -1701,6 +1760,7 @@ export const messageTemplatesGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_TEMPLATE_NOT_FOUND",
@@ -1752,6 +1812,7 @@ export type MessageTemplateListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const messageTemplatesList = {
@@ -1800,6 +1861,7 @@ export const messageTemplatesList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -1819,6 +1881,7 @@ export type MessageTemplatePreviewErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_TEMPLATE_NOT_FOUND"
@@ -1841,6 +1904,7 @@ export const messageTemplatesPreview = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_TEMPLATE_NOT_FOUND",
@@ -1857,6 +1921,7 @@ export type MessageTemplateReplaceErrorCode =
   | "CONFLICT"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_TEMPLATE_NAME_TAKEN"
@@ -1870,7 +1935,7 @@ export const messageTemplatesReplace = {
   body: "required",
   success: { status: 200, body: "json", required: ["status", "template"] },
   result: { kind: "resource", key: "template" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1880,6 +1945,7 @@ export const messageTemplatesReplace = {
     "CONFLICT",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_TEMPLATE_NAME_TAKEN",
@@ -1903,6 +1969,7 @@ export type MessageCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_LOGGED_OUT"
@@ -1939,6 +2006,7 @@ export const messagesCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_LOGGED_OUT",
@@ -1969,6 +2037,7 @@ export type MessageGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_MESSAGE_NOT_FOUND";
@@ -1992,6 +2061,7 @@ export const messagesGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_MESSAGE_NOT_FOUND",
@@ -2067,6 +2137,7 @@ export type MessageListErrorCode =
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
   | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
 export const messagesList = {
@@ -2121,6 +2192,7 @@ export const messagesList = {
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
     "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
@@ -2139,6 +2211,7 @@ export type MessagePreviewSenderErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_LOGGED_OUT"
@@ -2165,6 +2238,7 @@ export const messagesPreviewSender = {
     "CLIENT_UPGRADE_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_LOGGED_OUT",
@@ -2196,6 +2270,7 @@ export type MessageSendTextErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED"
   | "WHATSAPP_AGENT_LOGGED_OUT"
@@ -2227,6 +2302,7 @@ export const messagesSendText = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
     "WHATSAPP_AGENT_LOGGED_OUT",

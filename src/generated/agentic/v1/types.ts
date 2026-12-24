@@ -1196,7 +1196,7 @@ export interface AgentStaff {
   /**
    * Localized display names keyed by BCP 47 language tag. Omitted when unset.
    */
-  localized_names?: Record<string, unknown>;
+  localized_names?: Record<string, string>;
   /**
    * Whether the staff member is assigned to an enabled binding.
    */
@@ -2423,7 +2423,7 @@ export interface ExecutionContextDocOutput {
 /**
  * Identifies a feature using <service_code>.<feature_code>.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "form.access" | "inference.access" | "knowledge.access" | "marketing.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pos.access" | (string & {});
 
 /**
  * Features the organization’s plan must include to use this operation.
@@ -3499,14 +3499,44 @@ export type Language = string;
  * One page of results, selected by page number or cursor.
  */
 export interface ListPageAgentTraceStep {
+  /**
+   * Items of this page; never null.
+   */
   data: AgentTraceStep[];
+  /**
+   * Whether a following page may exist. Advisory: the next request can be
+   * empty. Clients stop on false, never on a short or empty page.
+   */
   has_next_page: boolean;
+  /**
+   * Whether a preceding page may exist.
+   */
   has_prev_page: boolean;
+  /**
+   * Cursor for the following page; set when has_next_page and the sort is
+   * seekable.
+   */
   next_cursor?: string;
+  /**
+   * 1-based page number; page mode only.
+   */
   page?: number;
+  /**
+   * Effective page size after defaults and clamping.
+   */
   page_size: number;
+  /**
+   * Cursor for the preceding page; set when has_prev_page, the sort is
+   * seekable and data is non-empty.
+   */
   prev_cursor?: string;
+  /**
+   * Matching rows; present only when counted (total=exact).
+   */
   total_items?: number;
+  /**
+   * Pages of page_size; page mode with total=exact only.
+   */
   total_pages?: number;
 }
 
@@ -3514,14 +3544,44 @@ export interface ListPageAgentTraceStep {
  * One page of results, selected by page number or cursor.
  */
 export interface ListPageAgentTraceTurn {
+  /**
+   * Items of this page; never null.
+   */
   data: AgentTraceTurn[];
+  /**
+   * Whether a following page may exist. Advisory: the next request can be
+   * empty. Clients stop on false, never on a short or empty page.
+   */
   has_next_page: boolean;
+  /**
+   * Whether a preceding page may exist.
+   */
   has_prev_page: boolean;
+  /**
+   * Cursor for the following page; set when has_next_page and the sort is
+   * seekable.
+   */
   next_cursor?: string;
+  /**
+   * 1-based page number; page mode only.
+   */
   page?: number;
+  /**
+   * Effective page size after defaults and clamping.
+   */
   page_size: number;
+  /**
+   * Cursor for the preceding page; set when has_prev_page, the sort is
+   * seekable and data is non-empty.
+   */
   prev_cursor?: string;
+  /**
+   * Matching rows; present only when counted (total=exact).
+   */
   total_items?: number;
+  /**
+   * Pages of page_size; page mode with total=exact only.
+   */
   total_pages?: number;
 }
 
@@ -4068,6 +4128,47 @@ export interface PutPublishedChangesetSkillParam {
  * for no matches. Only resources you can read count.
  */
 export type Quantifier = "EVERY" | "NONE" | "SOME";
+
+/**
+ * What one request to an operation costs against the per-minute API rate limit,
+ * in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+ * its class and points in x-gd-rate. When a request is refused with
+ * RATE_LIMITED, wait for retry_after_ms before retrying.
+ */
+export type RateClass = "batch" | "heavy" | "read" | "send" | "write" | (string & {});
+
+/**
+ * The per-minute limit a request counts against. sold: your organization's API
+ * allowance (your own if you have no organization), counted in points. web:
+ * your use of the GatherDeal web apps, counted as one per request.
+ */
+export type RateLimitBudget = "sold" | "web" | (string & {});
+
+/**
+ * The API rate limit that refused the request. The refused request changed
+ * nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+ * from any other limit has no details.
+ */
+export interface RateLimitedDetails {
+  /**
+   * The limit that was exceeded.
+   */
+  budget?: RateLimitBudget;
+  /**
+   * The class of the refused operation.
+   */
+  class?: RateClass;
+  /**
+   * What the refused request costs, in the same unit as limit: points for the
+   * sold budget, 1 request for the web budget.
+   */
+  cost?: number;
+  /**
+   * The most that can be used per minute: points for the sold budget,
+   * requests for the web budget.
+   */
+  limit?: number;
+}
 
 export interface ResumePublicChangesetParam {
   /**

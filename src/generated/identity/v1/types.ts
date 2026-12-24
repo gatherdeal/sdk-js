@@ -67,19 +67,19 @@ export interface BusinessHoursIntervalOutput {
 }
 
 /**
- * ClientUpgradeRequiredDetails are the details of CLIENT_UPGRADE_REQUIRED.
+ * Details of the CLIENT_UPGRADE_REQUIRED error: the client version is too old.
  */
 export interface ClientUpgradeRequiredDetails {
   /**
-   * Client is the user-agent product name, e.g. "gatherdeal-cli".
+   * Product name from the user agent, for example "gatherdeal-cli".
    */
   client: string;
   /**
-   * CurrentVersion is the version the request presented.
+   * Version the request presented.
    */
   current_version: string;
   /**
-   * MinVersion is the minimum accepted version (SemVer).
+   * Minimum accepted version (SemVer).
    */
   min_version: string;
 }
@@ -90,46 +90,42 @@ export interface ClientUpgradeRequiredDetails {
 export type Conjunction = "AND" | "OR";
 
 /**
- * Currency represents an ISO 4217 currency code.
+ * ISO 4217 currency code.
  */
 export type Currency = "AED" | "AFN" | "ALL" | "AMD" | "ANG" | "AOA" | "ARS" | "AUD" | "AWG" | "AZN" | "BAM" | "BBD" | "BDT" | "BGN" | "BHD" | "BIF" | "BMD" | "BND" | "BOB" | "BOV" | "BRL" | "BSD" | "BTN" | "BWP" | "BYN" | "BZD" | "CAD" | "CDF" | "CHE" | "CHF" | "CHW" | "CLF" | "CLP" | "CNH" | "CNY" | "COP" | "COU" | "CRC" | "CUC" | "CUP" | "CVE" | "CZK" | "DJF" | "DKK" | "DOP" | "DZD" | "EGP" | "ERN" | "ETB" | "EUR" | "FJD" | "FKP" | "GBP" | "GEL" | "GHS" | "GIP" | "GMD" | "GNF" | "GTQ" | "GYD" | "HKD" | "HNL" | "HTG" | "HUF" | "IDR" | "ILS" | "INR" | "IQD" | "IRR" | "ISK" | "JMD" | "JOD" | "JPY" | "KES" | "KGS" | "KHR" | "KMF" | "KPW" | "KRW" | "KWD" | "KYD" | "KZT" | "LAK" | "LBP" | "LKR" | "LRD" | "LSL" | "LYD" | "MAD" | "MDL" | "MGA" | "MKD" | "MMK" | "MNT" | "MOP" | "MRU" | "MUR" | "MVR" | "MWK" | "MXN" | "MXV" | "MYR" | "MZN" | "NAD" | "NGN" | "NIO" | "NOK" | "NPR" | "NZD" | "OMR" | "PAB" | "PEN" | "PGK" | "PHP" | "PKR" | "PLN" | "PYG" | "QAR" | "RON" | "RSD" | "RUB" | "RWF" | "SAR" | "SBD" | "SCR" | "SDG" | "SEK" | "SGD" | "SHP" | "SLE" | "SLL" | "SOS" | "SRD" | "SSP" | "STN" | "SVC" | "SYP" | "SZL" | "THB" | "TJS" | "TMT" | "TND" | "TOP" | "TRY" | "TTD" | "TWD" | "TZS" | "UAH" | "UGX" | "USD" | "USN" | "UYI" | "UYU" | "UYW" | "UZS" | "VED" | "VES" | "VND" | "VUV" | "WST" | "XAF" | "XAG" | "XAU" | "XBA" | "XBB" | "XBC" | "XBD" | "XCD" | "XDR" | "XOF" | "XPD" | "XPF" | "XPT" | "XSU" | "XUA" | "XXX" | "YER" | "ZAR" | "ZMW" | "ZWL" | (string & {});
 
 /**
- * DelegatedAccessDeniedDetails are the details of a delegated-access refusal.
+ * Details of a delegated access refusal.
  */
 export interface DelegatedAccessDeniedDetails {
   /**
-   * MissingPermissions lists the permission keys the access lacks (reason
-   * missing_permissions).
+   * Permission keys the delegated access lacks; set with reason
+   * missing_permissions.
    */
   missing_permissions?: string[];
   reason: DelegatedAccessDenyReason;
 }
 
 /**
- * DelegatedAccessDenyReason names why the delegated-access gate refused a
- * request. It is the wire reason of every 403 DELEGATED_ACCESS_* code (and of
- * the 401 DELEGATED_ACCESS_CREDENTIAL_LOCATION).
+ * Why a request made with delegated access was refused.
  */
 export type DelegatedAccessDenyReason = "audience_mismatch" | "credential_location" | "effect_not_allowed" | "expansion_not_allowed" | "feature_not_entitled" | "filter_not_allowed" | "impersonation_not_allowed" | "kind_not_allowed" | "missing_permissions" | "organization_key_not_admitted" | "organization_mismatch" | "outlet_not_allowed" | "principal_inactive" | "route_not_allowed" | "target_mismatch" | (string & {});
 
 /**
- * DelegatedAccessInactiveDetails are the details of DELEGATED_ACCESS_INACTIVE.
+ * Details of the DELEGATED_ACCESS_INACTIVE error.
  */
 export interface DelegatedAccessInactiveDetails {
   reason: DelegatedAccessInactiveReason;
 }
 
 /**
- * DelegatedAccessInactiveReason names why the server reports a delegated
- * credential inactive.
+ * Why a delegated access credential is no longer active.
  */
 export type DelegatedAccessInactiveReason = "expired" | "idle" | "revoked" | (string & {});
 
 /**
- * DelegatedAccessUnsupportedDetails are the details of
- * DELEGATED_ACCESS_UNSUPPORTED: ContractVersion is the minimum
- * delegated_access_contract_version the server requires.
+ * Details of the DELEGATED_ACCESS_UNSUPPORTED error: the client supports too old a
+ * delegated access version.
  */
 export interface DelegatedAccessUnsupportedDetails {
   contract_version: number;
@@ -333,30 +329,31 @@ export interface OutletOrganization {
 }
 
 /**
- * PaginationCursorInvalidDetails are the details of PAGINATION_CURSOR_INVALID.
+ * Details of the PAGINATION_CURSOR_INVALID error.
  */
 export interface PaginationCursorInvalidDetails {
   reason: PaginationCursorReason;
 }
 
 /**
- * PaginationCursorReason refines PAGINATION_CURSOR_INVALID.
+ * Why the pagination cursor was refused.
  */
 export type PaginationCursorReason = "malformed" | "query_mismatch" | "sort_mismatch" | "version" | (string & {});
 
 /**
- * PaginationParamsInvalidDetails are the details of PAGINATION_PARAMS_INVALID.
+ * Details of the PAGINATION_PARAMS_INVALID error.
  */
 export interface PaginationParamsInvalidDetails {
   /**
-   * MaxOffset is the offset cap, set with reason offset_too_large.
+   * Largest number of rows a page request may skip; set with reason
+   * offset_too_large.
    */
   max_offset?: number;
   reason: PaginationParamsReason;
 }
 
 /**
- * PaginationParamsReason refines PAGINATION_PARAMS_INVALID.
+ * Why the pagination parameters were refused.
  */
 export type PaginationParamsReason = "offset_too_large" | "selector_conflict" | "sort_not_seekable" | "sort_unknown" | "total_invalid" | (string & {});
 
@@ -366,6 +363,47 @@ export type PaginationParamsReason = "offset_too_large" | "selector_conflict" | 
  * for no matches. Only resources you can read count.
  */
 export type Quantifier = "EVERY" | "NONE" | "SOME";
+
+/**
+ * What one request to an operation costs against the per-minute API rate limit,
+ * in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
+ * its class and points in x-gd-rate. When a request is refused with
+ * RATE_LIMITED, wait for retry_after_ms before retrying.
+ */
+export type RateClass = "batch" | "heavy" | "read" | "send" | "write" | (string & {});
+
+/**
+ * The per-minute limit a request counts against. sold: your organization's API
+ * allowance (your own if you have no organization), counted in points. web:
+ * your use of the GatherDeal web apps, counted as one per request.
+ */
+export type RateLimitBudget = "sold" | "web" | (string & {});
+
+/**
+ * The API rate limit that refused the request. The refused request changed
+ * nothing: wait for retry_after_ms, then send it again. A RATE_LIMITED response
+ * from any other limit has no details.
+ */
+export interface RateLimitedDetails {
+  /**
+   * The limit that was exceeded.
+   */
+  budget?: RateLimitBudget;
+  /**
+   * The class of the refused operation.
+   */
+  class?: RateClass;
+  /**
+   * What the refused request costs, in the same unit as limit: points for the
+   * sold budget, 1 request for the web budget.
+   */
+  cost?: number;
+  /**
+   * The most that can be used per minute: points for the sold budget,
+   * requests for the web budget.
+   */
+  limit?: number;
+}
 
 /**
  * Rule is a single filter condition. Set `field` to the field name and `op`
@@ -378,7 +416,8 @@ export interface Rule {
 }
 
 /**
- * TotalMode selects whether a list response counts its rows.
+ * Whether a list response counts the matching rows: exact counts them, none
+ * does not.
  */
 export type TotalMode = "exact" | "none";
 

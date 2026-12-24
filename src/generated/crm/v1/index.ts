@@ -21,6 +21,14 @@ export const operations = {
      */
     dismiss: op.contactDuplicatesDismiss,
     /**
+     * Get a contact duplicate.
+     *
+     * Retrieves one contact duplicate candidate, resolved ones included.
+     *
+     * Requires one of the permissions `crm.contact_duplicate.read`, `crm.contact_merge.read`.
+     */
+    get: op.contactDuplicatesGet,
+    /**
      * List contact duplicates.
      *
      * Lists open contact duplicate candidates for review.
@@ -50,6 +58,28 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.contactExternalEventsList,
+  },
+  contactLinkConflicts: {
+    /**
+     * List contact link conflicts.
+     *
+     * Lists customer accounts without a contact that wait for staff to decide about them.
+     *
+     * Requires the permissions `crm.contact_merge.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.contactLinkConflictsList,
+    /**
+     * Resolve Contact Link Conflict
+     *
+     * Resolves an open link conflict, given the contact and link revision the list showed. same_person gives the account the contact and its history; on an unlinked conflict target_contact_id names another contact without an account. The account's phone goes to that contact too. Another account that had the contact gets an unlinked conflict. different_person takes the phone off the contact and links the account as a sign-up does; the conflict stays open when another contact that holds the phone needs the same decision. A contact of an account that still has the number keeps it: the resolved account then gets a contact without it, and is_phone_kept is true.
+     *
+     * A retry returns the current state of the same resource.
+     *
+     * Requires the permissions `crm.contact_merge.write`.
+     */
+    resolve: op.contactLinkConflictsResolve,
   },
   contactLogs: {
     /**
@@ -279,6 +309,14 @@ export const operations = {
      */
     list: op.contactsList,
     /**
+     * Unlink Contact Account
+     *
+     * Takes the customer account off a contact, keeps the link history and opens a link conflict for the account. The contact is never given to another account automatically.
+     *
+     * Requires the permissions `crm.contact_merge.write`.
+     */
+    unlinkAccount: op.contactsUnlinkAccount,
+    /**
      * Update a contact.
      *
      * Updates the supplied fields of an existing contact. Use when correcting or changing details of a known contact.
@@ -399,19 +437,69 @@ export const operations = {
      */
     get: op.fieldSchemasGet,
   },
-  leadCaptures: {
+  leads: {
     /**
-     * List lead captures.
+     * Claim Lead
      *
-     * Lists Form submissions by state in the caller's permitted outlets.
+     * Assigns an unowned lead to the signed-in staff member.
      *
-     * Requires the permissions `crm.lead_capture.read`.
+     * Requires the permissions `crm.lead.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    claim: op.leadsClaim,
+    /**
+     * Convert Lead
+     *
+     * Creates a deal for a qualified lead or returns the existing readable deal ID.
+     *
+     * Requires the permissions `crm.deal.read`, `crm.deal.write`, `crm.lead.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    convert: op.leadsConvert,
+    /**
+     * Get a lead detail.
+     *
+     * Returns one lead with the contact details it still holds.
+     *
+     * Requires the permissions `crm.lead.read`.
+     *
+     * Organization API keys are not accepted.
+     */
+    get: op.leadsGet,
+    /**
+     * List lead details.
+     *
+     * Lists leads in the caller's permitted outlets.
+     *
+     * Requires the permissions `crm.lead.read`.
      *
      * Organization API keys are not accepted.
      *
      * Use `for await` to iterate over all results.
      */
-    list: op.leadCapturesList,
+    list: op.leadsList,
+    /**
+     * Resolve Lead Contact
+     *
+     * Links a readable contact or creates a person at the lead outlet. Use this to resolve or correct a lead. Returns the lead ID.
+     *
+     * Requires the permissions `crm.lead.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    resolveContact: op.leadsResolveContact,
+    /**
+     * Update a lead detail.
+     *
+     * Changes a lead's owner, sales status or reason for being invalid.
+     *
+     * Requires the permissions `crm.lead.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    update: op.leadsUpdate,
   },
   salesPipelines: {
     /**

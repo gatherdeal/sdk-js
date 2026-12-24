@@ -9,7 +9,9 @@ export const problems = {
   BAD_REQUEST: { status: 400, retryable: false },
   BATCH_REJECTED: { status: 422, retryable: false, details: { complete: ["boolean"] } },
   CLIENT_UPGRADE_REQUIRED: { status: 426, retryable: false, details: { client: ["string"], current_version: ["string"], min_version: ["string"] } },
+  CONFIRMATION_REQUIRED: { status: 409, retryable: false, details: { findings: ["array"] } },
   CONFLICT: { status: 409, retryable: false },
+  CRM_CONTACT_ACCOUNT_NAME_MISSING: { status: 422, retryable: false },
   CRM_CONTACT_CHILD_KIND_MISMATCH: { status: 422, retryable: false },
   CRM_CONTACT_EMAIL_OCCUPIED: { status: 409, retryable: false },
   CRM_CONTACT_EXPANSION_LIMIT: { status: 422, retryable: false, details: { expansion: ["string"], limit: ["number"] } },
@@ -21,10 +23,15 @@ export const problems = {
   CRM_CONTACT_MASTER_OUTLET_MISSING: { status: 422, retryable: false },
   CRM_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into: ["string"] } },
   CRM_CONTACT_MERGE_ACCOUNT_CONFLICT: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT: { status: 409, retryable: false, details: { attributes: ["array"] } },
+  CRM_CONTACT_MERGE_HOLDS_VALUE: { status: 409, retryable: false, details: { count: ["number"], service: ["string"] } },
   CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT: { status: 409, retryable: false, details: { types: ["array"] } },
-  CRM_CONTACT_MERGE_IN_PROGRESS: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_IN_PROGRESS: { status: 409, retryable: false, details: { contact_id: ["string"] } },
   CRM_CONTACT_MERGE_KIND_MISMATCH: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_OWN_CONTACT: { status: 409, retryable: false, details: { contact_id: ["string"] } },
   CRM_CONTACT_MERGE_PREVIEW_STALE: { status: 409, retryable: false },
+  CRM_CONTACT_MERGE_PREVIEW_UNAVAILABLE: { status: 503, retryable: true, details: { service: ["string"] } },
+  CRM_CONTACT_MERGE_RECORDS_STAY: { status: 409, retryable: false, details: { count: ["number"], service: ["string"] } },
   CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED: { status: 409, retryable: false },
   CRM_CONTACT_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_OUTLET_REQUIRED: { status: 422, retryable: false },
@@ -35,6 +42,7 @@ export const problems = {
   CRM_CONTACT_REFERRER_NOT_ALLOWED: { status: 422, retryable: false },
   CRM_CONTACT_TAG_ALREADY_EXISTS: { status: 409, retryable: false },
   CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS: { status: 409, retryable: false },
+  CRM_CONTACT_TAG_GROUP_ARCHIVED: { status: 409, retryable: false },
   CRM_CONTACT_TAG_GROUP_CONFLICT: { status: 422, retryable: false, details: { conflicting_contacts: ["number"] } },
   CRM_CONTACT_TAG_GROUP_NOT_FOUND: { status: 404, retryable: false },
   CRM_CONTACT_TAG_NOT_FOUND: { status: 404, retryable: false },
@@ -46,6 +54,14 @@ export const problems = {
   CRM_FIELD_DEFINITION_LIMIT: { status: 422, retryable: false, details: { limit: ["number"] } },
   CRM_FIELD_DEFINITION_NOT_FOUND: { status: 404, retryable: false },
   CRM_FILE_NOT_FOUND: { status: 404, retryable: false, details: {} },
+  CRM_LEAD_ALREADY_OWNED: { status: 409, retryable: false, details: { owner_id: ["string"] } },
+  CRM_LEAD_CONTACT_NOT_PERSON: { status: 409, retryable: false },
+  CRM_LEAD_CONTACT_NOT_VISIBLE: { status: 409, retryable: false },
+  CRM_LEAD_HAS_DEAL: { status: 409, retryable: false },
+  CRM_LEAD_NOT_FOUND: { status: 404, retryable: false },
+  CRM_LEAD_NOT_QUALIFIED: { status: 409, retryable: false },
+  CRM_LEAD_TRANSITION_INVALID: { status: 409, retryable: false, details: { from: ["string"], to: ["string"] } },
+  CRM_LEAD_UNRESOLVED: { status: 409, retryable: false },
   CRM_RELATED_CONTACT_NOT_ALLOWED: { status: 403, retryable: false },
   CRM_SALES_PIPELINE_DEAL_CONTACT_ALREADY_EXISTS: { status: 409, retryable: false },
   CRM_SALES_PIPELINE_DEAL_NOT_FOUND: { status: 404, retryable: false },
@@ -79,6 +95,7 @@ export const problems = {
   [delegatedAccessCodes[15]]: { status: 403, retryable: false, details: { reason: ["string"] } },
   [delegatedAccessCodes[16]]: { status: 401, retryable: false, details: { contract_version: ["number"] } },
   FEED_RESYNC_REQUIRED: { status: 410, retryable: false },
+  FINDINGS_BLOCKED: { status: 409, retryable: false, details: { findings: ["array"] } },
   FORBIDDEN: { status: 403, retryable: false },
   IDEMPOTENCY_KEY_CONFLICT: { status: 409, retryable: false },
   IDEMPOTENCY_KEY_REQUIRED: { status: 400, retryable: false },
@@ -88,7 +105,7 @@ export const problems = {
   PAGINATION_PARAMS_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
   PRECONDITION_FAILED: { status: 412, retryable: false },
   PRECONDITION_REQUIRED: { status: 428, retryable: false },
-  RATE_LIMITED: { status: 429, retryable: true },
+  RATE_LIMITED: { status: 429, retryable: true, details: {} },
   UNAUTHORIZED: { status: 401, retryable: false },
   UNAVAILABLE: { status: 503, retryable: true },
   VALIDATION_FAILED: { status: 422, retryable: false },
@@ -105,16 +122,25 @@ export type ProblemDetails = {
   CRM_CONTACT_FIELD_VALUE_OCCUPIED: T.ContactFieldValueOccupiedDetails;
   CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE: T.ContactIdentifierNotApplicableDetails;
   CRM_CONTACT_MERGED: T.ContactMergedDetails;
+  CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT: T.ContactMergeAttributeConflictDetails;
+  CRM_CONTACT_MERGE_HOLDS_VALUE: T.ContactMergeHoldingDetails;
   CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT: T.ContactMergeIdentifierConflictDetails;
+  CRM_CONTACT_MERGE_IN_PROGRESS: T.ContactMergeContactDetails;
+  CRM_CONTACT_MERGE_OWN_CONTACT: T.ContactMergeContactDetails;
+  CRM_CONTACT_MERGE_PREVIEW_UNAVAILABLE: T.ContactMergeUnavailableDetails;
+  CRM_CONTACT_MERGE_RECORDS_STAY: T.ContactMergeHoldingDetails;
   CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE: T.ContactPhoneOccupiedShareAvailableDetails;
   CRM_CONTACT_TAG_GROUP_CONFLICT: T.ContactTagGroupConflictDetails;
   CRM_DEAL_CONTACT_NOT_FOUND: T.ReferenceNotFoundDetails;
   CRM_FIELD_DEFINITION_LIMIT: T.FieldDefinitionLimitDetails;
   CRM_FILE_NOT_FOUND: T.ReferenceNotFoundDetails;
+  CRM_LEAD_ALREADY_OWNED: T.LeadAlreadyOwnedDetails;
+  CRM_LEAD_TRANSITION_INVALID: T.LeadTransitionInvalidDetails;
   CRM_SALES_PIPELINE_STAGE_LIMIT: T.SalesPipelineStageLimitDetails;
   CRM_SEGMENT_LIMIT_REACHED: T.SegmentLimitDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
+  RATE_LIMITED: T.RateLimitedDetails;
 }
   & { [Code in typeof delegatedAccessCodes[0]]: T.DelegatedAccessDeniedDetails }
   & { [Code in typeof delegatedAccessCodes[1]]: T.DelegatedAccessDeniedDetails }

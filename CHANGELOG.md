@@ -1,0 +1,41 @@
+# Changelog
+
+## 0.10.0
+
+### Added
+
+- `client.appointment` and `@gatherdeal/sdk/appointment`: services, staff, rooms,
+  opening hours, free times and bookings. Creating, moving and cancelling a
+  booking take a preview first and can message the customer. Keys limited to
+  some outlets work only in those outlets. API keys cannot record past
+  appointments.
+- `client.crm.leads` (list, get, update, claim, convert, resolveContact). These
+  need a user's access token; organization API keys are not accepted.
+- `client.crm.contactLinkConflicts`, `client.crm.contactDuplicates.get` and
+  `client.crm.contacts.unlinkAccount`.
+- `RATE_LIMITED` errors can carry the budget, class, cost and limit.
+
+### Changed
+
+- **Breaking:** `client.crm.leadCaptures.list` and the `LeadCapture`,
+  `LeadCaptureListParams`, `LeadCaptureReviewReason`, `LeadCaptureState` and
+  `LeadCaptureStateParam` types are removed. Use `client.crm.leads.list`; its
+  permission is `crm.lead.read`.
+- **Breaking:** the `CreateContactMergeParam` type is now
+  `CreateContactMergeRequest`.
+- `client.crm.contactMerges.create` can report findings in
+  `CONFIRMATION_REQUIRED` and `FINDINGS_BLOCKED`.
+- These WhatsApp writes are no longer retried after a connection failure or
+  server error, because repeating them is not safe: `agents.update`,
+  `broadcastSuppressions.delete`, `broadcasts.pause`,
+  `broadcasts.recipients.remove`, `broadcasts.update` and
+  `messageTemplates.replace`.
+- Retries are safer: only calls that are safe to repeat are retried, a problem
+  marked `retryable: false` is not retried, and a retry never starts before the
+  server's hint.
+- **Breaking:** if the server asks you to wait more than 10 seconds before
+  retrying, the error is now thrown at once. Before, the SDK waited up to 60
+  seconds.
+- **Breaking:** no retry starts more than 15 seconds after the first attempt,
+  whatever `maxRetries` says. With the default 60-second timeout, a call that
+  timed out is no longer retried.

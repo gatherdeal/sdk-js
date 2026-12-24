@@ -1,3 +1,4 @@
+import type * as appointment from "./appointment.js";
 import { bindService, type BoundMethods } from "./bind.js";
 import type * as crm from "./crm.js";
 import type { ErrorGuard } from "./generated/operation.js";
@@ -119,6 +120,7 @@ function checkBaseURL(where: string, value: string, allowInsecureHttp: boolean):
 }
 
 export class GatherDeal {
+  readonly appointment: ServiceClient<typeof operations.appointment, appointment.ProblemCode, appointment.ProblemDetails>;
   readonly crm: CRMClient;
   readonly identity: ServiceClient<typeof operations.identity, identity.ProblemCode, identity.ProblemDetails>;
   readonly whatsapp: ServiceClient<typeof operations.whatsapp, whatsapp.ProblemCode, whatsapp.ProblemDetails>;
@@ -165,6 +167,9 @@ export class GatherDeal {
         checkBaseURL(`serviceBaseURLs.${name}`, override, allowInsecureHttp);
       return { config, baseUrl, problems: problems[name] };
     };
+    this.appointment = bindService<typeof operations.appointment, appointment.ProblemCode, appointment.ProblemDetails>(
+      operations.appointment, "appointment", bindingFor("appointment"),
+    );
     const crmClient = bindService<typeof operations.crm, crm.ProblemCode, crm.ProblemDetails>(
       operations.crm, "crm", bindingFor("crm"),
     );
