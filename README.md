@@ -257,8 +257,8 @@ If you do not know whether a write succeeded, for example after a timeout or a
 restart, call it again with the **same key and the same params**. A new key can
 book the customer twice. Do not preview again for a retry.
 
-If the write fails with `REVIEW_CHANGED` or `APPOINTMENT_VERSION_CHANGED`, what
-your user agreed to is out of date. Preview again, ask again, and use a new key.
+If the write fails with `REVIEW_CHANGED`, `APPOINTMENT_VERSION_CHANGED` or
+`APPOINTMENT_BOOKING_TERMS_CHANGED`, what your user agreed to is out of date. Preview again, ask again, and use a new key.
 `CONFIRMATION_REQUIRED` and `FINDINGS_BLOCKED` mean that a booking rule refuses
 the write. An API key cannot override it; choose another time.
 
