@@ -197,8 +197,13 @@ says, and write only after they agree. The preview writes nothing. Its
 `write_inputs` tie the write to what was shown, so send them back unchanged.
 
 In TypeScript, assert the params type when you add `write_inputs`, as below.
-The preview types some values, such as the price basis, more loosely than the
-write accepts.
+The preview types the price currency as possibly `null`, which the write's type
+does not allow.
+
+A new booking is confirmed unless `is_confirmed_immediately` is `false`. With
+`false` it is pending and held for a limited time: it is cancelled when the hold
+ends unless staff confirm it in the web app, and the customer may be told.
+`preview.review.status` says what the booking will be.
 
 ### Find a free time
 
