@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `@gatherdeal/sdk/form`: show a published form in your own page with your own
+  components, without an API key.
+
 ## 0.10.0
 
 ### Added
