@@ -123,12 +123,15 @@ describe("form states", () => {
 
   it("applies what a check returns without showing violations", async () => {
     const violations = [{ field_id: "a", code: "invalid_answer" }];
-    const { form } = await open(rendered({ visible: ["a", "b"] }), checked(["a"], ["a"], violations));
+    const { form } = await open(rendered({ visible: ["a", "b"] }), checked(["a"], ["a"], violations), checked(["a", "b"]));
     type(form, "b", "gone");
     type(form, "a", "x");
     await until(form, () => active(form).steps[0]!.questions.length === 1);
     assert.equal(question(form, "a").required, true);
     assert.deepEqual(question(form, "a").violations, []);
+    type(form, "a", "back");
+    await until(form, () => active(form).steps[0]!.questions.length === 2);
+    assert.equal(question(form, "b").value, undefined);
   });
 
   it("keeps the answers when a check fails, and checks again on submit", async () => {
@@ -498,6 +501,28 @@ describe("form interruptions and updates", () => {
     await form.submit();
     assert.equal(form.getSnapshot().status, "submitted");
     assert.equal(calls.length, 7);
+  });
+
+  it("sends nothing on the first send after an update that marked an answer", async () => {
+    const { form, calls } = await open(
+      rendered(), conflict(), rendered({ revision: "r2", fields: reworded }), checked(), checked(), accepted(),
+    );
+    type(form, "a", "kept");
+    await settled(form, "form_updated");
+    assert.deepEqual(await form.submit(), { focusId: "a" });
+    assert.equal(calls.length, 4);
+    await form.submit();
+    assert.equal(form.getSnapshot().status, "submitted");
+  });
+
+  it("repeats an update that could not be rendered", async () => {
+    for (const [failure, code] of [[offline, "check_failed"], [problem(429, "RATE_LIMITED"), "rate_limited"]] as const) {
+      const { form } = await open(rendered(both), conflict(), failure, rendered({ ...both, revision: "r2" }), checked(["a", "b"]));
+      await form.submit();
+      assert.equal(active(form).notice!.code, code);
+      form.retry();
+      await settled(form, "form_updated");
+    }
   });
 
   it("keeps the other options of a multiple choice", async () => {
