@@ -467,6 +467,10 @@ in the deal update above. The SDK sends it in `If-Match`. Reuse the returned
 `revision` for the next update. If you get a 412 (`PreconditionFailedError`),
 read the resource again and reapply your change with the fresh revision.
 
+Some writes take `ifMatch` as an option you may leave out. Without it the
+write applies whatever the current revision is; with it, the rules on this
+page apply.
+
 If you get `OutcomeUnknownError`, the write may already have been applied.
 Read the resource using the method named by `error.readOperation` and
 compare the fields you intended to set. A changed revision alone cannot
@@ -748,7 +752,7 @@ client.identity.outlets.get("outlet-id").then((outlet) => console.log(outlet.id)
 | `signal` | Cancel the call with an `AbortSignal`. |
 | `headers` | Override default headers case-insensitively. Use `null` to remove an inherited header. |
 | `idempotencyKey` | Set the key for a write that accepts one. |
-| `ifMatch` | Supply the required revision for a conditional write. |
+| `ifMatch` | Supply the revision for a conditional write. |
 
 Pass `undefined` in the params slot when you only need call options.
 Use `withOptions()` to create a client with inherited settings and selected
