@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.11.0
+
+### Added
+
+- `@gatherdeal/sdk/form`: show a published form in your own page with your own
+  components, without an API key. Its `trafficSource` option records the page
+  and link that brought a visitor. `campaignNotice` says what is recorded beside
+  the answers: campaign parameters, the traffic source or both.
+- `client.crm.dealContacts.list`.
+- CRM deals carry their outcome, owner, outlet, amount and close dates, and a
+  booking that is part of a visit carries `visit`.
+- CRM writes can fail with `QUOTA_EXCEEDED`, and contact writes with
+  `CRM_CONTACT_REFERRER_NOT_ALLOWED`.
+
+### Changed
+
+- These CRM writes are no longer retried after a connection failure or server
+  error, because repeating them is not safe: `contactTagAssignments.add` and
+  `.remove`, `contactTagGroups.update`, `contacts.update`, `deals.update`,
+  `fieldDefinitions.update` and `.unarchive`, `leads.claim` and `.update`, and
+  `segments.update`.
+- `client.crm.deals.create` sends `outlet_id` in the body as the deal's home
+  outlet, no longer as the outlet the request acts in; it is required if you can
+  write deals at several outlets and have none selected.
+- `client.whatsapp.broadcasts.resume` sends an idempotency key and accepts
+  `idempotencyKey`.
+- A resource's `concurrent_limit` counts people in shareable appointments and
+  sessions, not appointments.
+- CRM field definitions: the API refuses `is_required: true` for now, takes
+  `is_filterable` on text fields only, and limits labels to 100 characters.
+- `ContactMergeService` no longer lists `ecommerce`.
+
 ## 0.10.0
 
 ### Added

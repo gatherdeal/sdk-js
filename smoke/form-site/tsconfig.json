@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": [], "lib": ["es2022", "dom", "dom.iterable"], "paths": { "@gatherdeal/sdk/form": ["../../src/form.ts"] } },
+  "files": ["main.ts"]
+}

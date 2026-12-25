@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-for (const entry of ["", "/appointment", "/crm", "/identity", "/whatsapp", "/internal"]) {
+for (const entry of ["", "/appointment", "/crm", "/form", "/identity", "/whatsapp", "/internal"]) {
   const name = `@gatherdeal/sdk${entry}`;
   const cjs = require(name);
   const esm = await import(name);

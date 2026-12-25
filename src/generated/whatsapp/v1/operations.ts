@@ -1138,7 +1138,7 @@ export const broadcastsResume = {
   body: "none",
   success: { status: 200, body: "json", required: ["broadcast", "status"] },
   result: { kind: "resource", key: "broadcast" },
-  idempotency: "safe",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1157,8 +1157,8 @@ export const broadcastsResume = {
     "WHATSAPP_BROADCAST_SENDER_UNAVAILABLE",
     "WHATSAPP_BROADCAST_STATE_CONFLICT",
   ],
-  "~types": undefined as unknown as { readonly args: [broadcastId: string, params?: BroadcastResumeParams, options?: RequestOptions]; readonly result: APIPromise<T.Broadcast> },
-} as const satisfies Operation<[broadcastId: string, params?: BroadcastResumeParams, options?: RequestOptions], APIPromise<T.Broadcast>, BroadcastResumeErrorCode>;
+  "~types": undefined as unknown as { readonly args: [broadcastId: string, params?: BroadcastResumeParams, options?: KeyedRequestOptions]; readonly result: APIPromise<T.Broadcast> },
+} as const satisfies Operation<[broadcastId: string, params?: BroadcastResumeParams, options?: KeyedRequestOptions], APIPromise<T.Broadcast>, BroadcastResumeErrorCode>;
 
 export type BroadcastStartParams = {
   /**

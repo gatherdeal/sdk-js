@@ -48,6 +48,22 @@ export function checkTimeout(value: number, where: string): void {
   }
 }
 
+/**
+ * The credentials an operation may carry. One that takes none also loses any
+ * credential header already in headers.
+ */
+export function credentialsFor(
+  config: TransportConfig,
+  op: Operation,
+  headers: Headers,
+): Pick<TransportConfig, "authorization" | "accessToken"> {
+  const authentication: string = op.authentication;
+  if (authentication !== "none") return config;
+  headers.delete("Authorization");
+  headers.delete("Cookie");
+  return {};
+}
+
 function idempotencyKeyOf(op: Operation, key?: string): string | undefined {
   if (key === undefined) return op.idempotency === "keyed" ? randomId() : undefined;
   if (op.idempotency !== "keyed") throw new TypeError(`${op.id}: idempotencyKey applies to keyed writes only`);
@@ -154,7 +170,8 @@ export async function invoke<T>(
   if (idempotencyKey !== undefined) headers.set("Idempotency-Key", idempotencyKey);
   if (ifMatch !== undefined) headers.set("If-Match", ifMatch);
 
-  let authorization = config.authorization;
+  const credentials = credentialsFor(config, op, headers);
+  let authorization = credentials.authorization;
   let refreshed = false;
   const started = Date.now();
   for (let attempt = 1; ; attempt++) {
@@ -170,8 +187,8 @@ export async function invoke<T>(
     let metadata: ResponseMetadata | undefined;
     let failed: unknown;
     try {
-      if (authorization === undefined && config.accessToken !== undefined) {
-        const token = await race(Promise.resolve(config.accessToken()), signal);
+      if (authorization === undefined && credentials.accessToken !== undefined) {
+        const token = await race(Promise.resolve(credentials.accessToken()), signal);
         if (!isHeaderToken(token)) throw new TypeError("accessToken provider returned an unusable token");
         authorization = `Bearer ${token}`;
       }
@@ -186,7 +203,8 @@ export async function invoke<T>(
       const raw = await race(config.fetch(request.url, init), signal);
       const observed = responseMetadata(raw);
       metadata = observed;
-      const invalid = (message: string) => new InvalidResponseError(message, observed, context);
+      const invalid = (message: string, options?: ErrorOptions) =>
+        new InvalidResponseError(message, observed, context, options);
       if (raw.status === 0 || raw.redirected || raw.type === "opaqueredirect" || (raw.status >= 300 && raw.status < 400)) {
         // Cancellation is best effort. The redirect has already been refused.
         void raw.body?.cancel().catch(() => undefined);
@@ -216,7 +234,7 @@ export async function invoke<T>(
     }
     if (failed instanceof APIUserAbortError) throw failed;
 
-    if (failed instanceof APIError && failed.status === 401 && config.accessToken !== undefined && !refreshed && attempt <= maxRetries) {
+    if (failed instanceof APIError && failed.status === 401 && credentials.accessToken !== undefined && !refreshed && attempt <= maxRetries) {
       refreshed = true;
       authorization = undefined;
       continue;

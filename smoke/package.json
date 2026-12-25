@@ -3,7 +3,7 @@
   "description": "Runtime harnesses for the workerd and Chromium smoke tests.",
   "type": "module",
   "devDependencies": {
-    "miniflare": "4.20260730.0",
-    "playwright-core": "1.65.0"
+    "miniflare": "5.20261217.1",
+    "playwright-core": "1.66.1"
   }
 }

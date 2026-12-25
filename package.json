@@ -1,6 +1,6 @@
 {
   "name": "@gatherdeal/sdk",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "GatherDeal API client for browsers, Node.js, Bun, Deno and Cloudflare Workers.",
   "license": "Apache-2.0",
   "repository": {
@@ -22,6 +22,7 @@
     "*": {
       "appointment": ["./dist/appointment.d.cts"],
       "crm": ["./dist/crm.d.cts"],
+      "form": ["./dist/form.d.cts"],
       "identity": ["./dist/identity.d.cts"],
       "whatsapp": ["./dist/whatsapp.d.cts"],
       "internal": ["./dist/internal.d.cts"]
@@ -60,6 +61,16 @@
       "require": {
         "types": "./dist/crm.d.cts",
         "default": "./dist/crm.cjs"
+      }
+    },
+    "./form": {
+      "import": {
+        "types": "./dist/form.d.ts",
+        "default": "./dist/form.js"
+      },
+      "require": {
+        "types": "./dist/form.d.cts",
+        "default": "./dist/form.cjs"
       }
     },
     "./identity": {
@@ -108,10 +119,10 @@
     "sdk"
   ],
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
-    "@types/node": "26.6.6",
+    "@arethetypeswrong/cli": "0.18.6",
+    "@types/node": "26.6.12",
     "publint": "0.3.25",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "typescript-5-0": "npm:typescript@5.0.2"
   }
 }

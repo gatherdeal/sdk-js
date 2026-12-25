@@ -178,8 +178,8 @@ export class InvalidResponseError extends GatherDealError implements ResponseMet
   readonly headers: Headers;
   readonly requestID: string | undefined;
 
-  constructor(message: string, response: ResponseMetadata, context: ErrorContext) {
-    super(`${context.operation}: ${message} (HTTP ${response.status})`, context);
+  constructor(message: string, response: ResponseMetadata, context: ErrorContext, options?: ErrorOptions) {
+    super(`${context.operation}: ${message} (HTTP ${response.status})`, context, options);
     this.status = response.status;
     this.headers = new Headers(response.headers);
     this.requestID = response.requestID;

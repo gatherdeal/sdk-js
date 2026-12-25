@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orchard &amp; Co. - contact us</title>
+    <link rel="stylesheet" href="./site.css">
+    <script type="importmap">{ "imports": { "@gatherdeal/sdk/form": "./sdk/form.js" } }</script>
+    <script type="application/json" id="config">{}</script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header>Orchard &amp; Co.</header>
+    <main>
+      <h1 id="title" dir="auto">Contact us</h1>
+      <p id="state" role="status">Loading...</p>
+      <div id="notice" role="status" tabindex="-1" hidden></div>
+      <ul id="form-errors" class="errors" role="status" tabindex="-1" hidden></ul>
+      <form id="form" novalidate hidden>
+        <div id="steps"></div>
+        <input id="honeypot" hidden tabindex="-1" autocomplete="off">
+        <p id="campaign" hidden></p>
+        <button id="send" type="submit">Send</button>
+      </form>
+      <button id="retry" type="button" hidden>Try again</button>
+      <button id="send-as-new" type="button" hidden>Send a new response anyway</button>
+    </main>
+  </body>
+</html>
