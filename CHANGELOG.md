@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.12.0
+
+### Added
+
+- `client.identity.outlets.openingDays.get`: the hours that apply to an outlet
+  on each date of a range.
+- `client.crm.fieldDefinitions.create` takes `option_labels` to name the options
+  of a choice field, and `.update` takes `option_labels` and `add_options`.
+
+### Changed
+
+- **Breaking:** `client.crm.contacts.list` and `.get` no longer take
+  `with_attributes`, and `Contact` has no `attributes`. Custom field values are
+  in `fields`.
+- **Breaking:** the `ContactAttributeBrief`, `ContactAttributeDefinition`,
+  `ContactAttributeKind`, `ContactAttributeNamespace` and
+  `ContactMergeAttributeConflictDetails` types and the
+  `CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT` error are removed.
+- `FieldDefinition.option_labels` is typed as `ChoiceOptionLabelOutput[]`.
+
 ## 0.11.0
 
 ### Added
