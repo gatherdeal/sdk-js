@@ -1,11 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
 
 ### Added
 
 - `@gatherdeal/sdk/form`: show a published form in your own page with your own
-  components, without an API key.
+  components, without an API key. Its `trafficSource` option records the page
+  and link that brought a visitor.
+- `client.crm.dealContacts.list`.
+- CRM writes can fail with `QUOTA_EXCEEDED`, and contact writes with
+  `CRM_CONTACT_REFERRER_NOT_ALLOWED`.
+
+### Changed
+
+- These CRM writes are no longer retried after a connection failure or server
+  error, because repeating them is not safe: `contactTagAssignments.add` and
+  `.remove`, `contactTagGroups.update`, `contacts.update`, `deals.update`,
+  `fieldDefinitions.update` and `.unarchive`, `leads.claim` and `.update`, and
+  `segments.update`.
 
 ## 0.10.0
 

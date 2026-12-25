@@ -683,7 +683,25 @@ later release can add a kind, which then goes to `unsupported`.
 
 Errors never reject `submit()`; they show in the snapshot. Pass `onError` to log
 error codes and request IDs. Answers are never written to browser storage and
-are not included in those errors.
+are not included in those errors. When the form takes no more responses,
+`status` is `unavailable` and `reason` tells why: `deadline_passed`, `closed`
+(closed otherwise), `response_cap_reached` or `not_found`.
+
+Pass `trafficSource` to record the page and link that brought the visitor:
+
+```ts
+import { createFormController } from "@gatherdeal/sdk/form";
+
+const form = createFormController({
+  code: "Ab12Cd34Ef56",
+  locale: "en",
+  trafficSource: { pageId: "0199f0a2-7c1e-7b3a-9c4d-2f6e8a1b5c70", code: "newsletter" },
+});
+```
+
+It is sent with the response as a hint, so put no personal data in it. A badly
+written value is left out and the response is still accepted. `campaignNotice`
+does not mention it.
 
 Your part of the page:
 
