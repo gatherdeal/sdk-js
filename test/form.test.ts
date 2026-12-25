@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { createFormController, renderQuestion, type ActiveForm, type FormController, type FormSnapshot, type KnownQuestion } from "../src/form.js";
+import { createFormController, renderQuestion, type ActiveForm, type FormController, type FormSnapshot, type KnownQuestion, type TrafficSource } from "../src/form.js";
 import { fakeFetch, problem, reply, type Reply } from "./helpers.js";
 
 const textSpec = { kind: "text", max_length: 100 };
@@ -196,6 +196,22 @@ describe("form states", () => {
     assert.match(calls[2]!.headers.get("Idempotency-Key")!, /^[0-9a-f-]{36}$/);
     assert.equal(calls[2]!.headers.get("Authorization"), null);
     assert.equal(calls[2]!.init.credentials, "omit");
+  });
+
+  it("sends the source of the visit, without a value the API could not read", async () => {
+    for (const [given, wire] of [
+      [{ pageId: "p1", code: "ig-bio", referrerHost: "l.instagram.com" }, { page_id: "p1", code: "ig-bio", referrer_host: "l.instagram.com" }],
+      [{ pageId: "p1", code: 7, referrerHost: "\ud800.example" }, { page_id: "p1" }],
+      [{ code: "ig-bio" }, undefined],
+    ] as const) {
+      const server = fakeFetch(rendered(), checked(), accepted());
+      const trafficSource = given as unknown as TrafficSource;
+      const form = createFormController({ code: "Ab12Cd34Ef56", locale: "en", fetch: server.fetch, trafficSource });
+      form.subscribe(() => {});
+      await until(form, (view) => view.status === "editing");
+      await form.submit();
+      assert.deepEqual((JSON.parse(server.calls[2]!.body!) as { traffic_source?: object }).traffic_source, wire);
+    }
   });
 
   it("finishes when the response is accepted", async () => {

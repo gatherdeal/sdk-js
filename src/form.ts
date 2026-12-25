@@ -10,7 +10,7 @@ import type { ActiveForm, FormComponents, Question } from "./form-types.js";
 export { createFormController } from "./form-controller.js";
 export type {
   ActiveForm, FormComponents, FormController, FormNotice, FormSnapshot, KnownQuestion, Question,
-  UnsupportedQuestion, Violation,
+  TrafficSource, UnsupportedQuestion, Violation,
 } from "./form-types.js";
 
 /** Renders a question with your component for its kind, else with `unsupported`. */

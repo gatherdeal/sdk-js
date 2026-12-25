@@ -1,3 +1,16 @@
+/**
+ * The page and link that brought the visitor, sent with the response. A hint
+ * only: put no personal data in it. A value the server cannot read is left out.
+ */
+export interface TrafficSource {
+  /** The page's ID, a UUID. Without a valid one nothing is stored. */
+  readonly pageId: string;
+  /** The link's code: up to 32 lowercase letters, digits or hyphens. */
+  readonly code?: string | undefined;
+  /** Host name of the referring site. */
+  readonly referrerHost?: string | undefined;
+}
+
 export interface FormController {
   /** The first subscriber starts loading; the last one to leave stops requests. */
   subscribe(listener: () => void): () => void;

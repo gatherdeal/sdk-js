@@ -3,7 +3,7 @@ import { APIError, type InvalidResponseError } from "./errors.js";
 import { readDocument, readEvaluation, readViolation, type Document, type Evaluation, type Field, type ServerViolation, type Value } from "./form-document.js";
 import { prepareLanguage, textLanguage, type TextLanguage } from "./form-language.js";
 import { campaignNotice, texts, type Texts } from "./form-texts.js";
-import type { ActiveForm, FormController, FormNotice, FormSnapshot, Question, Violation } from "./form-types.js";
+import type { ActiveForm, FormController, FormNotice, FormSnapshot, Question, TrafficSource, Violation } from "./form-types.js";
 import type { Operation } from "./generated/operation.js";
 import { publishedFormsEvaluate, publishedFormsGet, publishedFormsSubmit } from "./generated/form/v1/operations.js";
 import { serializeRequest, type SerializedRequest } from "./request.js";
@@ -20,6 +20,20 @@ type NoticeCode = FormNotice["code"];
 
 /** The language of the built-in texts of each snapshot, for renderQuestion. */
 export const snapshotLanguage = new WeakMap<ActiveForm, TextLanguage>();
+
+/**
+ * The source as the API takes it. The API leaves out a badly written value by
+ * itself, but refuses the whole response for one that is not readable text.
+ */
+function trafficOf(source: TrafficSource | undefined) {
+  // Every value the API stores is short, visible ASCII.
+  const text = (value: unknown) => typeof value === "string" && /^[!-~]{1,253}$/.test(value) ? value : undefined;
+  const page = text(source?.pageId);
+  if (page === undefined) return undefined;
+  const code = text(source!.code);
+  const host = text(source!.referrerHost);
+  return { page_id: page, ...(code === undefined ? {} : { code }), ...(host === undefined ? {} : { referrer_host: host }) };
+}
 
 function closedReason(error: unknown): "deadline_passed" | "closed" | "response_cap_reached" | undefined {
   if (!(error instanceof APIError)) return undefined;
@@ -69,11 +83,13 @@ export function createFormController(options: {
   baseURL?: string;
   fetch?: typeof fetch;
   onError?: (error: Error) => void;
+  trafficSource?: TrafficSource | undefined;
 }): FormController {
   const { code, onError, fetch: fetchImpl } = options;
   if (typeof code !== "string" || !/^[0-9A-Za-z]{12}$/.test(code)) {
     throw new TypeError("GatherDeal: code must be the 12 characters of a form link");
   }
+  const traffic = trafficOf(options.trafficSource);
   const locale = prepareLanguage(options.locale);
   const language = textLanguage(locale);
   const say: Texts = texts[language];
@@ -554,6 +570,7 @@ export function createFormController(options: {
       answers: wire(fields.keys()),
       honeypot,
       ...(Object.keys(utm).length > 0 ? { utm } : {}),
+      ...(traffic === undefined ? {} : { traffic_source: traffic }),
     };
     const request = serializeRequest(publishedFormsSubmit, body, baseUrl, undefined);
     if (new TextEncoder().encode(request.body).length > MAX_BODY_BYTES) {
