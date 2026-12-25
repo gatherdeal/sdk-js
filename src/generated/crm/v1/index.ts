@@ -433,7 +433,7 @@ export const operations = {
     /**
      * Update a field definition.
      *
-     * Changes a definition's label or turns requiredness or uniqueness off.
+     * Changes a definition's label, appends or renames a choice field's options, or turns requiredness or uniqueness off. Options cannot be removed or reordered.
      *
      * Requires the permissions `crm.field_definition.write`.
      */

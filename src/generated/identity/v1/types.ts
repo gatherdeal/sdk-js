@@ -148,6 +148,94 @@ export interface Group {
   rules?: Array<Rule | null> | null;
 }
 
+export type LocalizedText = Record<string, string>;
+
+/**
+ * OpeningDay is what applies on one local date.
+ */
+export interface OpeningDay {
+  /**
+   * Gregorian calendar date in YYYY-MM-DD format, with year 0001 through 9999.
+   */
+  date: string;
+  /**
+   * Local intervals; empty when closed or when nothing is stated.
+   */
+  intervals: BusinessHoursIntervalOutput[];
+  /**
+   * Whose statement decided the date: organization or outlet. Absent when no
+   * hours are stated, which differs from closed.
+   */
+  level?: string;
+  /**
+   * The special day that applies; absent when the normal week does by itself.
+   */
+  special_day?: OpeningHoursSpecialDay;
+}
+
+/**
+ * OpeningDays is what applies on each date of a requested range.
+ */
+export interface OpeningDays {
+  /**
+   * What applies on each requested date, in date order.
+   */
+  days: OpeningDay[];
+  /**
+   * IANA time zone of the intervals; empty when neither the outlet nor the
+   * organization has one.
+   */
+  timezone: string;
+}
+
+/**
+ * OpeningHoursHoliday names the public holiday a special day answers.
+ */
+export interface OpeningHoursHoliday {
+  /**
+   * ID of the public holiday.
+   */
+  id: string;
+  /**
+   * Name of the public holiday.
+   */
+  name?: LocalizedText;
+}
+
+/**
+ * OpeningHoursSpecialDay is a dated statement that replaces the normal week.
+ */
+export interface OpeningHoursSpecialDay {
+  /**
+   * Last local date, included.
+   */
+  end_date: string;
+  /**
+   * The public holiday this special day is for, if any.
+   */
+  holiday?: OpeningHoursHoliday;
+  /**
+   * ID of the special day.
+   */
+  id: string;
+  /**
+   * Set only for kind hours.
+   */
+  intervals?: BusinessHoursIntervalOutput[];
+  /**
+   * Closed, its own hours, or the normal week.
+   */
+  kind: SpecialDayKind;
+  /**
+   * The merchant's own name; without one, show the holiday's.
+   */
+  name?: LocalizedText;
+  /**
+   * First local date, included.
+   */
+  start_date: string;
+}
+
 /**
  * Operator represents a comparison operator used in a filter Rule.
  */
@@ -414,6 +502,11 @@ export interface Rule {
   op?: Operator;
   value?: unknown;
 }
+
+/**
+ * SpecialDayKind says what a special day does to its dates.
+ */
+export type SpecialDayKind = "closed" | "hours" | "regular" | (string & {});
 
 /**
  * Whether a list response counts the matching rows: exact counts them, none

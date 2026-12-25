@@ -787,7 +787,6 @@ export type ContactMergeCreateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE"
   | "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT"
-  | "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT"
   | "CRM_CONTACT_MERGE_HOLDS_VALUE"
   | "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT"
   | "CRM_CONTACT_MERGE_IN_PROGRESS"
@@ -828,7 +827,6 @@ export const contactMergesCreate = {
     "CONFLICT",
     "CRM_CONTACT_IDENTIFIER_NOT_APPLICABLE",
     "CRM_CONTACT_MERGE_ACCOUNT_CONFLICT",
-    "CRM_CONTACT_MERGE_ATTRIBUTE_CONFLICT",
     "CRM_CONTACT_MERGE_HOLDS_VALUE",
     "CRM_CONTACT_MERGE_IDENTIFIER_CONFLICT",
     "CRM_CONTACT_MERGE_IN_PROGRESS",
@@ -2103,10 +2101,6 @@ export type ContactGetParams = {
    */
   with_tags?: boolean;
   /**
-   * Include the contact's attributes.
-   */
-  with_attributes?: boolean;
-  /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
@@ -2132,7 +2126,6 @@ export const contactsGet = {
     { member: "with_phones", name: "with_phones", in: "query", required: false, encoding: "scalar" },
     { member: "with_emails", name: "with_emails", in: "query", required: false, encoding: "scalar" },
     { member: "with_tags", name: "with_tags", in: "query", required: false, encoding: "scalar" },
-    { member: "with_attributes", name: "with_attributes", in: "query", required: false, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
@@ -2262,10 +2255,6 @@ export type ContactListParams = {
    */
   with_tags?: boolean;
   /**
-   * Include each contact's attributes.
-   */
-  with_attributes?: boolean;
-  /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
@@ -2311,7 +2300,6 @@ export const contactsList = {
     { member: "with_phones", name: "with_phones", in: "query", required: false, encoding: "scalar" },
     { member: "with_emails", name: "with_emails", in: "query", required: false, encoding: "scalar" },
     { member: "with_tags", name: "with_tags", in: "query", required: false, encoding: "scalar" },
-    { member: "with_attributes", name: "with_attributes", in: "query", required: false, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
