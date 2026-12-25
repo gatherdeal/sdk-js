@@ -207,6 +207,7 @@ export type ContactExternalEventCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -234,6 +235,7 @@ export const contactExternalEventsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -548,6 +550,7 @@ export type ContactLogBatchCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -579,6 +582,7 @@ export const contactLogsBatchCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -610,6 +614,7 @@ export type ContactLogCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -638,6 +643,7 @@ export const contactLogsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -1180,7 +1186,7 @@ export const contactTagAssignmentsAdd = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1370,7 +1376,7 @@ export const contactTagAssignmentsRemove = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1626,7 +1632,7 @@ export const contactTagGroupsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1894,6 +1900,7 @@ export type ContactBatchCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -1926,6 +1933,7 @@ export const contactsBatchCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -1966,6 +1974,7 @@ export type ContactCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -2003,6 +2012,7 @@ export const contactsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -2038,6 +2048,7 @@ export type ContactFindOrCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -2070,6 +2081,7 @@ export const contactsFindOrCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -2432,7 +2444,7 @@ export const contactsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -2461,6 +2473,113 @@ export const contactsUpdate = {
   ],
   "~types": undefined as unknown as { readonly args: [id: string, params?: ContactUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
 } as const satisfies Operation<[id: string, params?: ContactUpdateParams, options?: RequestOptions], APIPromise<void>, ContactUpdateErrorCode>;
+
+export type DealContactListParams = {
+  /**
+   * Deal identifier.
+   */
+  id: string;
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type DealContactListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const dealContactsList = {
+  id: "crm.deal_contacts.list",
+  method: "GET",
+  path: "/v1/deals/{id}/contacts",
+  parameters: [
+    { member: "id", name: "id", in: "path", required: true, encoding: "scalar" },
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["contacts", "status"] },
+  result: { kind: "page", key: "contacts", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "contacts",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: DealContactListParams, options?: RequestOptions]; readonly result: PagePromise<T.DealContact> },
+} as const satisfies Operation<[params: DealContactListParams, options?: RequestOptions], PagePromise<T.DealContact>, DealContactListErrorCode>;
 
 export type DealSnapshotListParams = {
   /**
@@ -2556,12 +2675,7 @@ export const dealSnapshotsList = {
   "~types": undefined as unknown as { readonly args: [params?: DealSnapshotListParams, options?: RequestOptions]; readonly result: PagePromise<T.DealSnapshot> },
 } as const satisfies Operation<[params?: DealSnapshotListParams, options?: RequestOptions], PagePromise<T.DealSnapshot>, DealSnapshotListErrorCode>;
 
-export type DealCreateParams = {
-  /**
-   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
-   */
-  outlet_id?: string;
-} & T.CreateSalesPipelineDealParam;
+export type DealCreateParams = T.CreateSalesPipelineDealParam;
 export type DealCreateResponse = {
   /**
    * Identifier of the affected resource.
@@ -2585,6 +2699,7 @@ export type DealCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -2592,9 +2707,7 @@ export const dealsCreate = {
   id: "crm.deals.create",
   method: "POST",
   path: "/v1/deals",
-  parameters: [
-    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
-  ],
+  parameters: [],
   body: "required",
   success: { status: 201, body: "json", required: ["id", "status"] },
   result: { kind: "object" },
@@ -2618,6 +2731,7 @@ export const dealsCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -2831,7 +2945,7 @@ export const dealsUpdate = {
   body: "required",
   success: { status: 200, body: "json", required: ["revision", "status"] },
   result: { kind: "object" },
-  idempotency: "safe",
+  idempotency: "none",
   conditional: { read: "crm.deals.get" },
   authentication: "required",
   organizationKeys: true,
@@ -3004,7 +3118,7 @@ export const fieldDefinitionsUnarchive = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -3044,7 +3158,7 @@ export const fieldDefinitionsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -3133,7 +3247,7 @@ export const leadsClaim = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -3185,6 +3299,7 @@ export type LeadDetailConvertErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -3223,6 +3338,7 @@ export const leadsConvert = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -3510,7 +3626,7 @@ export const leadsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -4419,7 +4535,7 @@ export const segmentsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "none",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -4573,6 +4689,7 @@ export type TaskCreateErrorCode =
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -4599,6 +4716,7 @@ export const tasksCreate = {
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",

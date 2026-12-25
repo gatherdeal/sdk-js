@@ -7,6 +7,9 @@
  * descriptor and the call arguments.
  */
 
+/** Number of this file: a higher one holds everything a lower one does. */
+export const descriptorVersion = 2 as const;
+
 /** How a parameter value travels. */
 export type ParameterEncoding =
   /** One value: strings as is, numbers and booleans as their JSON text. */
@@ -83,9 +86,16 @@ export interface Operation<Args extends readonly unknown[] = readonly unknown[],
   /** Atomic batch write: chunk by maxItems; a BATCH_REJECTED lists items with these codes by index. */
   readonly batch?: { readonly verb: string; readonly maxItems: number; readonly itemErrors: readonly string[] };
   readonly conditional?: { readonly read: string };
-  readonly authentication: "required" | "optional";
+  /** "none": the runtime sends no credential, whatever the client holds. */
+  readonly authentication: "required" | "optional" | "none";
   readonly organizationKeys: boolean;
   readonly errors: readonly Code[];
+  /**
+   * Present when the result holds an open union. The runtime applies it to the
+   * raw JSON of the result value (to each item of a page): a member the union
+   * does not list becomes its unknown case.
+   */
+  readonly decode?: (data: unknown) => unknown;
   /** The findings member is the details of the operation's CONFIRMATION_REQUIRED and FINDINGS_BLOCKED when it declares findings. */
   readonly "~types"?: { readonly args: Args; readonly result: Result; readonly findings?: Findings };
 }
@@ -163,6 +173,7 @@ export interface ErrorGuard<Code extends string, PD> {
 /** The callable signature and error guard of an operation descriptor. */
 export type Method<O, PD> = O extends Operation<infer A, infer R, infer C, infer F>
   ? ((...args: A) => R) & ErrorGuard<C, unknown extends F ? PD
+    : F extends { CONFIRMATION_REQUIRED: unknown; FINDINGS_BLOCKED: unknown } ? Omit<PD, keyof F> & F
     : Omit<PD, "CONFIRMATION_REQUIRED" | "FINDINGS_BLOCKED"> & Record<"CONFIRMATION_REQUIRED" | "FINDINGS_BLOCKED", F>>
   : never;
 

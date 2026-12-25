@@ -416,8 +416,10 @@ export interface AvailabilityCandidate {
    */
   assignments: AvailabilitySelection[];
   /**
-   * Places still free in the session. Absent for a free time of an on_demand service for API keys
-   * and delegated logins.
+   * Places still free in the session, or, for a free time of an on_demand service, the most people
+   * one booking can have with the resources in assignments; where no staff is chosen yet, with the
+   * member who has the most room. Absent for a free time of an on_demand service for API keys and
+   * delegated logins.
    */
   available_places?: number;
   /**
@@ -541,8 +543,8 @@ export interface Booking {
    */
   admissions: Admission[];
   /**
-   * Staff, rooms and equipment assigned now; empty when none is assigned or visible, as after the appointment is
-   * closed. Present only when requested with with_allocations.
+   * Staff, rooms and equipment assigned now, or those that served once the session is completed; empty when none is
+   * assigned or visible, as on a cancelled booking. Present only when requested with with_allocations.
    */
   allocations?: BookingAllocation[];
   /**
@@ -639,6 +641,10 @@ export interface Booking {
    * The agreed price. A cancelled booking still shows the agreed terms; they are not an amount owed.
    */
   terms: AcceptedTermsOutput;
+  /**
+   * The visit this booking is one service of. Absent for a booking on its own.
+   */
+  visit?: VisitRef;
   /**
    * Position in the waiting line of the session, starting at 1. Absent when not waiting.
    */
@@ -1336,8 +1342,8 @@ export interface EffectiveWeek {
 
 /**
  * How a finding applies: block refuses the request and cannot be waived;
- * confirm refuses it until a permitted caller acknowledges the finding and
- * gives a reason; notify does not refuse and is reported as a warning.
+ * confirm refuses it until a permitted caller acknowledges the finding and,
+ * where the finding asks for one, gives a reason; notify does not refuse and is reported as a warning.
  */
 export type Enforcement = "block" | "confirm" | "notify" | (string & {});
 
@@ -1352,7 +1358,7 @@ export type Engagement = "exclusive" | "shareable" | (string & {});
  * "crm.access". An operation that requires a feature outside the organization's
  * plan is refused, and the refusal names the missing features.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pos.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
 
 /**
  * Details of the FEATURE_NOT_ENTITLED error.
@@ -1809,7 +1815,8 @@ export type OfferingModeParam = "on_demand" | "scheduled";
 export interface OfferingRequirement {
   /**
    * exclusive: the appointment takes each chosen one for itself. shareable: it may run at the same
-   * time as other shareable appointments of the same one.
+   * time as other shareable appointments of the same one. Only shareable appointments count against
+   * the concurrent_limit of the chosen ones.
    */
   engagement: Engagement;
   /**
@@ -2286,7 +2293,10 @@ export interface ResolvedWeek {
 
 export interface Resource {
   /**
-   * Most shareable appointments it takes at the same time. Absent when no limit is set.
+   * Most people it takes at the same time in shareable appointments and sessions, over all outlets.
+   * A booking counts with its whole party, a session with all its places, also unsold ones. An
+   * exclusive appointment or session takes it whole: it does not count and is not limited by this.
+   * Absent when no limit is set.
    */
   concurrent_limit?: number;
   /**
@@ -2363,7 +2373,10 @@ export type ResourceKindParam = "equipment" | "person" | "space";
 
 export interface ResourceListItem {
   /**
-   * Most shareable appointments it takes at the same time. Absent when no limit is set.
+   * Most people it takes at the same time in shareable appointments and sessions, over all outlets.
+   * A booking counts with its whole party, a session with all its places, also unsold ones. An
+   * exclusive appointment or session takes it whole: it does not count and is not limited by this.
+   * Absent when no limit is set.
    */
   concurrent_limit?: number;
   /**
@@ -2575,4 +2588,35 @@ export interface Valuestring {
    * The value, in the language given by language.
    */
   value: string;
+}
+
+/**
+ * VisitRef is where a booking stands in its visit.
+ */
+export interface VisitRef {
+  /**
+   * When the customer arrived (UTC). Absent until then.
+   */
+  arrived_at?: string;
+  /**
+   * Id of the visit.
+   */
+  id: string;
+  /**
+   * Whether the customer has arrived for the visit. A booking of an arrived visit stays confirmed until
+   * it is completed.
+   */
+  is_arrived: boolean;
+  /**
+   * Services of the visit that are pending, confirmed or checked in.
+   */
+  open_count: number;
+  /**
+   * Place of this booking among the counted services, by start, from 1. Absent for a cancelled or voided one.
+   */
+  position?: number;
+  /**
+   * Services of the visit that are not cancelled or voided.
+   */
+  service_count: number;
 }
