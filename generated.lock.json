@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "set": "sha256:2fcec582d08af2687a3f27ff3f48349ccc25c3b5307442a0b53fe64d186b0e77",
+  "set": "sha256:74553212f8737a119b1b8bb591ed47707fcb9ca8ad3324fc23bca9fa6fbe9f1a",
   "services": [
     {
       "service": "agentic",
@@ -92,7 +92,7 @@
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "78aaaf8d32a73550ba5bb72cbebc1a576a7c1987fe561d1dc393fe8e319430e3",
+      "contract_sha256": "72cba12e07da418fa989b9c44511659803becadc95bcbbad450198a51ea624c9",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
         "crm.contact_duplicates.get",
@@ -181,10 +181,11 @@
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "52cb2c2105dcf269c19625bae05ccfe483883d44696ded2dcbb12dd26ceaa38f",
+      "contract_sha256": "e244f9c3aeb076a2a54ad091a0be424d779ed9ef34ef0f0d1eb4919be109842a",
       "public_ids": [
         "identity.outlets.get",
-        "identity.outlets.list"
+        "identity.outlets.list",
+        "identity.outlets.opening_days.get"
       ]
     },
     {
@@ -275,23 +276,23 @@
     },
     {
       "path": "crm/v1/errors.ts",
-      "sha256": "3f4004998b841f6d381274b3179398963ce45aac41cff6328c7c2d6c05604a38",
-      "size": 12156
+      "sha256": "37053a62142f997749aea19730bfd8581e7570a46f677c980ba763ec71e88b51",
+      "size": 11965
     },
     {
       "path": "crm/v1/index.ts",
-      "sha256": "f9eff55ac6a1e80fbd0d8095efee03e2596b155d0f6c6d5de633fd052e462ccf",
-      "size": 25987
+      "sha256": "1f1b6a7f3a6d268a37eab92f4bd87d65aff56d27ee1045f6e3b9c856a7504c0d",
+      "size": 26073
     },
     {
       "path": "crm/v1/operations.ts",
-      "sha256": "c41fa3abe53cb37c475ae390f5a31ba7adaae28a67ffa33d32f03d61f35ab5be",
-      "size": 169577
+      "sha256": "d15ecf897afdadbac7fef751e6cb4d11ebd3351a0b674f5431ea3f98bb300da0",
+      "size": 169109
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "4ae3601bab8873ac13e1c28c19de225bc49acebde210c75eb5282b3c4ef4d073",
-      "size": 88761
+      "sha256": "45ea280fecbddfa8d5d8e36b2d1d692df3d5a5f46ed6189df81a0f5f2abc4399",
+      "size": 87854
     },
     {
       "path": "form/v1/errors.ts",
@@ -320,18 +321,18 @@
     },
     {
       "path": "identity/v1/index.ts",
-      "sha256": "30bc49d5c7d24fe3db824e9afaa3ffb92272e9385920117595570ca8f0d0db03",
-      "size": 982
+      "sha256": "fab6651dbc61e9d24adb4d90936e876fc1dc4c1f706ccb77b67c276bf8209e83",
+      "size": 1268
     },
     {
       "path": "identity/v1/operations.ts",
-      "sha256": "cefa6b8e496df4e304e58f91a881f389c296392e0714f5e83df67a9a333d6b90",
-      "size": 7992
+      "sha256": "cb888d0a670f6c775b8d65bc7e039ed531307ee2b725961aaa041f845d2c6ae6",
+      "size": 10133
     },
     {
       "path": "identity/v1/types.ts",
-      "sha256": "ea5267e1de7648d339c267931c094ce004254c0ae1da75faed5580640b58fc3e",
-      "size": 14315
+      "sha256": "75349b9d2c67b2371f5df57417a4393abd0b4d002adb37b04abe747c232c516e",
+      "size": 16394
     },
     {
       "path": "operation.ts",

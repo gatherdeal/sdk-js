@@ -217,3 +217,67 @@ export const outletsList = {
   ],
   "~types": undefined as unknown as { readonly args: [params?: OutletListParams, options?: RequestOptions]; readonly result: PagePromise<T.Outlet> },
 } as const satisfies Operation<[params?: OutletListParams, options?: RequestOptions], PagePromise<T.Outlet>, OutletListErrorCode>;
+
+export type OpeningDaysGetParams = {
+  /**
+   * UUID of the outlet.
+   */
+  id: string;
+  /**
+   * First local date, included.
+   */
+  from: string;
+  /**
+   * Last local date, included; at most 62 days from from.
+   */
+  to: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type OpeningDaysGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "IDENTITY_DISTRIBUTION_NOT_FOUND"
+  | "IDENTITY_ORGANIZATION_NOT_FOUND"
+  | "IDENTITY_OUTLET_MEMBERSHIP_REQUIRED"
+  | "IDENTITY_OUTLET_NOT_FOUND"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const outletsOpeningDaysGet = {
+  id: "identity.outlets.opening_days.get",
+  method: "GET",
+  path: "/v1/outlets/{id}/opening-days",
+  parameters: [
+    { member: "id", name: "id", in: "path", required: true, encoding: "scalar" },
+    { member: "from", name: "from", in: "query", required: true, encoding: "scalar" },
+    { member: "to", name: "to", in: "query", required: true, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["opening_days", "status"] },
+  result: { kind: "resource", key: "opening_days" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "IDENTITY_DISTRIBUTION_NOT_FOUND",
+    "IDENTITY_ORGANIZATION_NOT_FOUND",
+    "IDENTITY_OUTLET_MEMBERSHIP_REQUIRED",
+    "IDENTITY_OUTLET_NOT_FOUND",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: OpeningDaysGetParams, options?: RequestOptions]; readonly result: APIPromise<T.OpeningDays> },
+} as const satisfies Operation<[params: OpeningDaysGetParams, options?: RequestOptions], APIPromise<T.OpeningDays>, OpeningDaysGetErrorCode>;

@@ -34,5 +34,15 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.outletsList,
+    openingDays: {
+      /**
+       * Get an opening days.
+       *
+       * Returns the hours that apply to the outlet on each date, its own or the organization's.
+       *
+       * Requires the permissions `identity.outlet.read`.
+       */
+      get: op.outletsOpeningDaysGet,
+    },
   },
 } as const;

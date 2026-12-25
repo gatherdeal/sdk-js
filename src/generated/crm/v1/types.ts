@@ -200,6 +200,20 @@ export interface ChoiceOptionLabel {
   /**
    * Label by locale.
    */
+  label: Record<string, string>;
+  /**
+   * Option the label names, as listed in the spec.
+   */
+  option: string;
+}
+
+/**
+ * ChoiceOptionLabel is the label of one option of a choice field.
+ */
+export interface ChoiceOptionLabelOutput {
+  /**
+   * Label by locale.
+   */
   label: Record<string, string> | null;
   /**
    * Option the label names, as listed in the spec.
@@ -242,87 +256,6 @@ export type ConsentChannelParam = "whatsapp";
 export type ConsentPurpose = "marketing" | "utility" | (string & {});
 
 export type ConsentPurposeParam = "marketing" | "utility";
-
-export interface ContactAttributeBrief {
-  /**
-   * Definition of the assigned attribute.
-   */
-  attribute: ContactAttributeDefinition;
-  /**
-   * Attribute definition identifier.
-   */
-  attribute_id: string;
-  /**
-   * Contact holding the attribute.
-   */
-  contact_id: string;
-  /**
-   * When the attribute was assigned.
-   */
-  create_at: string;
-  /**
-   * Attribute association identifier.
-   */
-  id: string;
-  /**
-   * When the association was last updated.
-   */
-  update_at: string;
-}
-
-export interface ContactAttributeDefinition {
-  /**
-   * When the definition was created.
-   */
-  create_at: string;
-  /**
-   * Definition identifier.
-   */
-  id: string;
-  /**
-   * Whether the definition is enabled.
-   */
-  is_enabled: boolean;
-  /**
-   * Whether the definition is required.
-   */
-  is_required: boolean;
-  /**
-   * Whether values must be unique.
-   */
-  is_unique: boolean;
-  /**
-   * Attribute value kind.
-   */
-  kind: ContactAttributeKind;
-  /**
-   * Definition display name.
-   */
-  name: string;
-  /**
-   * Namespace governing the definition.
-   */
-  namespace: ContactAttributeNamespace;
-  /**
-   * Organization that owns the definition.
-   */
-  organization_id: string;
-  /**
-   * When the definition was last updated.
-   */
-  update_at: string;
-}
-
-/**
- * The kind of value an attribute accepts: text, number, or a selection.
- */
-export type ContactAttributeKind = "number" | "select" | "text" | (string & {});
-
-/**
- * ContactAttributeNamespace partitions attributes between built-in
- * system attributes and tenant-defined custom attributes.
- */
-export type ContactAttributeNamespace = "custom" | "system" | (string & {});
 
 export type ContactAuditActorKind = "organization" | "service" | "system" | "user" | (string & {});
 
@@ -666,13 +599,6 @@ export interface ContactMerge {
  * ContactMergeArea names who holds records of a contact.
  */
 export type ContactMergeArea = "agentic" | "appointment" | "billing" | "crm" | "marketing" | "messaging" | (string & {});
-
-export interface ContactMergeAttributeConflictDetails {
-  /**
-   * Names of the custom attributes; no values.
-   */
-  attributes: string[];
-}
 
 /**
  * ContactMergeContact shows one contact of a merge as it is stored now.
@@ -1159,10 +1085,6 @@ export interface Contact {
    */
   addressing_name?: string;
   /**
-   * Up to 100 visible attribute associations and definitions.
-   */
-  attributes?: ContactAttributeBrief[];
-  /**
    * Row actions authorized for this caller.
    */
   capabilities: ContactCapabilities;
@@ -1489,11 +1411,19 @@ export interface CreateFieldDefinitionParam {
    */
   object_type: FieldObjectTypeParam;
   /**
+   * Names of a choice field's options, one for every option of the spec, and
+   * none for another kind. A name holds at most 100 characters and no
+   * semicolon, and no two options share one in any language.
+   */
+  option_labels?: ChoiceOptionLabel[] | null;
+  /**
    * Sensitive fields need the sensitive field keys and cannot be required or filterable. Fixed at creation.
    */
   sensitivity: SensitivityParam;
   /**
-   * Value constraints. A text field's max_length is at most 16384.
+   * Value constraints. A text field's max_length is at most 16384. A choice
+   * field lists at most 200 option ids, each lowercase snake_case of at most 63
+   * characters.
    */
   spec: BooleanFieldSpec | DateFieldSpec | DecimalFieldSpec | EmailFieldSpec | IntegerFieldSpec | MultiChoiceFieldSpec | PhoneFieldSpec | SingleChoiceFieldSpec | TextFieldSpec;
 }
@@ -2143,7 +2073,7 @@ export interface FieldDefinition {
   /**
    * Option labels in the spec's option order. Present for choice fields.
    */
-  option_labels?: ChoiceOptionLabel[];
+  option_labels?: ChoiceOptionLabelOutput[];
   /**
    * Sensitive values need separate read and write permission.
    */
@@ -3707,6 +3637,11 @@ export interface UpdateDealParam {
 
 export interface UpdateFieldDefinitionParam {
   /**
+   * Options to append to a choice field, in order. Adding an existing option
+   * with the same label changes nothing. A field holds at most 200 options.
+   */
+  add_options?: ChoiceOptionLabel[] | null;
+  /**
    * Set false to stop requiring a value; true is refused unless already set.
    */
   is_required?: boolean;
@@ -3718,6 +3653,10 @@ export interface UpdateFieldDefinitionParam {
    * New label by locale; a changed language holds at most 100 characters.
    */
   label?: Record<string, string> | null;
+  /**
+   * New labels of existing options; each replaces that option's whole label.
+   */
+  option_labels?: ChoiceOptionLabel[] | null;
 }
 
 export interface UpdateLeadParam {
