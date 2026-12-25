@@ -89,6 +89,7 @@ describe("form states", () => {
     for (const [answer, reason] of [
       [problem(404, "NOT_FOUND"), "not_found"],
       [problem(409, "FORM_DEADLINE_PASSED"), "deadline_passed"],
+      [problem(409, "FORM_DEADLINE_PASSED", { details: { reason: "closed" } }), "closed"],
       [problem(409, "FORM_RESPONSE_CAP_REACHED"), "response_cap_reached"],
     ] as const) {
       const view = (await open(answer)).form.getSnapshot();

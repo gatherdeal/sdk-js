@@ -16,7 +16,7 @@ export type FormSnapshot =
   | { readonly status: "loading" }
   | { readonly status: "load_failed"; readonly message: string }
   | ActiveForm
-  | { readonly status: "unavailable"; readonly reason: "not_found" | "deadline_passed" | "response_cap_reached"; readonly message: string }
+  | { readonly status: "unavailable"; readonly reason: "not_found" | "deadline_passed" | "closed" | "response_cap_reached"; readonly message: string }
   | { readonly status: "submitted"; readonly responseId: string; readonly message: string };
 
 export interface ActiveForm {

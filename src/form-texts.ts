@@ -1,4 +1,10 @@
 import type { TextLanguage } from "./form-language.js";
+import type { FormAnswerViolationCode, ViolationCode } from "./generated/form/v1/types.js";
+
+/** The codes an enum lists, without its open member. */
+type Listed<T> = T extends string ? (string extends T ? never : T) : never;
+/** Every code a published form can answer with; each needs a text. */
+type AnswerCode = Listed<FormAnswerViolationCode> | Exclude<Listed<ViolationCode>, "invalid_spec" | "invalid_definition">;
 
 const en = {
   // Notices
@@ -15,6 +21,7 @@ const en = {
   // States
   load_failed: "The form could not be loaded. Check your connection and try again.",
   not_found: "This form is not available.",
+  closed: "This form is closed.",
   deadline_passed: "The deadline for this form has passed.",
   response_cap_reached: "This form has reached its response limit.",
   submitted: "Your response was sent.",
@@ -30,7 +37,25 @@ const en = {
   below_minimum: "The answer is below the minimum.",
   above_maximum: "The answer is above the maximum.",
   must_be_true: "Confirm this to continue.",
-};
+  answer_count: "There are too many answers.",
+  duplicate_answer: "This question was answered more than once.",
+  exclusive_option: "This choice cannot be combined with others.",
+  file_not_allowed: "This file cannot be used.",
+  file_unavailable: "This file is no longer available.",
+  hidden_field: "This answer does not belong to this form.",
+  invalid_format: "Check the format of this answer.",
+  rule_failed: "This answer does not meet a rule of this form.",
+  too_many_files: "There are too many files.",
+  unknown_field: "This answer does not belong to this form.",
+  duplicate_option: "Choose each option only once.",
+  invalid_currency: "Enter a valid currency.",
+  invalid_datetime: "Enter a valid date and time.",
+  invalid_text: "Check the length and characters of this answer.",
+  invalid_url: "Enter a valid web address.",
+  missing_value: "Answer this question.",
+  unknown_option: "Choose one of the listed options.",
+  wrong_kind: "Check this answer.",
+} satisfies Record<AnswerCode, string> & Record<string, string>;
 
 export type Texts = typeof en;
 
@@ -49,6 +74,7 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
     cannot_submit_here: "Borang ini tidak dapat dihantar dari halaman ini. Buka halaman borang untuk meneruskan.",
     load_failed: "Borang tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
     not_found: "Borang tidak tersedia.",
+    closed: "Borang ini telah ditutup.",
     deadline_passed: "Tarikh tutup borang ini telah berlalu.",
     response_cap_reached: "Borang ini telah mencapai had jawapan.",
     submitted: "Jawapan anda telah dihantar.",
@@ -63,6 +89,24 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
     below_minimum: "Jawapan kurang daripada minimum.",
     above_maximum: "Jawapan melebihi maksimum.",
     must_be_true: "Sahkan perkara ini untuk meneruskan.",
+    answer_count: "Terlalu banyak jawapan.",
+    duplicate_answer: "Soalan ini dijawab lebih daripada sekali.",
+    exclusive_option: "Pilihan ini tidak boleh digabungkan dengan pilihan lain.",
+    file_not_allowed: "Fail ini tidak boleh digunakan.",
+    file_unavailable: "Fail ini tidak lagi tersedia.",
+    hidden_field: "Jawapan ini bukan untuk borang ini.",
+    invalid_format: "Semak format jawapan ini.",
+    rule_failed: "Jawapan ini tidak memenuhi peraturan borang ini.",
+    too_many_files: "Terlalu banyak fail.",
+    unknown_field: "Jawapan ini bukan untuk borang ini.",
+    duplicate_option: "Pilih setiap pilihan sekali sahaja.",
+    invalid_currency: "Masukkan mata wang yang sah.",
+    invalid_datetime: "Masukkan tarikh dan masa yang sah.",
+    invalid_text: "Semak panjang dan aksara jawapan ini.",
+    invalid_url: "Masukkan alamat web yang sah.",
+    missing_value: "Jawab soalan ini.",
+    unknown_option: "Pilih salah satu pilihan yang disenaraikan.",
+    wrong_kind: "Semak jawapan ini.",
   },
   "zh-Hans": {
     form_updated: "此表单已更改。请检查标记的回答，然后重新提交。",
@@ -77,6 +121,7 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
     cannot_submit_here: "无法在此页面提交此表单。请打开表单页面继续。",
     load_failed: "无法加载表单。请检查网络连接后重试。",
     not_found: "此表单不可用。",
+    closed: "此表单已关闭。",
     deadline_passed: "此表单已截止。",
     response_cap_reached: "此表单的回答数已达上限。",
     submitted: "已提交你的回答。",
@@ -91,6 +136,24 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
     below_minimum: "回答低于最小值。",
     above_maximum: "回答高于最大值。",
     must_be_true: "请确认后继续。",
+    answer_count: "回答数量过多。",
+    duplicate_answer: "此问题被重复回答。",
+    exclusive_option: "此选项不能与其他选项同时选择。",
+    file_not_allowed: "无法使用此文件。",
+    file_unavailable: "此文件已不可用。",
+    hidden_field: "此回答不属于本表单。",
+    invalid_format: "请检查此回答的格式。",
+    rule_failed: "此回答不符合本表单的规则。",
+    too_many_files: "文件数量过多。",
+    unknown_field: "此回答不属于本表单。",
+    duplicate_option: "每个选项只能选择一次。",
+    invalid_currency: "请输入有效的货币。",
+    invalid_datetime: "请输入有效的日期和时间。",
+    invalid_text: "请检查此回答的长度和字符。",
+    invalid_url: "请输入有效的网址。",
+    missing_value: "请回答此问题。",
+    unknown_option: "请从列出的选项中选择。",
+    wrong_kind: "请检查此回答。",
   },
   "zh-Hant": {
     form_updated: "這份表單已變更。請檢查標記的回答，然後重新送出。",
@@ -105,6 +168,7 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
     cannot_submit_here: "無法在此頁面送出這份表單。請開啟表單頁面繼續。",
     load_failed: "無法載入表單。請檢查網路連線後再試一次。",
     not_found: "這份表單無法使用。",
+    closed: "這份表單已關閉。",
     deadline_passed: "這份表單已截止。",
     response_cap_reached: "這份表單的回覆數已達上限。",
     submitted: "已送出你的回覆。",
@@ -119,6 +183,24 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
     below_minimum: "回答低於最小值。",
     above_maximum: "回答高於最大值。",
     must_be_true: "請確認後再繼續。",
+    answer_count: "回答數量過多。",
+    duplicate_answer: "這個問題被重複回答。",
+    exclusive_option: "這個選項不能與其他選項同時選擇。",
+    file_not_allowed: "無法使用這個檔案。",
+    file_unavailable: "這個檔案已無法使用。",
+    hidden_field: "這個回答不屬於這份表單。",
+    invalid_format: "請檢查這個回答的格式。",
+    rule_failed: "這個回答不符合這份表單的規則。",
+    too_many_files: "檔案數量過多。",
+    unknown_field: "這個回答不屬於這份表單。",
+    duplicate_option: "每個選項只能選擇一次。",
+    invalid_currency: "請輸入有效的貨幣。",
+    invalid_datetime: "請輸入有效的日期和時間。",
+    invalid_text: "請檢查這個回答的長度和字元。",
+    invalid_url: "請輸入有效的網址。",
+    missing_value: "請回答這個問題。",
+    unknown_option: "請從列出的選項中選擇。",
+    wrong_kind: "請檢查這個回答。",
   },
 };
 

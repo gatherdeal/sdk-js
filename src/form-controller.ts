@@ -21,9 +21,11 @@ type NoticeCode = FormNotice["code"];
 /** The language of the built-in texts of each snapshot, for renderQuestion. */
 export const snapshotLanguage = new WeakMap<ActiveForm, TextLanguage>();
 
-function closedReason(error: unknown): "deadline_passed" | "response_cap_reached" | undefined {
+function closedReason(error: unknown): "deadline_passed" | "closed" | "response_cap_reached" | undefined {
   if (!(error instanceof APIError)) return undefined;
-  if (error.code === "FORM_DEADLINE_PASSED") return "deadline_passed";
+  if (error.code === "FORM_DEADLINE_PASSED") {
+    return (error.details as { reason?: unknown } | undefined)?.reason === "closed" ? "closed" : "deadline_passed";
+  }
   return error.code === "FORM_RESPONSE_CAP_REACHED" ? "response_cap_reached" : undefined;
 }
 
@@ -90,7 +92,7 @@ export function createFormController(options: {
   let snapshot: FormSnapshot | undefined;
 
   let phase: "loading" | "load_failed" | "active" | "unavailable" | "submitted" = "loading";
-  let unavailable: "not_found" | "deadline_passed" | "response_cap_reached" = "not_found";
+  let unavailable: "not_found" | "deadline_passed" | "closed" | "response_cap_reached" = "not_found";
   let responseId = "";
 
   let form: Document | undefined;
