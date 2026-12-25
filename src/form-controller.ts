@@ -2,7 +2,7 @@ import { checkBaseURL } from "./base-url.js";
 import { APIError, type InvalidResponseError } from "./errors.js";
 import { readDocument, readEvaluation, readViolation, type Document, type Evaluation, type Field, type ServerViolation, type Value } from "./form-document.js";
 import { prepareLanguage, textLanguage, type TextLanguage } from "./form-language.js";
-import { campaignNotice, texts, type Texts } from "./form-texts.js";
+import { campaignNotice, texts, trafficNotice, type Texts } from "./form-texts.js";
 import type { ActiveForm, FormController, FormNotice, FormSnapshot, Question, TrafficSource, Violation } from "./form-types.js";
 import type { Operation } from "./generated/operation.js";
 import { publishedFormsEvaluate, publishedFormsGet, publishedFormsSubmit } from "./generated/form/v1/operations.js";
@@ -708,6 +708,14 @@ export function createFormController(options: {
     } as Question;
   }
 
+  /** What is recorded beside the answers, or nothing. */
+  function recordedNotice(current: Document): string {
+    return [
+      ...(current.captureUtm.length > 0 ? [campaignNotice, current.captureUtm.join(", ")] : []),
+      ...(traffic === undefined ? [] : [trafficNotice]),
+    ].join("\n");
+  }
+
   function hostedUrl(current: Document): string {
     const url = new URL(current.hostedUrl);
     url.searchParams.set("locale", current.locale);
@@ -733,6 +741,7 @@ export function createFormController(options: {
         return { status: "submitted", responseId, message: say.submitted };
       case "active": {
         const current = form!;
+        const recorded = recordedNotice(current);
         const active: ActiveForm = {
           status,
           checking,
@@ -741,7 +750,7 @@ export function createFormController(options: {
           locale: current.locale,
           locales: current.locales,
           hostedUrl: hostedUrl(current),
-          ...(current.captureUtm.length > 0 ? { campaignNotice: `${campaignNotice}\n${current.captureUtm.join(", ")}` } : {}),
+          ...(recorded === "" ? {} : { campaignNotice: recorded }),
           ...(notice === undefined ? {} : { notice: shownNotice(notice) }),
           violations: formProblems,
           steps: current.steps.flatMap((step) => {

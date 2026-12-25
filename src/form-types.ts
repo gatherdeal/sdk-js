@@ -40,6 +40,7 @@ export interface ActiveForm {
   readonly locale: string;
   readonly locales: readonly string[];
   readonly hostedUrl: string;
+  /** What is recorded beside the answers: campaign parameters, the traffic source or both. Show it when present. */
   readonly campaignNotice?: string;
   readonly notice?: FormNotice;
   /** Problems with the whole form, in server order. */

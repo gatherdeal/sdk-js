@@ -204,8 +204,13 @@ export const texts: Readonly<Record<TextLanguage, Texts>> = {
   },
 };
 
-/** Shown in two languages whatever the site's language is. */
+/** Both notices are shown in two languages whatever the site's language is. */
 export const campaignNotice = [
   "Apabila anda menghantar borang ini, kami merekodkan parameter kempen daripada pautan anda bersama-sama dengan jawapan anda untuk mengenal pasti sumber kempen.",
   "When you submit this form, we record campaign parameters from your link with your answers to identify the campaign source.",
+].join("\n");
+
+export const trafficNotice = [
+  "Apabila anda menghantar borang ini, kami merekodkan bersama-sama dengan jawapan anda halaman tempat anda menghantarnya, kod pautan yang anda ikuti dan nama laman web asal anda, untuk mengetahui cara pelawat menemui borang ini.",
+  "When you submit this form, we record with your answers the page you sent it from, the code of the link you followed and the name of the website you came from, to see how visitors find this form.",
 ].join("\n");

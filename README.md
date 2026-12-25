@@ -700,8 +700,7 @@ const form = createFormController({
 ```
 
 It is sent with the response as a hint, so put no personal data in it. A badly
-written value is left out and the response is still accepted. `campaignNotice`
-does not mention it.
+written value is left out and the response is still accepted.
 
 Your part of the page:
 
@@ -716,6 +715,20 @@ Your part of the page:
 - Set `dir="auto"` on form text and `lang` to `locale`.
 - Keep the honeypot out of the tab order and the accessibility tree.
 - With a content security policy, allow `connect-src https://api.gatherdeal.ai`.
+
+### What is recorded with the answers
+
+`campaignNotice` tells the visitor, in Malay and English, what is recorded
+beside their answers. Show it when it is present. Its lines are separated by
+newlines.
+
+| Recorded | When | In the notice |
+| --- | --- | --- |
+| Campaign parameters from your page's URL | The form collects them | The campaign text and the parameter names |
+| The page ID, link code and referring host name in `trafficSource` | You pass a `trafficSource` with a page ID | The traffic source text |
+
+With both, the notice holds both texts; with neither, it is absent. The traffic
+source text names all three values, also when you pass only some of them.
 
 ## Using from CommonJS
 

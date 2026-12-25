@@ -13,16 +13,17 @@ interface Shape {
   visible?: string[];
   required?: string[];
   dependsOn?: string[];
+  captureUtm?: string[];
 }
 
 const evaluation = (visible: string[], required: string[] = [], violations: object[] = []) =>
   ({ locale: "en", visible, required, discard: [], violations });
 
 /** By default "a" decides whether "b" is shown. */
-function rendered({ revision = "r1", fields = [field("a"), field("b")], visible = ["a"], required = [], dependsOn = ["a"] }: Shape = {}) {
+function rendered({ revision = "r1", fields = [field("a"), field("b")], visible = ["a"], required = [], dependsOn = ["a"], captureUtm = [] }: Shape = {}) {
   return reply(200, { form: {
     code: "Ab12Cd34Ef56", revision_id: revision, title: "Title", locale: "en", locales: ["en"],
-    hosted_url: "https://member.example/forms/Ab12Cd34Ef56", depends_on: dependsOn,
+    hosted_url: "https://member.example/forms/Ab12Cd34Ef56", depends_on: dependsOn, capture_utm: captureUtm,
     steps: [{ id: "s1", fields }], evaluation: evaluation(visible, required),
   } });
 }
@@ -211,6 +212,24 @@ describe("form states", () => {
       await until(form, (view) => view.status === "editing");
       await form.submit();
       assert.deepEqual((JSON.parse(server.calls[2]!.body!) as { traffic_source?: object }).traffic_source, wire);
+    }
+  });
+
+  it("says in Malay and English what is recorded beside the answers", async () => {
+    const texts = {
+      campaign: [/kami merekodkan parameter kempen/, /we record campaign parameters/],
+      traffic: [/halaman tempat anda menghantarnya/, /the page you sent it from/],
+    };
+    for (const [captureUtm, trafficSource] of [
+      [[], undefined], [["utm_source"], undefined], [[], { pageId: "p1" }], [["utm_source"], { pageId: "p1" }],
+    ] as const) {
+      const server = fakeFetch(rendered({ captureUtm: [...captureUtm] }));
+      const form = createFormController({ code: "Ab12Cd34Ef56", locale: "zh-CN", fetch: server.fetch, trafficSource });
+      await until(form, (view) => view.status === "editing");
+      const notice = active(form).campaignNotice;
+      assert.equal(notice === undefined, captureUtm.length === 0 && trafficSource === undefined);
+      for (const text of texts.campaign) assert.equal(text.test(notice ?? ""), captureUtm.length > 0);
+      for (const text of texts.traffic) assert.equal(text.test(notice ?? ""), trafficSource !== undefined);
     }
   });
 

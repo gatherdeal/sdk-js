@@ -6,7 +6,8 @@
 
 - `@gatherdeal/sdk/form`: show a published form in your own page with your own
   components, without an API key. Its `trafficSource` option records the page
-  and link that brought a visitor.
+  and link that brought a visitor. `campaignNotice` says what is recorded beside
+  the answers: campaign parameters, the traffic source or both.
 - `client.crm.dealContacts.list`.
 - CRM writes can fail with `QUOTA_EXCEEDED`, and contact writes with
   `CRM_CONTACT_REFERRER_NOT_ALLOWED`.
