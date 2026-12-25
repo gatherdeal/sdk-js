@@ -160,8 +160,13 @@ export async function invoke<T>(
   if (op.conditional !== undefined && (typeof ifMatch !== "string" || ifMatch.trim() === "")) {
     throw new TypeError(`${op.id}: ifMatch is required`);
   }
-  if (op.conditional === undefined && ifMatch !== undefined) {
+  const { optionalConditional } = op as { readonly optionalConditional?: { readonly read: string } };
+  const precondition = op.conditional ?? optionalConditional;
+  if (precondition === undefined && ifMatch !== undefined) {
     throw new TypeError(`${op.id}: ifMatch applies to conditional writes only`);
+  }
+  if (ifMatch !== undefined && (typeof ifMatch !== "string" || ifMatch.trim() === "")) {
+    throw new TypeError(`${op.id}: ifMatch must be a non-empty string`);
   }
 
   const headers = new Headers(config.requestHeaders?.(options));
@@ -228,9 +233,9 @@ export async function invoke<T>(
     if (!dispatched) throw failed;
     const definiteRefusal = metadata !== undefined && metadata.status >= 400 && metadata.status < 500 &&
       !(failed instanceof InvalidResponseError);
-    if (ifMatch !== undefined && op.conditional !== undefined && idempotencyKey === undefined && !definiteRefusal) {
+    if (ifMatch !== undefined && precondition !== undefined && idempotencyKey === undefined && !definiteRefusal) {
       const cause = failed instanceof APIUserAbortError ? failed.cause : failed;
-      throw new OutcomeUnknownError(ifMatch, op.conditional.read, metadata, context, cause);
+      throw new OutcomeUnknownError(ifMatch, precondition.read, metadata, context, cause);
     }
     if (failed instanceof APIUserAbortError) throw failed;
 

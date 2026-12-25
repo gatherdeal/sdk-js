@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Writes that take a revision optionally: `ifMatch` sends `If-Match`, and
+  leaving it out sends the write without it.
+
 ## 0.12.0
 
 ### Added
