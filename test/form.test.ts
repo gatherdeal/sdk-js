@@ -121,6 +121,14 @@ describe("form states", () => {
     assert.deepEqual(sent(calls[1]!).answers, [{ field_id: "a", value: { kind: "text", value: "on" } }]);
   });
 
+  it("waits before it checks an edit", async () => {
+    const { form, calls } = await open(rendered(), checked());
+    type(form, "a", "x");
+    await delay(150);
+    assert.equal(calls.length, 1);
+    await until(form, () => calls.length === 2 && !active(form).checking);
+  });
+
   it("applies what a check returns without showing violations", async () => {
     const violations = [{ field_id: "a", code: "invalid_answer" }];
     const { form } = await open(rendered({ visible: ["a", "b"] }), checked(["a"], ["a"], violations), checked(["a", "b"]));
@@ -171,6 +179,13 @@ describe("form states", () => {
     type(form, "a", "x");
     assert.deepEqual(await form.submit(), { focusId: "b" });
     assert.ok(calls.every((call) => path(call) !== "/form/v1/responses"));
+  });
+
+  it("checks every answer before sending", async () => {
+    const { form, calls } = await open(rendered({ visible: ["a", "b"] }), checked(["a", "b"]), accepted());
+    type(form, "b", "private");
+    await form.submit();
+    assert.deepEqual(sent(calls[1]!).answers, [{ field_id: "b", value: { kind: "text", value: "private" } }]);
   });
 
   it("sends a checked response once, with a key", async () => {
@@ -247,6 +262,29 @@ describe("form states", () => {
       await form.submit();
       if (form.getSnapshot().status === "unconfirmed") form.retry();
       await until(form, (view) => view.status === "unavailable");
+    }
+  });
+
+  it("shows the violations when a retry is refused for its answers", async () => {
+    const refused = problem(422, "FORM_ANSWERS_INVALID", { details: { violations: [{ field_id: "a", code: "invalid_answer" }] } });
+    const { form, calls } = await open(rendered(), checked(), offline, refused, checked(), accepted());
+    await form.submit();
+    form.retry();
+    await until(form, () => active(form).status !== "submitting");
+    assert.equal(active(form).status, "editing");
+    assert.equal(active(form).notice!.code, "review_answers");
+    assert.equal(question(form, "a").violations[0]!.code, "invalid_answer");
+    await delay(0);
+    await form.submit();
+    assert.notEqual(calls[5]!.headers.get("Idempotency-Key"), calls[2]!.headers.get("Idempotency-Key"));
+  });
+
+  it("becomes unavailable when a check while typing is refused as closed or full", async () => {
+    for (const code of ["FORM_DEADLINE_PASSED", "FORM_RESPONSE_CAP_REACHED"]) {
+      const { form } = await open(rendered(), problem(409, code));
+      type(form, "a", "x");
+      await until(form, (view) => view.status === "unavailable" || ("checking" in view && !view.checking && view.notice !== undefined));
+      assert.equal(form.getSnapshot().status, "unavailable");
     }
   });
 
@@ -523,6 +561,26 @@ describe("form interruptions and updates", () => {
       form.retry();
       await settled(form, "form_updated");
     }
+  });
+
+  it("marks an answer when its option, spec or help text changed", async () => {
+    const choice = { kind: "single_choice", options: ["o1"] };
+    const option = (label: string) => ({ options: [{ id: "o1", label }] });
+    const fields = [field("label", choice, option("One")), field("spec"), field("help", textSpec, { help: "Old" })];
+    const changed = [
+      field("label", choice, option("Uno")), field("spec", { ...textSpec, max_length: 50 }),
+      field("help", textSpec, { help: "New" }),
+    ];
+    const shape = { visible: ["label", "spec", "help"], dependsOn: [] };
+    const { form } = await open(
+      rendered({ ...shape, fields }), conflict(),
+      rendered({ ...shape, revision: "r2", fields: changed }), checked(shape.visible),
+    );
+    (question(form, "label") as Extract<KnownQuestion, { kind: "single_choice" }>).setValue("o1");
+    type(form, "spec", "kept");
+    type(form, "help", "kept");
+    await form.submit();
+    assert.deepEqual(shape.visible.map((id) => question(form, id).change), ["review", "review", "review"]);
   });
 
   it("keeps the other options of a multiple choice", async () => {
