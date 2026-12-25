@@ -18,6 +18,9 @@
   `.remove`, `contactTagGroups.update`, `contacts.update`, `deals.update`,
   `fieldDefinitions.update` and `.unarchive`, `leads.claim` and `.update`, and
   `segments.update`.
+- `client.crm.deals.create` sends `outlet_id` in the body as the deal's home
+  outlet, no longer as the outlet the request acts in; it is required if you can
+  write deals at several outlets and have none selected.
 
 ## 0.10.0
 

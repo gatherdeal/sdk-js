@@ -685,7 +685,7 @@ Errors never reject `submit()`; they show in the snapshot. Pass `onError` to log
 error codes and request IDs. Answers are never written to browser storage and
 are not included in those errors. When the form takes no more responses,
 `status` is `unavailable` and `reason` tells why: `deadline_passed`, `closed`
-(closed otherwise), `response_cap_reached` or `not_found`.
+(closed for another reason), `response_cap_reached` or `not_found`.
 
 Pass `trafficSource` to record the page and link that brought the visitor:
 
