@@ -2423,7 +2423,7 @@ export interface ExecutionContextDocOutput {
 /**
  * Identifies a feature using <service_code>.<feature_code>.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pos.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
 
 /**
  * Features the organization’s plan must include to use this operation.

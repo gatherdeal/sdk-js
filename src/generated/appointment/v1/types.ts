@@ -416,8 +416,10 @@ export interface AvailabilityCandidate {
    */
   assignments: AvailabilitySelection[];
   /**
-   * Places still free in the session. Absent for a free time of an on_demand service for API keys
-   * and delegated logins.
+   * Places still free in the session, or, for a free time of an on_demand service, the most people
+   * one booking can have with the resources in assignments; where no staff is chosen yet, with the
+   * member who has the most room. Absent for a free time of an on_demand service for API keys and
+   * delegated logins.
    */
   available_places?: number;
   /**
@@ -1336,8 +1338,8 @@ export interface EffectiveWeek {
 
 /**
  * How a finding applies: block refuses the request and cannot be waived;
- * confirm refuses it until a permitted caller acknowledges the finding and
- * gives a reason; notify does not refuse and is reported as a warning.
+ * confirm refuses it until a permitted caller acknowledges the finding and,
+ * where the finding asks for one, gives a reason; notify does not refuse and is reported as a warning.
  */
 export type Enforcement = "block" | "confirm" | "notify" | (string & {});
 
@@ -1352,7 +1354,7 @@ export type Engagement = "exclusive" | "shareable" | (string & {});
  * "crm.access". An operation that requires a feature outside the organization's
  * plan is refused, and the refusal names the missing features.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pos.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
 
 /**
  * Details of the FEATURE_NOT_ENTITLED error.
@@ -1809,7 +1811,8 @@ export type OfferingModeParam = "on_demand" | "scheduled";
 export interface OfferingRequirement {
   /**
    * exclusive: the appointment takes each chosen one for itself. shareable: it may run at the same
-   * time as other shareable appointments of the same one.
+   * time as other shareable appointments of the same one. Only shareable appointments count against
+   * the concurrent_limit of the chosen ones.
    */
   engagement: Engagement;
   /**
@@ -2286,7 +2289,10 @@ export interface ResolvedWeek {
 
 export interface Resource {
   /**
-   * Most shareable appointments it takes at the same time. Absent when no limit is set.
+   * Most people it takes at the same time in shareable appointments and sessions, over all outlets.
+   * A booking counts with its whole party, a session with all its places, also unsold ones. An
+   * exclusive appointment or session takes it whole: it does not count and is not limited by this.
+   * Absent when no limit is set.
    */
   concurrent_limit?: number;
   /**
@@ -2363,7 +2369,10 @@ export type ResourceKindParam = "equipment" | "person" | "space";
 
 export interface ResourceListItem {
   /**
-   * Most shareable appointments it takes at the same time. Absent when no limit is set.
+   * Most people it takes at the same time in shareable appointments and sessions, over all outlets.
+   * A booking counts with its whole party, a session with all its places, also unsold ones. An
+   * exclusive appointment or session takes it whole: it does not count and is not limited by this.
+   * Absent when no limit is set.
    */
   concurrent_limit?: number;
   /**

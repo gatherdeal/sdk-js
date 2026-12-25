@@ -325,6 +325,18 @@ export const operations = {
      */
     update: op.contactsUpdate,
   },
+  dealContacts: {
+    /**
+     * List deal contacts.
+     *
+     * Lists the contacts linked to a deal that the caller may read. Use when the people on a deal are needed; pass contact_id to the contacts operations.
+     *
+     * Requires the permissions `crm.contact.read`, `crm.deal.read`.
+     *
+     * Use `for await` to iterate over all results.
+     */
+    list: op.dealContactsList,
+  },
   dealSnapshots: {
     /**
      * List deal snapshots.
@@ -441,7 +453,7 @@ export const operations = {
     /**
      * Claim Lead
      *
-     * Assigns an unowned lead to the signed-in staff member.
+     * Takes an unowned lead for the caller. Claiming a lead the caller already owns succeeds; a lead owned by someone else is refused.
      *
      * Requires the permissions `crm.lead.write`.
      *
@@ -451,7 +463,7 @@ export const operations = {
     /**
      * Convert Lead
      *
-     * Creates a deal for a qualified lead or returns the existing readable deal ID.
+     * Creates a deal for a lead and returns the deal ID. The lead must be qualified and have a person as its contact (needs crm.contact.read). pipeline_id and stage_id come from the sales pipelines list. A lead that already has a deal returns that deal's ID if the caller can read it, else CRM_LEAD_HAS_DEAL.
      *
      * Requires the permissions `crm.deal.read`, `crm.deal.write`, `crm.lead.write`.
      *
@@ -461,7 +473,7 @@ export const operations = {
     /**
      * Get a lead detail.
      *
-     * Returns one lead with the contact details it still holds.
+     * Returns one lead: status, owner, source form, readable deal, and the submitted details while no contact is linked. A linked contact's ID, name and phone are returned only to a caller who may read that contact. Use when the lead ID is known.
      *
      * Requires the permissions `crm.lead.read`.
      *
@@ -471,7 +483,7 @@ export const operations = {
     /**
      * List lead details.
      *
-     * Lists leads in the caller's permitted outlets.
+     * Lists leads at the caller's permitted outlets, newest first or by need with sort=attention, with status, owner, contact resolution and phone. A linked contact's ID, name and phone are returned only to a caller who may read that contact. Use when finding leads to work.
      *
      * Requires the permissions `crm.lead.read`.
      *
@@ -483,7 +495,7 @@ export const operations = {
     /**
      * Resolve Lead Contact
      *
-     * Links a readable contact or creates a person at the lead outlet. Use this to resolve or correct a lead. Returns the lead ID.
+     * Resolves or corrects a lead's contact and returns the lead ID. Supply exactly one of link, an existing contact at the lead outlet (needs crm.contact.read), and create, a new person there (needs crm.contact.write).
      *
      * Requires the permissions `crm.lead.write`.
      *
@@ -493,7 +505,7 @@ export const operations = {
     /**
      * Update a lead detail.
      *
-     * Changes a lead's owner, sales status or reason for being invalid.
+     * Changes a lead's status, invalid reason or owner. Status moves: new to contacted, qualified or invalid; contacted to qualified or invalid; qualified to invalid; invalid to new. Qualifying needs a linked contact, and a lead with a deal cannot be marked invalid. owner_id takes the user ID of a staff member at the lead outlet; null unassigns.
      *
      * Requires the permissions `crm.lead.write`.
      *

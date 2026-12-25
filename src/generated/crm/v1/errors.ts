@@ -50,7 +50,7 @@ export const problems = {
   CRM_DEAL_CONTACT_NOT_FOUND: { status: 404, retryable: false, details: {} },
   CRM_DEAL_CURRENCY_IMMUTABLE: { status: 422, retryable: false },
   CRM_DEAL_CURRENCY_INVALID: { status: 422, retryable: false },
-  CRM_DEAL_OUTLET_REQUIRED: { status: 422, retryable: false },
+  CRM_DEAL_OUTLET_REQUIRED: { status: 422, retryable: false, details: {} },
   CRM_FIELD_DEFINITION_LIMIT: { status: 422, retryable: false, details: { limit: ["number"] } },
   CRM_FIELD_DEFINITION_NOT_FOUND: { status: 404, retryable: false },
   CRM_FILE_NOT_FOUND: { status: 404, retryable: false, details: {} },
@@ -105,6 +105,7 @@ export const problems = {
   PAGINATION_PARAMS_INVALID: { status: 400, retryable: false, details: { reason: ["string"] } },
   PRECONDITION_FAILED: { status: 412, retryable: false },
   PRECONDITION_REQUIRED: { status: 428, retryable: false },
+  QUOTA_EXCEEDED: { status: 422, retryable: false, details: { limit: ["number"], quota: ["string"], requested: ["number"], used: ["number"] } },
   RATE_LIMITED: { status: 429, retryable: true, details: {} },
   UNAUTHORIZED: { status: 401, retryable: false },
   UNAVAILABLE: { status: 503, retryable: true },
@@ -132,6 +133,7 @@ export type ProblemDetails = {
   CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE: T.ContactPhoneOccupiedShareAvailableDetails;
   CRM_CONTACT_TAG_GROUP_CONFLICT: T.ContactTagGroupConflictDetails;
   CRM_DEAL_CONTACT_NOT_FOUND: T.ReferenceNotFoundDetails;
+  CRM_DEAL_OUTLET_REQUIRED: T.OutletRequiredDetails;
   CRM_FIELD_DEFINITION_LIMIT: T.FieldDefinitionLimitDetails;
   CRM_FILE_NOT_FOUND: T.ReferenceNotFoundDetails;
   CRM_LEAD_ALREADY_OWNED: T.LeadAlreadyOwnedDetails;
@@ -140,6 +142,7 @@ export type ProblemDetails = {
   CRM_SEGMENT_LIMIT_REACHED: T.SegmentLimitDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
+  QUOTA_EXCEEDED: T.QuotaExceededDetails;
   RATE_LIMITED: T.RateLimitedDetails;
 }
   & { [Code in typeof delegatedAccessCodes[0]]: T.DelegatedAccessDeniedDetails }

@@ -1331,7 +1331,7 @@ export interface ConvertLeadParam {
    */
   owner_id?: string;
   /**
-   * Destination pipeline.
+   * Destination pipeline, from the sales pipelines list.
    */
   pipeline_id: string;
   /**
@@ -1527,6 +1527,11 @@ export interface CreateSalesPipelineDealParam {
    */
   currency?: CurrencyParam | null;
   /**
+   * The deal's home outlet. Required if the caller can write deals at several
+   * outlets and has not selected one.
+   */
+  outlet_id?: string;
+  /**
    * Pipeline that holds the deal.
    */
   pipeline_id: string;
@@ -1671,6 +1676,18 @@ export interface DateValueOutput {
 
 export interface Deal {
   /**
+   * Amount in the deal's currency, when set.
+   */
+  amount?: string;
+  /**
+   * Expected close date, when set.
+   */
+  close_date?: string;
+  /**
+   * Time the deal was won or lost, in UTC.
+   */
+  closed_at?: string;
+  /**
    * Creation time in UTC.
    */
   create_at: string;
@@ -1683,9 +1700,25 @@ export interface Deal {
    */
   id: string;
   /**
+   * Why the deal was lost, when recorded.
+   */
+  lost_reason?: SalesPipelineDealLostReason;
+  /**
    * Deal name.
    */
   name: string;
+  /**
+   * Whether the deal is open, won or lost.
+   */
+  outcome: SalesPipelineOutcome;
+  /**
+   * Home outlet; absent for an organization-wide deal.
+   */
+  outlet_id?: string;
+  /**
+   * User ID of the staff member who owns the deal.
+   */
+  owner_id?: string;
   /**
    * Current pipeline reference.
    */
@@ -1732,6 +1765,18 @@ export interface Deal {
 
 export interface DealSummary {
   /**
+   * Amount in the deal's currency, when set.
+   */
+  amount?: string;
+  /**
+   * Expected close date, when set.
+   */
+  close_date?: string;
+  /**
+   * Time the deal was won or lost, in UTC.
+   */
+  closed_at?: string;
+  /**
    * Creation time in UTC.
    */
   create_at: string;
@@ -1744,9 +1789,25 @@ export interface DealSummary {
    */
   id: string;
   /**
+   * Why the deal was lost, when recorded.
+   */
+  lost_reason?: SalesPipelineDealLostReason;
+  /**
    * Deal name.
    */
   name: string;
+  /**
+   * Whether the deal is open, won or lost.
+   */
+  outcome: SalesPipelineOutcome;
+  /**
+   * Home outlet; absent for an organization-wide deal.
+   */
+  outlet_id?: string;
+  /**
+   * User ID of the staff member who owns the deal.
+   */
+  owner_id?: string;
   /**
    * Current pipeline reference.
    */
@@ -1785,6 +1846,20 @@ export interface DealSummary {
    * Last update time in UTC.
    */
   update_at: string;
+}
+
+/**
+ * DealContact is a contact linked to a deal.
+ */
+export interface DealContact {
+  /**
+   * Linked contact.
+   */
+  contact_id: string;
+  /**
+   * Contact's current name.
+   */
+  name: string;
 }
 
 export interface DealCreated {
@@ -2658,6 +2733,16 @@ export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "E
 export type OperatorParam = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
+ * OutletRequiredDetails locates the outlet a request must name.
+ */
+export interface OutletRequiredDetails {
+  /**
+   * JSON pointer fragment of the request body field that names the outlet.
+   */
+  pointer?: string;
+}
+
+/**
  * Details of the PAGINATION_CURSOR_INVALID error.
  */
 export interface PaginationCursorInvalidDetails {
@@ -2859,6 +2944,28 @@ export type Quantifier = "EVERY" | "NONE" | "SOME" | (string & {});
 export type QuantifierParam = "EVERY" | "NONE" | "SOME";
 
 /**
+ * Details of the QUOTA_EXCEEDED error.
+ */
+export interface QuotaExceededDetails {
+  /**
+   * The organization's limit.
+   */
+  limit: number;
+  /**
+   * Quota code, as the owning service declares it (for example "contacts").
+   */
+  quota: string;
+  /**
+   * Amount this request would have added.
+   */
+  requested: number;
+  /**
+   * Usage before this request.
+   */
+  used: number;
+}
+
+/**
  * What one request to an operation costs against the per-minute API rate limit,
  * in points: read 1, write 5, send 5, heavy 10, batch 20. Each operation shows
  * its class and points in x-gd-rate. When a request is refused with
@@ -3012,6 +3119,11 @@ export interface RuleParam {
 }
 
 /**
+ * SalesPipelineDealLostReason is optional even for lost deals classified in bulk.
+ */
+export type SalesPipelineDealLostReason = "competitor" | "no_response" | "not_a_fit" | "other" | "price" | "timing" | (string & {});
+
+/**
  * SalesPipelineDealPriority is the urgency level applied to a deal.
  */
 export type SalesPipelineDealPriority = "high" | "low" | "medium" | (string & {});
@@ -3032,6 +3144,11 @@ export type SalesPipelineDealType = "existing" | "new" | (string & {});
  * existing-customer expansion deals.
  */
 export type SalesPipelineDealTypeParam = "existing" | "new";
+
+/**
+ * SalesPipelineOutcome is set by the stage and copied to each deal on placement.
+ */
+export type SalesPipelineOutcome = "lost" | "open" | "won" | (string & {});
 
 export interface SalesPipelineStageLimitDetails {
   /**
@@ -3609,7 +3726,7 @@ export interface UpdateLeadParam {
    */
   invalid_reason?: LeadInvalidReasonParam | null;
   /**
-   * Staff user at this outlet, or null to unassign.
+   * User ID of a staff member at the lead outlet, or null to unassign.
    */
   owner_id?: string | null;
   /**
