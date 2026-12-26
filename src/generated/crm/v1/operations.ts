@@ -1,6 +1,6 @@
 // Generated from the GatherDeal public API contracts. Do not edit.
 
-import type { APIErrorShape, APIPromise, ConditionalRequestOptions, DelegatedAccessErrorCode, EmptyParams, FeedHandlers, FeedOptions, KeyedRequestOptions, Operation, PagePromise, RequestOptions } from "../../operation.js";
+import type { APIErrorShape, APIPromise, ConditionalRequestOptions, DelegatedAccessErrorCode, EmptyParams, FeedHandlers, FeedOptions, KeyedRequestOptions, Operation, OptionalConditionalRequestOptions, PagePromise, RequestOptions } from "../../operation.js";
 import { delegatedAccessCodes } from "../../operation.js";
 import type * as T from "./types.js";
 
@@ -16,6 +16,7 @@ export type ContactDuplicateDismissErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -41,6 +42,7 @@ export const contactDuplicatesDismiss = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -50,13 +52,14 @@ export const contactDuplicatesDismiss = {
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params: ContactDuplicateDismissParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactDuplicateDismissResponse> },
-} as const satisfies Operation<[id: string, params: ContactDuplicateDismissParams, options?: KeyedRequestOptions], APIPromise<ContactDuplicateDismissResponse>, ContactDuplicateDismissErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: ContactDuplicateDismissParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ContactDuplicateDismissResponse> },
+} as const satisfies Operation<[id: string, params?: ContactDuplicateDismissParams, options?: KeyedRequestOptions], APIPromise<ContactDuplicateDismissResponse>, ContactDuplicateDismissErrorCode>;
 
 export type ContactDuplicateGetErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
@@ -79,6 +82,7 @@ export const contactDuplicatesGet = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
@@ -120,11 +124,24 @@ export type ContactDuplicateListParams = {
    * sorts ascending unless prefixed with "-" for descending.
    */
   sort?: string;
+  /**
+   * Filter by review state; open when absent.
+   */
+  status?: T.ContactDuplicateStatusParam;
+  /**
+   * Filter by why the pair was recorded.
+   */
+  reason?: T.ContactDuplicateReasonParam;
+  /**
+   * Only pairs with this contact.
+   */
+  contact_id?: string;
 };
 export type ContactDuplicateListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -143,6 +160,9 @@ export const contactDuplicatesList = {
     { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "status", name: "status", in: "query", required: false, encoding: "scalar" },
+    { member: "reason", name: "reason", in: "query", required: false, encoding: "scalar" },
+    { member: "contact_id", name: "contact_id", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
   success: { status: 200, body: "json", required: ["contact_duplicates", "status"] },
@@ -173,6 +193,7 @@ export const contactDuplicatesList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -203,6 +224,7 @@ export type ContactExternalEventCreateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_EXTERNAL_EVENT_CONFLICT"
   | "CRM_CONTACT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -231,6 +253,7 @@ export const contactExternalEventsCreate = {
     "CONFLICT",
     "CRM_CONTACT_EXTERNAL_EVENT_CONFLICT",
     "CRM_CONTACT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -292,6 +315,7 @@ export type ContactExternalEventListErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_CONTACT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -344,6 +368,7 @@ export const contactExternalEventsList = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_CONTACT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -391,6 +416,7 @@ export type ContactLinkConflictListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -439,6 +465,7 @@ export const contactLinkConflictsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -480,6 +507,7 @@ export type ContactLinkConflictResolveErrorCode =
   | "CRM_CONTACT_MASTER_OUTLET_MISSING"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_PHONE_OCCUPIED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -509,6 +537,7 @@ export const contactLinkConflictsResolve = {
     "CRM_CONTACT_MASTER_OUTLET_MISSING",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_PHONE_OCCUPIED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -546,6 +575,7 @@ export type ContactLogBatchCreateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_LOG_NOT_FOUND"
   | "CRM_CONTACT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -578,6 +608,7 @@ export const contactLogsBatchCreate = {
     "CONFLICT",
     "CRM_CONTACT_LOG_NOT_FOUND",
     "CRM_CONTACT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -610,6 +641,7 @@ export type ContactLogCreateErrorCode =
   | "CRM_CONTACT_LOG_NOT_FOUND"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_FILE_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -639,6 +671,7 @@ export const contactLogsCreate = {
     "CRM_CONTACT_LOG_NOT_FOUND",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_FILE_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -704,6 +737,7 @@ export type ContactLogListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -756,6 +790,7 @@ export const contactLogsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -797,6 +832,7 @@ export type ContactMergeCreateErrorCode =
   | "CRM_CONTACT_MERGE_RECORDS_STAY"
   | "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED"
   | "CRM_CONTACT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FINDINGS_BLOCKED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
@@ -837,6 +873,7 @@ export const contactMergesCreate = {
     "CRM_CONTACT_MERGE_RECORDS_STAY",
     "CRM_CONTACT_MERGE_SURVIVOR_NOT_LINKED",
     "CRM_CONTACT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FINDINGS_BLOCKED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
@@ -870,6 +907,7 @@ export type ContactMergeGetErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "NOT_FOUND"
@@ -892,6 +930,7 @@ export const contactMergesGet = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "NOT_FOUND",
@@ -933,11 +972,24 @@ export type ContactMergeListParams = {
    * sorts ascending unless prefixed with "-" for descending.
    */
   sort?: string;
+  /**
+   * Filter by processing state.
+   */
+  status?: T.ContactMergeStatusParam;
+  /**
+   * Only merges that kept or merged away this contact.
+   */
+  contact_id?: string;
+  /**
+   * Only blocked merges and those whose late check found records.
+   */
+  is_attention_needed?: boolean;
 };
 export type ContactMergeListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -956,6 +1008,9 @@ export const contactMergesList = {
     { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "status", name: "status", in: "query", required: false, encoding: "scalar" },
+    { member: "contact_id", name: "contact_id", in: "query", required: false, encoding: "scalar" },
+    { member: "is_attention_needed", name: "is_attention_needed", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
   success: { status: 200, body: "json", required: ["contact_merges", "status"] },
@@ -986,6 +1041,7 @@ export const contactMergesList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -1016,6 +1072,7 @@ export type ContactOutletShareGrantAccessErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_PHONE_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1043,6 +1100,7 @@ export const contactOutletSharesGrantAccess = {
     "CONFLICT",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_PHONE_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1089,6 +1147,7 @@ export type ContactSnapshotListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -1137,6 +1196,7 @@ export const contactSnapshotsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -1167,6 +1227,7 @@ export type ContactTagAssignmentAddErrorCode =
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_TAG_GROUP_ARCHIVED"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -1196,6 +1257,7 @@ export const contactTagAssignmentsAdd = {
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_TAG_GROUP_ARCHIVED",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -1230,6 +1292,7 @@ export type ContactTagAssignmentBatchAddErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1261,6 +1324,7 @@ export const contactTagAssignmentsBatchAdd = {
     "CONFLICT",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1297,6 +1361,7 @@ export type ContactTagAssignmentBatchRemoveErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1328,6 +1393,7 @@ export const contactTagAssignmentsBatchRemove = {
     "CONFLICT",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1357,6 +1423,7 @@ export type ContactTagAssignmentRemoveErrorCode =
   | "CRM_CONTACT_MERGED"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -1385,6 +1452,7 @@ export const contactTagAssignmentsRemove = {
     "CRM_CONTACT_MERGED",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -1408,6 +1476,7 @@ export type ContactTagGroupCreateErrorCode =
   | "CONFLICT"
   | "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS"
   | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1433,6 +1502,7 @@ export const contactTagGroupsCreate = {
     "CONFLICT",
     "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS",
     "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1450,6 +1520,7 @@ export type ContactTagGroupDeleteErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -1473,6 +1544,7 @@ export const contactTagGroupsDelete = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -1487,6 +1559,7 @@ export type ContactTagGroupGetErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -1509,6 +1582,7 @@ export const contactTagGroupsGet = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -1549,6 +1623,7 @@ export type ContactTagGroupListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -1596,6 +1671,7 @@ export const contactTagGroupsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -1616,7 +1692,10 @@ export type ContactTagGroupUpdateErrorCode =
   | "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS"
   | "CRM_CONTACT_TAG_GROUP_CONFLICT"
   | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -1630,7 +1709,7 @@ export const contactTagGroupsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -1641,14 +1720,17 @@ export const contactTagGroupsUpdate = {
     "CRM_CONTACT_TAG_GROUP_ALREADY_EXISTS",
     "CRM_CONTACT_TAG_GROUP_CONFLICT",
     "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: ContactTagGroupUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: ContactTagGroupUpdateParams, options?: RequestOptions], APIPromise<void>, ContactTagGroupUpdateErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: ContactTagGroupUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: ContactTagGroupUpdateParams, options?: KeyedRequestOptions], APIPromise<void>, ContactTagGroupUpdateErrorCode>;
 
 export type ContactTagBatchCreateParams = {
   /**
@@ -1669,6 +1751,7 @@ export type ContactTagBatchCreateErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1697,6 +1780,7 @@ export const contactTagsBatchCreate = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1724,6 +1808,7 @@ export type ContactTagCreateErrorCode =
   | "CRM_CONTACT_TAG_GROUP_ARCHIVED"
   | "CRM_CONTACT_TAG_GROUP_NOT_FOUND"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1751,6 +1836,7 @@ export const contactTagsCreate = {
     "CRM_CONTACT_TAG_GROUP_ARCHIVED",
     "CRM_CONTACT_TAG_GROUP_NOT_FOUND",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1807,6 +1893,7 @@ export type ContactTagListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -1857,6 +1944,7 @@ export const contactTagsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -1894,6 +1982,7 @@ export type ContactBatchCreateErrorCode =
   | "CRM_CONTACT_MASTER_OUTLET_MISSING"
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_CONTACT_OUTLET_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -1927,6 +2016,7 @@ export const contactsBatchCreate = {
     "CRM_CONTACT_MASTER_OUTLET_MISSING",
     "CRM_CONTACT_NOT_FOUND",
     "CRM_CONTACT_OUTLET_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -1968,6 +2058,7 @@ export type ContactCreateErrorCode =
   | "CRM_CONTACT_REFERRER_NOT_ALLOWED"
   | "CRM_CONTACT_TAG_GROUP_ARCHIVED"
   | "CRM_CONTACT_TAG_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -2006,6 +2097,7 @@ export const contactsCreate = {
     "CRM_CONTACT_REFERRER_NOT_ALLOWED",
     "CRM_CONTACT_TAG_GROUP_ARCHIVED",
     "CRM_CONTACT_TAG_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -2042,6 +2134,7 @@ export type ContactFindOrCreateErrorCode =
   | "CRM_CONTACT_OUTLET_REQUIRED"
   | "CRM_CONTACT_PHONE_OCCUPIED"
   | "CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -2075,6 +2168,7 @@ export const contactsFindOrCreate = {
     "CRM_CONTACT_OUTLET_REQUIRED",
     "CRM_CONTACT_PHONE_OCCUPIED",
     "CRM_CONTACT_PHONE_OCCUPIED_SHARE_AVAILABLE",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -2089,11 +2183,11 @@ export const contactsFindOrCreate = {
 
 export type ContactGetParams = {
   /**
-   * Include the contact's primary phone.
+   * Include the contact's phones, the primary first.
    */
   with_phones?: boolean;
   /**
-   * Include the contact's primary email.
+   * Include the contact's emails, the primary first.
    */
   with_emails?: boolean;
   /**
@@ -2112,6 +2206,7 @@ export type ContactGetErrorCode =
   | "CRM_CONTACT_EXPANSION_LIMIT"
   | "CRM_CONTACT_MERGED"
   | "CRM_CONTACT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -2141,6 +2236,7 @@ export const contactsGet = {
     "CRM_CONTACT_EXPANSION_LIMIT",
     "CRM_CONTACT_MERGED",
     "CRM_CONTACT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -2196,6 +2292,10 @@ export type ContactListParams = {
    */
   tag_id_conjunction?: T.ConjunctionParam | null;
   /**
+   * Match contacts that now hold any of these numbers, primary or not.
+   */
+  held_phone?: Array<string | null> | null;
+  /**
    * Free-text search query matched against searchable fields.
    */
   q?: string;
@@ -2217,6 +2317,10 @@ export type ContactListParams = {
    * Include contacts created at or before this instant.
    */
   end_at?: string;
+  /**
+   * Include only members of this segment. Needs crm.segment.read.
+   */
+  segment_id?: string;
   /**
    * Page number (1-based). Selects page mode; mutually exclusive with after
    * and before.
@@ -2264,6 +2368,9 @@ export type ContactListErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_CONTACT_EXPANSION_LIMIT"
+  | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
+  | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -2287,11 +2394,13 @@ export const contactsList = {
     { member: "email", name: "email", in: "query", required: false, encoding: "scalar" },
     { member: "tag_id", name: "tag_id", in: "query", required: false, encoding: "repeated" },
     { member: "tag_id_conjunction", name: "tag_id_conjunction", in: "query", required: false, encoding: "scalar" },
+    { member: "held_phone", name: "held_phone", in: "query", required: false, encoding: "repeated" },
     { member: "q", name: "q", in: "query", required: false, encoding: "scalar" },
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
     { member: "filter", name: "filter", in: "query", required: false, encoding: "base64url-json" },
     { member: "start_at", name: "start_at", in: "query", required: false, encoding: "scalar" },
     { member: "end_at", name: "end_at", in: "query", required: false, encoding: "scalar" },
+    { member: "segment_id", name: "segment_id", in: "query", required: false, encoding: "scalar" },
     { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
     { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
     { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
@@ -2332,6 +2441,9 @@ export const contactsList = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_CONTACT_EXPANSION_LIMIT",
+    "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
+    "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -2356,6 +2468,7 @@ export type ContactUnlinkAccountErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_CONTACT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -2381,6 +2494,7 @@ export const contactsUnlinkAccount = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_CONTACT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -2416,8 +2530,12 @@ export type ContactUpdateErrorCode =
   | "CRM_CONTACT_VERIFIED_IMMUTABLE"
   | "CRM_FILE_NOT_FOUND"
   | "CRM_RELATED_CONTACT_NOT_ALLOWED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "PRECONDITION_FAILED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -2432,7 +2550,8 @@ export const contactsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
+  optionalConditional: { read: "crm.contacts.get" },
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -2453,14 +2572,18 @@ export const contactsUpdate = {
     "CRM_CONTACT_VERIFIED_IMMUTABLE",
     "CRM_FILE_NOT_FOUND",
     "CRM_RELATED_CONTACT_NOT_ALLOWED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "PRECONDITION_FAILED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: ContactUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: ContactUpdateParams, options?: RequestOptions], APIPromise<void>, ContactUpdateErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: ContactUpdateParams, options?: OptionalConditionalRequestOptions & KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: ContactUpdateParams, options?: OptionalConditionalRequestOptions & KeyedRequestOptions], APIPromise<void>, ContactUpdateErrorCode>;
 
 export type DealContactListParams = {
   /**
@@ -2507,6 +2630,7 @@ export type DealContactListErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -2558,6 +2682,7 @@ export const dealContactsList = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -2604,6 +2729,7 @@ export type DealSnapshotListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -2652,6 +2778,7 @@ export const dealSnapshotsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -2683,6 +2810,7 @@ export type DealCreateErrorCode =
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -2715,6 +2843,7 @@ export const dealsCreate = {
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
     "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -2738,6 +2867,7 @@ export type DealGetErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -2762,6 +2892,7 @@ export const dealsGet = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -2816,9 +2947,13 @@ export type DealListParams = {
    */
   stage_id?: string | null;
   /**
-   * Case-insensitive substring of the deal, visible pipeline, or visible stage name.
+   * Case-insensitive substring of the deal, visible pipeline or visible stage name, or a contact search of the linked contacts.
    */
   q?: string;
+  /**
+   * Keep the deals with an open follow-up the caller may read, or with none.
+   */
+  has_next_task?: boolean | null;
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
@@ -2828,6 +2963,7 @@ export type DealListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -2850,6 +2986,7 @@ export const dealsList = {
     { member: "pipeline_id", name: "pipeline_id", in: "query", required: false, encoding: "scalar" },
     { member: "stage_id", name: "stage_id", in: "query", required: false, encoding: "scalar" },
     { member: "q", name: "q", in: "query", required: false, encoding: "scalar" },
+    { member: "has_next_task", name: "has_next_task", in: "query", required: false, encoding: "scalar" },
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
@@ -2881,6 +3018,7 @@ export const dealsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -2915,7 +3053,10 @@ export type DealUpdateErrorCode =
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "PRECONDITION_FAILED"
   | "PRECONDITION_REQUIRED"
@@ -2933,7 +3074,7 @@ export const dealsUpdate = {
   body: "required",
   success: { status: 200, body: "json", required: ["revision", "status"] },
   result: { kind: "object" },
-  idempotency: "none",
+  idempotency: "keyed",
   conditional: { read: "crm.deals.get" },
   authentication: "required",
   organizationKeys: true,
@@ -2948,7 +3089,10 @@ export const dealsUpdate = {
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
     "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "PRECONDITION_FAILED",
     "PRECONDITION_REQUIRED",
@@ -2956,13 +3100,14 @@ export const dealsUpdate = {
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params: DealUpdateParams | undefined, options: ConditionalRequestOptions]; readonly result: APIPromise<DealUpdateResponse> },
-} as const satisfies Operation<[id: string, params: DealUpdateParams | undefined, options: ConditionalRequestOptions], APIPromise<DealUpdateResponse>, DealUpdateErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params: DealUpdateParams | undefined, options: ConditionalRequestOptions & KeyedRequestOptions]; readonly result: APIPromise<DealUpdateResponse> },
+} as const satisfies Operation<[id: string, params: DealUpdateParams | undefined, options: ConditionalRequestOptions & KeyedRequestOptions], APIPromise<DealUpdateResponse>, DealUpdateErrorCode>;
 
 export type EventSubscribeErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FEED_RESYNC_REQUIRED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
@@ -2980,7 +3125,7 @@ export const eventsSubscribe = {
   ],
   body: "none",
   success: { status: 200, body: "sse", required: [] },
-  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.merged", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated", "crm.segment_membership.created", "crm.segment_membership.deleted", "crm.segment_membership.updated"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
+  result: { kind: "feed", types: ["crm.contact.created", "crm.contact.deleted", "crm.contact.merged", "crm.contact.updated", "crm.deal.created", "crm.deal.deleted", "crm.deal.updated", "crm.segment_membership.created", "crm.segment_membership.deleted", "crm.segment_membership.updated", "crm.task.changed"], cursorHeader: "Last-Event-ID", schema: "#/components/schemas/CRMEvent" },
   idempotency: "safe",
   authentication: "required",
   organizationKeys: true,
@@ -2988,6 +3133,7 @@ export const eventsSubscribe = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FEED_RESYNC_REQUIRED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
@@ -3005,7 +3151,10 @@ export type FieldDefinitionArchiveErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_FIELD_DEFINITION_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -3019,7 +3168,7 @@ export const fieldDefinitionsArchive = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "safe",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -3028,14 +3177,17 @@ export const fieldDefinitionsArchive = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_FIELD_DEFINITION_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, FieldDefinitionArchiveErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: KeyedRequestOptions], APIPromise<void>, FieldDefinitionArchiveErrorCode>;
 
 export type FieldDefinitionCreateParams = T.CreateFieldDefinitionParam;
 export type FieldDefinitionCreateResponse = {
@@ -3050,6 +3202,7 @@ export type FieldDefinitionCreateErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_FIELD_DEFINITION_LIMIT"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -3074,6 +3227,7 @@ export const fieldDefinitionsCreate = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_FIELD_DEFINITION_LIMIT",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -3092,7 +3246,10 @@ export type FieldDefinitionUnarchiveErrorCode =
   | "CONFLICT"
   | "CRM_FIELD_DEFINITION_LIMIT"
   | "CRM_FIELD_DEFINITION_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -3106,7 +3263,7 @@ export const fieldDefinitionsUnarchive = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -3116,14 +3273,17 @@ export const fieldDefinitionsUnarchive = {
     "CONFLICT",
     "CRM_FIELD_DEFINITION_LIMIT",
     "CRM_FIELD_DEFINITION_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: EmptyParams, options?: RequestOptions], APIPromise<void>, FieldDefinitionUnarchiveErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: EmptyParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: EmptyParams, options?: KeyedRequestOptions], APIPromise<void>, FieldDefinitionUnarchiveErrorCode>;
 
 export type FieldDefinitionUpdateParams = T.UpdateFieldDefinitionParam;
 export type FieldDefinitionUpdateErrorCode =
@@ -3132,7 +3292,10 @@ export type FieldDefinitionUpdateErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_FIELD_DEFINITION_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -3146,7 +3309,7 @@ export const fieldDefinitionsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -3155,14 +3318,17 @@ export const fieldDefinitionsUpdate = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_FIELD_DEFINITION_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: FieldDefinitionUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: FieldDefinitionUpdateParams, options?: RequestOptions], APIPromise<void>, FieldDefinitionUpdateErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: FieldDefinitionUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: FieldDefinitionUpdateParams, options?: KeyedRequestOptions], APIPromise<void>, FieldDefinitionUpdateErrorCode>;
 
 export type FieldSchemaGetParams = {
   /**
@@ -3174,6 +3340,7 @@ export type FieldSchemaGetErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -3197,6 +3364,7 @@ export const fieldSchemasGet = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -3205,6 +3373,71 @@ export const fieldSchemasGet = {
   ],
   "~types": undefined as unknown as { readonly args: [objectType: T.FieldObjectTypeParam, params?: FieldSchemaGetParams, options?: RequestOptions]; readonly result: APIPromise<T.FieldSchema> },
 } as const satisfies Operation<[objectType: T.FieldObjectTypeParam, params?: FieldSchemaGetParams, options?: RequestOptions], APIPromise<T.FieldSchema>, FieldSchemaGetErrorCode>;
+
+export type LeadDetailBatchUpdateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & {
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchUpdateLeadItem[];
+};
+export type LeadDetailBatchUpdateResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.KeyedAcknowledgment[];
+};
+export type LeadDetailBatchUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FEATURE_NOT_ENTITLED"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.leads.batch_update BATCH_REJECTED lists by index. */
+export type LeadDetailBatchUpdateItemErrorCode = "CRM_LEAD_HAS_DEAL" | "CRM_LEAD_NOT_FOUND" | "CRM_LEAD_TRANSITION_INVALID" | "CRM_LEAD_UNRESOLVED" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const leadsBatchUpdate = {
+  id: "crm.leads.batch_update",
+  method: "POST",
+  path: "/v1/leads/batch-update",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "update", maxItems: 100, itemErrors: ["CRM_LEAD_HAS_DEAL", "CRM_LEAD_NOT_FOUND", "CRM_LEAD_TRANSITION_INVALID", "CRM_LEAD_UNRESOLVED", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FEATURE_NOT_ENTITLED",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: LeadDetailBatchUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<LeadDetailBatchUpdateResponse> },
+} as const satisfies Operation<[params: LeadDetailBatchUpdateParams, options?: KeyedRequestOptions], APIPromise<LeadDetailBatchUpdateResponse>, LeadDetailBatchUpdateErrorCode>;
 
 export type LeadDetailClaimParams = {
   /**
@@ -3219,7 +3452,10 @@ export type LeadDetailClaimErrorCode =
   | "CONFLICT"
   | "CRM_LEAD_ALREADY_OWNED"
   | "CRM_LEAD_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -3235,7 +3471,7 @@ export const leadsClaim = {
   body: "none",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -3245,14 +3481,17 @@ export const leadsClaim = {
     "CONFLICT",
     "CRM_LEAD_ALREADY_OWNED",
     "CRM_LEAD_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: LeadDetailClaimParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: LeadDetailClaimParams, options?: RequestOptions], APIPromise<void>, LeadDetailClaimErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: LeadDetailClaimParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: LeadDetailClaimParams, options?: KeyedRequestOptions], APIPromise<void>, LeadDetailClaimErrorCode>;
 
 export type LeadDetailConvertParams = {
   /**
@@ -3283,6 +3522,7 @@ export type LeadDetailConvertErrorCode =
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_SALES_PIPELINE_NOT_FOUND"
   | "CRM_SALES_PIPELINE_STAGE_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -3322,6 +3562,7 @@ export const leadsConvert = {
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_SALES_PIPELINE_NOT_FOUND",
     "CRM_SALES_PIPELINE_STAGE_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -3345,6 +3586,7 @@ export type LeadDetailGetErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_LEAD_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -3369,6 +3611,7 @@ export const leadsGet = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_LEAD_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -3410,6 +3653,22 @@ export type LeadDetailListParams = {
    */
   sort?: string;
   /**
+   * Search name, phone and email, submitted or of the contact.
+   */
+  q?: string;
+  /**
+   * Include leads submitted at or after this RFC 3339 instant.
+   */
+  "submitted_at[gte]"?: string;
+  /**
+   * Include leads submitted before this RFC 3339 instant.
+   */
+  "submitted_at[lt]"?: string;
+  /**
+   * Only leads that need someone, as in is_attention_needed.
+   */
+  is_attention_needed?: boolean;
+  /**
    * Only leads without an owner.
    */
   is_unassigned?: boolean;
@@ -3446,6 +3705,7 @@ export type LeadDetailListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -3464,6 +3724,10 @@ export const leadsList = {
     { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "q", name: "q", in: "query", required: false, encoding: "scalar" },
+    { member: "submitted_at[gte]", name: "submitted_at[gte]", in: "query", required: false, encoding: "scalar" },
+    { member: "submitted_at[lt]", name: "submitted_at[lt]", in: "query", required: false, encoding: "scalar" },
+    { member: "is_attention_needed", name: "is_attention_needed", in: "query", required: false, encoding: "scalar" },
     { member: "is_unassigned", name: "is_unassigned", in: "query", required: false, encoding: "scalar" },
     { member: "status", name: "status", in: "query", required: false, encoding: "scalar" },
     { member: "invalid_reason", name: "invalid_reason", in: "query", required: false, encoding: "scalar" },
@@ -3502,6 +3766,7 @@ export const leadsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -3538,6 +3803,7 @@ export type LeadDetailResolveContactErrorCode =
   | "CRM_LEAD_CONTACT_NOT_VISIBLE"
   | "CRM_LEAD_HAS_DEAL"
   | "CRM_LEAD_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -3572,6 +3838,7 @@ export const leadsResolveContact = {
     "CRM_LEAD_CONTACT_NOT_VISIBLE",
     "CRM_LEAD_HAS_DEAL",
     "CRM_LEAD_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -3598,7 +3865,10 @@ export type LeadDetailUpdateErrorCode =
   | "CRM_LEAD_NOT_FOUND"
   | "CRM_LEAD_TRANSITION_INVALID"
   | "CRM_LEAD_UNRESOLVED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -3614,7 +3884,7 @@ export const leadsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: false,
   errors: [
@@ -3626,14 +3896,17 @@ export const leadsUpdate = {
     "CRM_LEAD_NOT_FOUND",
     "CRM_LEAD_TRANSITION_INVALID",
     "CRM_LEAD_UNRESOLVED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [id: string, params?: LeadDetailUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[id: string, params?: LeadDetailUpdateParams, options?: RequestOptions], APIPromise<void>, LeadDetailUpdateErrorCode>;
+  "~types": undefined as unknown as { readonly args: [id: string, params?: LeadDetailUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[id: string, params?: LeadDetailUpdateParams, options?: KeyedRequestOptions], APIPromise<void>, LeadDetailUpdateErrorCode>;
 
 export type SalesPipelineListParams = {
   /**
@@ -3685,6 +3958,7 @@ export type SalesPipelineListErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SALES_PIPELINE_STAGE_LIMIT"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -3737,6 +4011,7 @@ export const salesPipelinesList = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SALES_PIPELINE_STAGE_LIMIT",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -3775,6 +4050,7 @@ export type SegmentMembershipBatchAddErrorCode =
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_KIND_MISMATCH"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -3808,6 +4084,7 @@ export const segmentMembershipsBatchAdd = {
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_KIND_MISMATCH",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -3846,6 +4123,7 @@ export type SegmentMembershipSnapshotBatchRemoveErrorCode =
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_KIND_MISMATCH"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -3879,6 +4157,7 @@ export const segmentMembershipsBatchRemove = {
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_KIND_MISMATCH",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -3931,6 +4210,7 @@ export type SegmentMembershipSnapshotListErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -3982,6 +4262,7 @@ export const segmentMembershipsList = {
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -4035,6 +4316,7 @@ export type SegmentSnapshotMemberListErrorCode =
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
   | "CRM_SEGMENT_SNAPSHOT_NOT_READY"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -4087,6 +4369,7 @@ export const segmentSnapshotMembersList = {
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
     "CRM_SEGMENT_SNAPSHOT_NOT_READY",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -4113,6 +4396,7 @@ export type SegmentSnapshotCreateErrorCode =
   | "CRM_SEGMENT_INVALID"
   | "CRM_SEGMENT_NOT_FOUND"
   | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -4139,6 +4423,7 @@ export const segmentSnapshotsCreate = {
     "CRM_SEGMENT_INVALID",
     "CRM_SEGMENT_NOT_FOUND",
     "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -4156,6 +4441,7 @@ export type SegmentSnapshotGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_SNAPSHOT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -4179,6 +4465,7 @@ export const segmentSnapshotsGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_SNAPSHOT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -4225,6 +4512,7 @@ export type SegmentSnapshotListErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -4275,6 +4563,7 @@ export const segmentSnapshotsList = {
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -4300,6 +4589,7 @@ export type SegmentCreateErrorCode =
   | "CONFLICT"
   | "CRM_SEGMENT_LIMIT_REACHED"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -4325,6 +4615,7 @@ export const segmentsCreate = {
     "CONFLICT",
     "CRM_SEGMENT_LIMIT_REACHED",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -4342,6 +4633,7 @@ export type SegmentDeleteErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -4365,6 +4657,7 @@ export const segmentsDelete = {
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -4380,6 +4673,7 @@ export type SegmentGetErrorCode =
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -4403,6 +4697,7 @@ export const segmentsGet = {
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_SEGMENT_CRITERIA_NOT_AUTHORIZED",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -4438,11 +4733,25 @@ export type SegmentListParams = {
    * cursor mode.
    */
   total?: T.TotalMode;
+  /**
+   * Free-text search query matched against searchable fields.
+   */
+  q?: string;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+  /**
+   * Only segments of this kind.
+   */
+  kind?: T.SegmentKindParam;
 };
 export type SegmentListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -4460,6 +4769,9 @@ export const segmentsList = {
     { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
     { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "q", name: "q", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "kind", name: "kind", in: "query", required: false, encoding: "scalar" },
   ],
   body: "none",
   success: { status: 200, body: "json", required: ["segments", "status"] },
@@ -4490,6 +4802,7 @@ export const segmentsList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -4509,7 +4822,10 @@ export type SegmentUpdateErrorCode =
   | "CONFLICT"
   | "CRM_SEGMENT_KIND_MISMATCH"
   | "CRM_SEGMENT_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
@@ -4523,7 +4839,7 @@ export const segmentsUpdate = {
   body: "required",
   success: { status: 204, body: "none", required: [] },
   result: { kind: "void" },
-  idempotency: "none",
+  idempotency: "keyed",
   authentication: "required",
   organizationKeys: true,
   errors: [
@@ -4533,14 +4849,84 @@ export const segmentsUpdate = {
     "CONFLICT",
     "CRM_SEGMENT_KIND_MISMATCH",
     "CRM_SEGMENT_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
   ],
-  "~types": undefined as unknown as { readonly args: [segmentId: string, params?: SegmentUpdateParams, options?: RequestOptions]; readonly result: APIPromise<void> },
-} as const satisfies Operation<[segmentId: string, params?: SegmentUpdateParams, options?: RequestOptions], APIPromise<void>, SegmentUpdateErrorCode>;
+  "~types": undefined as unknown as { readonly args: [segmentId: string, params?: SegmentUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<void> },
+} as const satisfies Operation<[segmentId: string, params?: SegmentUpdateParams, options?: KeyedRequestOptions], APIPromise<void>, SegmentUpdateErrorCode>;
+
+export type TaskBatchUpdateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & {
+  /**
+   * The items to write; all commit or none does. Results and item errors use their index.
+   */
+  items: T.BatchUpdateTaskItem[];
+};
+export type TaskBatchUpdateResponse = {
+  /**
+   * One result per submitted item in input order.
+   */
+  results: T.KeyedAcknowledgment[];
+};
+export type TaskBatchUpdateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "BATCH_REJECTED"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FEATURE_NOT_ENTITLED"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+/** Codes of the items a crm.tasks.batch_update BATCH_REJECTED lists by index. */
+export type TaskBatchUpdateItemErrorCode = "CRM_CONTACT_NOT_FOUND" | "CRM_TASK_INVALID_STATE" | "CRM_TASK_NOT_FOUND" | "FORBIDDEN" | "VALIDATION_FAILED";
+export const tasksBatchUpdate = {
+  id: "crm.tasks.batch_update",
+  method: "POST",
+  path: "/v1/tasks/batch-update",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["results", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  batch: { verb: "update", maxItems: 100, itemErrors: ["CRM_CONTACT_NOT_FOUND", "CRM_TASK_INVALID_STATE", "CRM_TASK_NOT_FOUND", "FORBIDDEN", "VALIDATION_FAILED"] },
+  authentication: "required",
+  organizationKeys: false,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "BATCH_REJECTED",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FEATURE_NOT_ENTITLED",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: TaskBatchUpdateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<TaskBatchUpdateResponse> },
+} as const satisfies Operation<[params: TaskBatchUpdateParams, options?: KeyedRequestOptions], APIPromise<TaskBatchUpdateResponse>, TaskBatchUpdateErrorCode>;
 
 export type TaskCancelParams = {
   /**
@@ -4561,6 +4947,7 @@ export type TaskCancelErrorCode =
   | "CONFLICT"
   | "CRM_TASK_INVALID_STATE"
   | "CRM_TASK_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -4589,6 +4976,7 @@ export const tasksCancel = {
     "CONFLICT",
     "CRM_TASK_INVALID_STATE",
     "CRM_TASK_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -4605,7 +4993,7 @@ export type TaskCompleteParams = {
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
    */
   outlet_id?: string;
-};
+} & T.CompleteTaskParam;
 export type TaskCompleteResponse = {
   /**
    * Identifier of the affected resource.
@@ -4617,12 +5005,15 @@ export type TaskCompleteErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CONFLICT"
+  | "CRM_CONTACT_NOT_FOUND"
   | "CRM_TASK_INVALID_STATE"
   | "CRM_TASK_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -4634,7 +5025,7 @@ export const tasksComplete = {
   parameters: [
     { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
   ],
-  body: "none",
+  body: "required",
   success: { status: 200, body: "json", required: ["id", "status"] },
   result: { kind: "object" },
   idempotency: "keyed",
@@ -4645,12 +5036,15 @@ export const tasksComplete = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CONFLICT",
+    "CRM_CONTACT_NOT_FOUND",
     "CRM_TASK_INVALID_STATE",
     "CRM_TASK_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",
@@ -4673,6 +5067,7 @@ export type TaskCreateErrorCode =
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_TASK_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -4700,6 +5095,7 @@ export const tasksCreate = {
     "CRM_CONTACT_NOT_FOUND",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_TASK_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -4723,6 +5119,7 @@ export type TaskGetErrorCode =
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
   | "CRM_TASK_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
@@ -4747,6 +5144,7 @@ export const tasksGet = {
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
     "CRM_TASK_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "RATE_LIMITED",
@@ -4792,6 +5190,10 @@ export type TaskListParams = {
    */
   status?: T.TaskStatusParam;
   /**
+   * Free-text search query matched against searchable fields.
+   */
+  q?: string;
+  /**
    * Include tasks due strictly before this instant.
    */
   "due_at[lt]"?: string | null;
@@ -4799,6 +5201,18 @@ export type TaskListParams = {
    * Include tasks due strictly after this instant.
    */
   "due_at[gt]"?: string | null;
+  /**
+   * Include tasks completed strictly before this instant.
+   */
+  "completed_at[lt]"?: string | null;
+  /**
+   * Include tasks completed strictly after this instant.
+   */
+  "completed_at[gt]"?: string | null;
+  /**
+   * Include only tasks without an assignee.
+   */
+  is_unassigned?: boolean;
   /**
    * Filter by assigned staff user ID.
    */
@@ -4820,6 +5234,7 @@ export type TaskListErrorCode =
   | DelegatedAccessErrorCode
   | "BAD_REQUEST"
   | "CLIENT_UPGRADE_REQUIRED"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "INTERNAL_ERROR"
   | "PAGINATION_CURSOR_INVALID"
@@ -4839,8 +5254,12 @@ export const tasksList = {
     { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
     { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
     { member: "status", name: "status", in: "query", required: false, encoding: "scalar" },
+    { member: "q", name: "q", in: "query", required: false, encoding: "scalar" },
     { member: "due_at[lt]", name: "due_at[lt]", in: "query", required: false, encoding: "scalar" },
     { member: "due_at[gt]", name: "due_at[gt]", in: "query", required: false, encoding: "scalar" },
+    { member: "completed_at[lt]", name: "completed_at[lt]", in: "query", required: false, encoding: "scalar" },
+    { member: "completed_at[gt]", name: "completed_at[gt]", in: "query", required: false, encoding: "scalar" },
+    { member: "is_unassigned", name: "is_unassigned", in: "query", required: false, encoding: "scalar" },
     { member: "assignee_user_id", name: "assignee_user_id", in: "query", required: false, encoding: "scalar" },
     { member: "contact_id", name: "contact_id", in: "query", required: false, encoding: "scalar" },
     { member: "deal_id", name: "deal_id", in: "query", required: false, encoding: "scalar" },
@@ -4875,6 +5294,7 @@ export const tasksList = {
     ...delegatedAccessCodes,
     "BAD_REQUEST",
     "CLIENT_UPGRADE_REQUIRED",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "INTERNAL_ERROR",
     "PAGINATION_CURSOR_INVALID",
@@ -4905,6 +5325,7 @@ export type TaskReopenErrorCode =
   | "CONFLICT"
   | "CRM_TASK_INVALID_STATE"
   | "CRM_TASK_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
@@ -4933,6 +5354,7 @@ export const tasksReopen = {
     "CONFLICT",
     "CRM_TASK_INVALID_STATE",
     "CRM_TASK_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
@@ -4964,10 +5386,12 @@ export type TaskUpdateErrorCode =
   | "CRM_CONTACT_NOT_FOUND"
   | "CRM_SALES_PIPELINE_DEAL_NOT_FOUND"
   | "CRM_TASK_NOT_FOUND"
+  | "FEATURE_NOT_ENTITLED"
   | "FORBIDDEN"
   | "IDEMPOTENCY_KEY_CONFLICT"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "INTERNAL_ERROR"
+  | "QUOTA_EXCEEDED"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
   | "VALIDATION_FAILED";
@@ -4993,10 +5417,12 @@ export const tasksUpdate = {
     "CRM_CONTACT_NOT_FOUND",
     "CRM_SALES_PIPELINE_DEAL_NOT_FOUND",
     "CRM_TASK_NOT_FOUND",
+    "FEATURE_NOT_ENTITLED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_CONFLICT",
     "IDEMPOTENCY_KEY_REQUIRED",
     "INTERNAL_ERROR",
+    "QUOTA_EXCEEDED",
     "RATE_LIMITED",
     "UNAUTHORIZED",
     "VALIDATION_FAILED",

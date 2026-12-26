@@ -116,7 +116,8 @@ export type AdditionalStaffRefusal = "already_on_booking" | "handover_outside" |
 export interface Admission {
   /**
    * booked: expected. checked_in: arrived. attended: recorded as attended. no_show: did not arrive.
-   * cancelled: the place was given up. voided: it was recorded by mistake and withdrawn.
+   * left_early: arrived and left before the end. cancelled: the place was given up. voided: it was recorded by
+   * mistake and withdrawn.
    */
   attendance_state: AttendanceState;
   /**
@@ -390,7 +391,7 @@ export interface AssignedPerformerDetails {
   resource_id: string;
 }
 
-export type AttendanceState = "attended" | "booked" | "cancelled" | "checked_in" | "no_show" | "voided" | (string & {});
+export type AttendanceState = "attended" | "booked" | "cancelled" | "checked_in" | "left_early" | "no_show" | "voided" | (string & {});
 
 export interface Availability {
   /**
@@ -633,7 +634,8 @@ export interface Booking {
    * waitlisted: waiting for a place; no time is held. pending: waiting to be confirmed until pending_expires_at.
    * Then, until the service closes it, it may still read pending, but its time is offered again and it cannot
    * be moved. confirmed: agreed and expected. checked_in: the customer arrived. completed: attendance recorded
-   * and booking closed. no_show: the customer did not arrive. cancelled. voided: recorded by mistake and
+   * and booking closed. no_show: the customer did not arrive. left_early: the customer
+   * arrived and left before the end. cancelled. voided: recorded by mistake and
    * withdrawn; not a cancellation.
    */
   status: BookingStatus;
@@ -767,9 +769,9 @@ export interface BookingPlace {
   quantity: number;
 }
 
-export type BookingStatus = "cancelled" | "checked_in" | "completed" | "confirmed" | "no_show" | "pending" | "voided" | "waitlisted" | (string & {});
+export type BookingStatus = "cancelled" | "checked_in" | "completed" | "confirmed" | "left_early" | "no_show" | "pending" | "voided" | "waitlisted" | (string & {});
 
-export type BookingStatusParam = "cancelled" | "checked_in" | "completed" | "confirmed" | "no_show" | "pending" | "voided" | "waitlisted";
+export type BookingStatusParam = "cancelled" | "checked_in" | "completed" | "confirmed" | "left_early" | "no_show" | "pending" | "voided" | "waitlisted";
 
 /**
  * A finding of cancelBooking, discriminated by code: one of APPOINTMENT_CANCEL_CUTOFF.
@@ -1358,7 +1360,7 @@ export type Engagement = "exclusive" | "shareable" | (string & {});
  * "crm.access". An operation that requires a feature outside the organization's
  * plan is refused, and the refusal names the missing features.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
 
 /**
  * Details of the FEATURE_NOT_ENTITLED error.

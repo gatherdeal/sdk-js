@@ -72,9 +72,22 @@ export interface BatchCreateContactLogItem {
    */
   contact_id: string;
   /**
-   * Nonblank note text. Whitespace in the submitted text is preserved.
+   * Text, required for a note and optional for a call. Blank text is not
+   * stored; whitespace in other text is preserved.
    */
-  content: string;
+  content?: string;
+  /**
+   * What the entry records; a note when omitted.
+   */
+  kind?: ContactLogKindParam;
+  /**
+   * When it took place; the moment of entry when omitted.
+   */
+  occurred_at?: string;
+  /**
+   * What came of the call: required for a call, refused for a note.
+   */
+  outcome?: ContactCallOutcomeParam;
 }
 
 /**
@@ -127,6 +140,63 @@ export interface BatchRemoveSegmentMembershipItem {
    * Static segment to change.
    */
   segment_id: string;
+}
+
+/**
+ * BatchUpdateLeadItem is the body of one lead update.
+ */
+export interface BatchUpdateLeadItem {
+  /**
+   * Lead to update.
+   */
+  id: string;
+  /**
+   * Only for invalid leads. Null clears it; reopening clears it automatically.
+   */
+  invalid_reason?: LeadInvalidReasonParam | null;
+  /**
+   * User ID of a staff member at the lead outlet, or null to unassign.
+   */
+  owner_id?: string | null;
+  /**
+   * Next sales status.
+   */
+  status?: LeadStatusParam;
+}
+
+/**
+ * BatchUpdateTaskItem is the body of one task change: either action, or at least
+ * one of due_at, remind_at and assignee_user_id.
+ */
+export interface BatchUpdateTaskItem {
+  /**
+   * Status change.
+   */
+  action?: "cancel" | "complete" | "reopen";
+  /**
+   * New staff user ID or null to unassign.
+   */
+  assignee_user_id?: string | null;
+  /**
+   * Replacement deadline or null to clear it.
+   */
+  due_at?: string | null;
+  /**
+   * Task to change.
+   */
+  id: string;
+  /**
+   * Contact of the task's deal that receives the note. Required when the deal has several contacts.
+   */
+  outcome_contact_id?: string | null;
+  /**
+   * What happened. Saved as a note of the task's contact, or added to the task's note when the task has no contact.
+   */
+  outcome_note?: string | null;
+  /**
+   * New reminder time or null to clear.
+   */
+  remind_at?: string | null;
 }
 
 export interface BooleanFieldSpec {
@@ -191,7 +261,7 @@ export interface CRMContactMergeValuesDroppedFinding {
   subject: ContactMergeSubject;
 }
 
-export type CRMEvent = ContactCreated | ContactDeleted | ContactMergedEvent | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated;
+export type CRMEvent = ContactCreated | ContactDeleted | ContactMergedEvent | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated | TaskChangedEvent;
 
 /**
  * ChoiceOptionLabel is the label of one option of a choice field.
@@ -239,6 +309,17 @@ export interface ClientUpgradeRequiredDetails {
   min_version: string;
 }
 
+export interface CompleteTaskParam {
+  /**
+   * Contact of the task's deal that receives the note. Required when the deal has several contacts.
+   */
+  outcome_contact_id?: string | null;
+  /**
+   * What happened. Saved as a note of the task's contact, or added to the task's note when the task has no contact.
+   */
+  outcome_note?: string | null;
+}
+
 /**
  * Conjunction represents a logical operator used to combine filter Rule values.
  */
@@ -258,6 +339,16 @@ export type ConsentPurpose = "marketing" | "utility" | (string & {});
 export type ConsentPurposeParam = "marketing" | "utility";
 
 export type ContactAuditActorKind = "organization" | "service" | "system" | "user" | (string & {});
+
+/**
+ * ContactCallOutcome is what came of a logged call.
+ */
+export type ContactCallOutcome = "answered" | "left_message" | "no_answer" | "wrong_number" | (string & {});
+
+/**
+ * ContactCallOutcome is what came of a logged call.
+ */
+export type ContactCallOutcomeParam = "answered" | "left_message" | "no_answer" | "wrong_number";
 
 export interface ContactCompanyProfile {
   /**
@@ -284,13 +375,29 @@ export interface ContactDeleted {
 
 export interface ContactDuplicate {
   /**
+   * First contact as it is now.
+   */
+  contact_a: ContactDuplicateContact;
+  /**
    * First contact in the canonical candidate pair.
    */
   contact_a_id: string;
   /**
+   * Second contact as it is now.
+   */
+  contact_b: ContactDuplicateContact;
+  /**
    * Second contact in the canonical candidate pair.
    */
   contact_b_id: string;
+  /**
+   * When the pair was found.
+   */
+  create_at: string;
+  /**
+   * Why the reviewer dismissed the pair, when they said so.
+   */
+  dismiss_reason?: ContactDuplicateDismissReason;
   /**
    * Recorded evidence for manual review.
    */
@@ -304,6 +411,10 @@ export interface ContactDuplicate {
    */
   reason: ContactDuplicateReason;
   /**
+   * When that review closed the pair; absent for an open pair and for answers before the time was recorded.
+   */
+  resolved_at?: string;
+  /**
    * Identifier of the most recent reviewer.
    */
   resolved_by_id?: string;
@@ -313,9 +424,45 @@ export interface ContactDuplicate {
   status: ContactDuplicateStatus;
 }
 
-export type ContactDuplicateReason = "channel_alias" | "channel_phone" | "messaging_relink" | "same_phone" | (string & {});
+/**
+ * ContactDuplicateContact shows one contact of a pair as it is stored now.
+ */
+export interface ContactDuplicateContact {
+  /**
+   * The contact was deleted with its data.
+   */
+  is_erased?: boolean;
+  /**
+   * The caller may not see this contact.
+   */
+  is_restricted?: boolean;
+  /**
+   * Current name; absent when the contact is restricted or erased.
+   */
+  name?: string;
+  /**
+   * Primary phone; absent when the contact is restricted or has none.
+   */
+  phone?: string;
+}
+
+/**
+ * ContactDuplicateDismissReason is why staff say two contacts are not the same person.
+ */
+export type ContactDuplicateDismissReason = "number_changed_owner" | "other" | "same_name_only" | "shared_detail" | (string & {});
+
+/**
+ * ContactDuplicateDismissReason is why staff say two contacts are not the same person.
+ */
+export type ContactDuplicateDismissReasonParam = "number_changed_owner" | "other" | "same_name_only" | "shared_detail";
+
+export type ContactDuplicateReason = "channel_alias" | "channel_phone" | "messaging_relink" | "same_email" | "same_name_birthday" | "same_phone" | (string & {});
+
+export type ContactDuplicateReasonParam = "channel_alias" | "channel_phone" | "messaging_relink" | "same_email" | "same_name_birthday" | "same_phone";
 
 export type ContactDuplicateStatus = "dismissed" | "merged" | "open" | (string & {});
+
+export type ContactDuplicateStatusParam = "dismissed" | "merged" | "open";
 
 export interface ContactEmailBrief {
   /**
@@ -443,6 +590,10 @@ export type ContactKindParam = "company" | "personal";
  */
 export interface ContactLinkConflict {
   /**
+   * When the account was created, when known.
+   */
+  account_create_at?: string;
+  /**
    * Why the account has no contact.
    */
   cause: ContactLinkConflictCause;
@@ -455,6 +606,10 @@ export interface ContactLinkConflict {
    * When the account was left without the contact.
    */
   create_at: string;
+  /**
+   * Primary verified email of the account, when known.
+   */
+  email?: string;
   /**
    * Whether that contact belongs to an account now.
    */
@@ -527,16 +682,46 @@ export interface ContactLog {
    */
   id: string;
   /**
+   * What the entry records.
+   */
+  kind: ContactLogKind;
+  /**
+   * When it took place.
+   */
+  occurred_at: string;
+  /**
+   * What came of a call.
+   */
+  outcome?: ContactCallOutcome;
+  /**
+   * Task whose outcome the note records.
+   */
+  task_id?: string;
+  /**
    * When the note was last updated.
    */
   update_at: string;
 }
+
+/**
+ * ContactLogKind is what a contact's log entry records.
+ */
+export type ContactLogKind = "call" | "note" | (string & {});
+
+/**
+ * ContactLogKind is what a contact's log entry records.
+ */
+export type ContactLogKindParam = "call" | "note";
 
 export interface ContactMerge {
   /**
    * Instant when every participant had finished.
    */
   completed_at?: string;
+  /**
+   * When the contacts were merged.
+   */
+  create_at: string;
   /**
    * Names of the values that were not kept.
    */
@@ -652,6 +837,10 @@ export interface ContactMergeDroppedValue {
    * Property name, custom field key, identifier type or relation.
    */
   name: string;
+  /**
+   * Set to survivor when the surviving contact's own value goes; otherwise it is the merged contact's.
+   */
+  side?: ContactMergeSide;
 }
 
 /**
@@ -797,7 +986,19 @@ export type ContactMergeRequesterKind = "organization_key" | "user" | (string & 
 
 export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "marketing" | "messaging" | "pos" | (string & {});
 
+/**
+ * ContactMergeSide names one of the two contacts of a merge.
+ */
+export type ContactMergeSide = "loser" | "survivor" | (string & {});
+
+/**
+ * ContactMergeSide names one of the two contacts of a merge.
+ */
+export type ContactMergeSideParam = "loser" | "survivor";
+
 export type ContactMergeStatus = "blocked" | "completed" | "pending" | (string & {});
+
+export type ContactMergeStatusParam = "blocked" | "completed" | "pending";
 
 /**
  * ContactMergeSubject is the ordered pair a merge finding is about.
@@ -824,6 +1025,34 @@ export interface ContactMergeUnavailableDetails {
  * ContactMergeValueKind names where a value is kept on a contact.
  */
 export type ContactMergeValueKind = "company" | "customer_share" | "field" | "identifier" | "profile" | "relationship" | "statement_link" | (string & {});
+
+/**
+ * ContactMergeValueKind names where a value is kept on a contact.
+ */
+export type ContactMergeValueKindParam = "company" | "customer_share" | "field" | "identifier" | "profile" | "relationship" | "statement_link";
+
+/**
+ * ContactMergeValueResolution picks the contact whose value stays when both
+ * hold a different one. Without a choice the survivor's stays.
+ */
+export interface ContactMergeValueResolution {
+  /**
+   * The company, or the person at the company, with kind company.
+   */
+  contact_id?: string;
+  /**
+   * One of profile, field and company, as the preview lists the value.
+   */
+  kind: ContactMergeValueKindParam;
+  /**
+   * The name the preview lists the value under.
+   */
+  name: string;
+  /**
+   * Contact whose value stays.
+   */
+  side: ContactMergeSideParam;
+}
 
 /**
  * ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
@@ -1105,7 +1334,7 @@ export interface Contact {
    */
   delete_at?: string;
   /**
-   * Primary email, when present.
+   * Emails, the primary first; lists, agents and keys get the primary only.
    */
   emails?: ContactEmailBrief[];
   /**
@@ -1147,7 +1376,7 @@ export interface Contact {
    */
   person?: ContactPersonProfile;
   /**
-   * Primary phone, when present.
+   * Phones, the primary first; lists, agents and keys get the primary only.
    */
   phones?: ContactPhoneBrief[];
   /**
@@ -1166,6 +1395,10 @@ export interface Contact {
    * Contact remark.
    */
   remark: string;
+  /**
+   * Send as If-Match on PATCH /v1/contacts/{id} to refuse a stale write.
+   */
+  revision: string;
   /**
    * Up to 100 visible tag assignments.
    */
@@ -1209,6 +1442,10 @@ export interface ContactCapabilities {
    * Whether the caller may reference the contact.
    */
   can_reference: boolean;
+  /**
+   * Whether the caller may read the contact's sensitive field values.
+   */
+  can_sensitive_field_read: boolean;
   /**
    * Whether the caller may read the contact statement.
    */
@@ -1312,9 +1549,22 @@ export interface CreateContactLogParam {
    */
   contact_id: string;
   /**
-   * Nonblank note text. Whitespace in the submitted text is preserved.
+   * Text, required for a note and optional for a call. Blank text is not
+   * stored; whitespace in other text is preserved.
    */
-  content: string;
+  content?: string;
+  /**
+   * What the entry records; a note when omitted.
+   */
+  kind?: ContactLogKindParam;
+  /**
+   * When it took place; the moment of entry when omitted.
+   */
+  occurred_at?: string;
+  /**
+   * What came of the call: required for a call, refused for a note.
+   */
+  outcome?: ContactCallOutcomeParam;
 }
 
 /**
@@ -1353,6 +1603,12 @@ export interface CreateContactMergeRequest {
    * Live contact to keep.
    */
   survivor_id: string;
+  /**
+   * ValueResolutions picks the side whose value is kept, for the profile values,
+   * custom fields and company positions the preview lists. The survivor's stays
+   * where nothing is chosen.
+   */
+  value_resolutions?: ContactMergeValueResolution[] | null;
 }
 
 export interface CreateContactTagGroupParam {
@@ -1456,6 +1712,10 @@ export interface CreateSalesPipelineDealParam {
    * ISO 4217 code. Defaults to the organization currency or MYR.
    */
   currency?: CurrencyParam | null;
+  /**
+   * The deal's name. Omitted or blank names the deal by number.
+   */
+  name?: string;
   /**
    * The deal's home outlet. Required if the caller can write deals at several
    * outlets and has not selected one.
@@ -1618,6 +1878,11 @@ export interface Deal {
    */
   closed_at?: string;
   /**
+   * The main contact: the chosen person, else the person linked first, else
+   * the company linked first; absent when none is linked or readable.
+   */
+  contact?: DealContact;
+  /**
    * Creation time in UTC.
    */
   create_at: string;
@@ -1693,6 +1958,39 @@ export interface Deal {
   update_at: string;
 }
 
+/**
+ * DealContact is a contact linked to a deal.
+ */
+export interface DealContact {
+  /**
+   * Linked contact.
+   */
+  contact_id: string;
+  /**
+   * Contact's current name.
+   */
+  name: string;
+}
+
+export interface DealCreated {
+  data: DealSnapshot;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.deal.created";
+}
+
+export interface DealDeleted {
+  data: FeedDeleted;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.deal.deleted";
+}
+
+/**
+ * DealListItem is a deal in a list, with what its card shows beside it.
+ */
 export interface DealSummary {
   /**
    * Amount in the deal's currency, when set.
@@ -1707,6 +2005,11 @@ export interface DealSummary {
    */
   closed_at?: string;
   /**
+   * The main contact: the chosen person, else the person linked first, else
+   * the company linked first; absent when none is linked or readable.
+   */
+  contact?: DealContact;
+  /**
    * Creation time in UTC.
    */
   create_at: string;
@@ -1719,6 +2022,11 @@ export interface DealSummary {
    */
   id: string;
   /**
+   * When the latest note or call about the deal took place, in UTC; absent
+   * when there is none or contacts are not readable.
+   */
+  last_note_at?: string;
+  /**
    * Why the deal was lost, when recorded.
    */
   lost_reason?: SalesPipelineDealLostReason;
@@ -1726,6 +2034,11 @@ export interface DealSummary {
    * Deal name.
    */
   name: string;
+  /**
+   * The open follow-up with the earliest deadline, one without a deadline last;
+   * absent when there is none or tasks are not readable.
+   */
+  next_task?: DealNextTask;
   /**
    * Whether the deal is open, won or lost.
    */
@@ -1765,6 +2078,11 @@ export interface DealSummary {
    */
   stage: DealStage;
   /**
+   * When the deal entered its current stage, in UTC, from its audit history;
+   * absent when the history does not record it.
+   */
+  stage_entered_at?: string;
+  /**
    * ID of the deal's current stage.
    */
   stage_id: string;
@@ -1779,33 +2097,21 @@ export interface DealSummary {
 }
 
 /**
- * DealContact is a contact linked to a deal.
+ * DealNextTask is the next open follow-up of a deal.
  */
-export interface DealContact {
+export interface DealNextTask {
   /**
-   * Linked contact.
+   * Deadline, when set.
    */
-  contact_id: string;
+  due_at?: string;
   /**
-   * Contact's current name.
+   * Task identifier.
    */
-  name: string;
-}
-
-export interface DealCreated {
-  data: DealSnapshot;
   id: string;
-  organization_id: string;
-  timestamp: string;
-  type: "crm.deal.created";
-}
-
-export interface DealDeleted {
-  data: FeedDeleted;
-  id: string;
-  organization_id: string;
-  timestamp: string;
-  type: "crm.deal.deleted";
+  /**
+   * Follow-up title.
+   */
+  title: string;
 }
 
 export interface DealPipeline {
@@ -1958,9 +2264,13 @@ export interface DelegatedAccessUnsupportedDetails {
 
 export interface DismissContactDuplicateParam {
   /**
-   * Reason for dismissing this candidate.
+   * Free text for the record; required without a reason and with reason other.
    */
-  evidence: string;
+  evidence?: string;
+  /**
+   * Why the two contacts are not the same person.
+   */
+  reason?: ContactDuplicateDismissReasonParam;
 }
 
 export interface EmailFieldSpec {
@@ -2018,6 +2328,23 @@ export interface ExternalEventString {
    * Text, enum choice, or ISO calendar date.
    */
   value: string;
+}
+
+/**
+ * FeatureKey identifies one feature that a plan can include, such as
+ * "crm.access". An operation that requires a feature outside the organization's
+ * plan is refused, and the refusal names the missing features.
+ */
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
+
+/**
+ * Details of the FEATURE_NOT_ENTITLED error.
+ */
+export interface FeatureNotEntitledDetails {
+  /**
+   * Required feature keys that the organization does not hold, sorted.
+   */
+  missing_features: FeatureKey[];
 }
 
 /**
@@ -2110,6 +2437,10 @@ export interface FieldSchema {
    * Definitions in creation order.
    */
   definitions: FieldDefinition[];
+  /**
+   * Active sensitive fields left out of definitions because the caller may not view them.
+   */
+  hidden_count: number;
   /**
    * Object type the definitions belong to.
    */
@@ -2312,6 +2643,10 @@ export type Language = string;
 
 export interface Lead {
   /**
+   * Outcomes recorded and not undone.
+   */
+  attempt_count: number;
+  /**
    * Same visibility as contact_id.
    */
   contact?: LeadContactRef;
@@ -2328,6 +2663,10 @@ export interface Lead {
    */
   deal_id?: string;
   /**
+   * When it comes back to the queue.
+   */
+  follow_up_at?: string;
+  /**
    * Lead identifier.
    */
   id: string;
@@ -2336,9 +2675,13 @@ export interface Lead {
    */
   invalid_reason?: LeadInvalidReason;
   /**
-   * New, and unowned or over 24h old.
+   * Follow-up due, or none and new and unowned or 24h old.
    */
   is_attention_needed: boolean;
+  /**
+   * Latest outcome.
+   */
+  last_outcome?: LeadOutcome;
   /**
    * Outlet that owns the lead.
    */
@@ -2387,6 +2730,10 @@ export interface Lead {
    * Submitted name while held.
    */
   submitted_name?: string;
+  /**
+   * Start of the submitted message, up to 140 characters. Shown with the submitted details or a visible contact.
+   */
+  summary?: string;
   /**
    * Why it has no contact.
    */
@@ -2439,6 +2786,10 @@ export interface LeadContactRef {
 
 export interface LeadDetail {
   /**
+   * Outcomes recorded and not undone.
+   */
+  attempt_count: number;
+  /**
    * Same visibility as contact_id.
    */
   contact?: LeadContactRef;
@@ -2455,6 +2806,10 @@ export interface LeadDetail {
    */
   deal_id?: string;
   /**
+   * When it comes back to the queue.
+   */
+  follow_up_at?: string;
+  /**
    * Lead identifier.
    */
   id: string;
@@ -2463,9 +2818,13 @@ export interface LeadDetail {
    */
   invalid_reason?: LeadInvalidReason;
   /**
-   * New, and unowned or over 24h old.
+   * Follow-up due, or none and new and unowned or 24h old.
    */
   is_attention_needed: boolean;
+  /**
+   * Latest outcome.
+   */
+  last_outcome?: LeadOutcome;
   /**
    * Outlet that owns the lead.
    */
@@ -2519,6 +2878,10 @@ export interface LeadDetail {
    */
   submitted_name?: string;
   /**
+   * Start of the submitted message, up to 140 characters. Shown with the submitted details or a visible contact.
+   */
+  summary?: string;
+  /**
    * Why it has no contact.
    */
   unresolved_reason?: LeadUnresolvedReason;
@@ -2535,6 +2898,11 @@ export interface LeadDetail {
 export type LeadInvalidReason = "duplicate" | "not_interested" | "other" | "spam" | "unreachable" | (string & {});
 
 export type LeadInvalidReasonParam = "duplicate" | "not_interested" | "other" | "spam" | "unreachable";
+
+/**
+ * LeadOutcome is what came of contacting a lead once.
+ */
+export type LeadOutcome = "call_back" | "interested" | "no_answer" | "not_interested" | "not_valid" | (string & {});
 
 /**
  * LeadResolution is the contact state of a lead, apart from its sales status.
@@ -3519,6 +3887,10 @@ export interface TaskActor {
    * Kind of principal responsible for the action.
    */
   kind: ContactAuditActorKind;
+  /**
+   * The person, when kind is user.
+   */
+  user_id?: string;
 }
 
 /**
@@ -3532,6 +3904,24 @@ export interface TaskCapabilities {
   can_update: boolean;
   /**
    * Identifier of the task this decision applies to.
+   */
+  id: string;
+}
+
+export interface TaskChangedEvent {
+  data: TaskSignal;
+  id: string;
+  organization_id: string;
+  timestamp: string;
+  type: "crm.task.changed";
+}
+
+/**
+ * TaskSignal names a follow-up task that changed; read it through GET /v1/tasks/{id}.
+ */
+export interface TaskSignal {
+  /**
+   * Changed task.
    */
   id: string;
 }
@@ -3609,14 +3999,22 @@ export interface UpdateContactTagGroupParam {
 }
 
 /**
- * An omitted field keeps its value and null clears it. A remark keeps 1 to 500
- * characters after trimming each line.
+ * An omitted field keeps its value and null clears it, except the name, which
+ * cannot be cleared. A remark keeps 1 to 500 characters after trimming each line.
  */
 export interface UpdateDealParam {
   /**
    * Supplying a different currency or null fails validation.
    */
   currency?: CurrencyParam | null;
+  /**
+   * Deal name; it cannot be cleared.
+   */
+  name?: string;
+  /**
+   * Target pipeline; it needs a stage_id of that pipeline.
+   */
+  pipeline_id?: string;
   /**
    * Deal priority; null clears it.
    */
@@ -3626,7 +4024,8 @@ export interface UpdateDealParam {
    */
   remark?: string | null;
   /**
-   * Target stage; it must belong to the deal's current pipeline.
+   * Target stage; it must belong to the deal's current pipeline, or to
+   * pipeline_id when that is given.
    */
   stage_id?: string;
   /**
@@ -3714,6 +4113,14 @@ export interface UpdateTaskParam {
    * Replacement note or null to clear it.
    */
   note?: string | null;
+  /**
+   * Contact of the task's deal that receives the note. Required when the deal has several contacts.
+   */
+  outcome_contact_id?: string | null;
+  /**
+   * What happened, saved with the change as a note of the task's contact, or added to the task's note when it has none.
+   */
+  outcome_note?: string | null;
   /**
    * New reminder time or null to clear.
    */

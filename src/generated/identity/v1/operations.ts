@@ -4,6 +4,63 @@ import type { APIPromise, DelegatedAccessErrorCode, Operation, PagePromise, Requ
 import { delegatedAccessCodes } from "../../operation.js";
 import type * as T from "./types.js";
 
+export type OrganizationOpeningDaysGetParams = {
+  /**
+   * UUID of the organization.
+   */
+  id: string;
+  /**
+   * First local date, included.
+   */
+  from: string;
+  /**
+   * Last local date, included; at most 62 dates, both ends included.
+   */
+  to: string;
+};
+export type OrganizationOpeningDaysGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "IDENTITY_DISTRIBUTION_NOT_FOUND"
+  | "IDENTITY_ORGANIZATION_NOT_FOUND"
+  | "IDENTITY_OUTLET_MEMBERSHIP_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED";
+export const organizationsOpeningDaysGet = {
+  id: "identity.organizations.opening_days.get",
+  method: "GET",
+  path: "/v1/organizations/{id}/opening-days",
+  parameters: [
+    { member: "id", name: "id", in: "path", required: true, encoding: "scalar" },
+    { member: "from", name: "from", in: "query", required: true, encoding: "scalar" },
+    { member: "to", name: "to", in: "query", required: true, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["opening_days", "status"] },
+  result: { kind: "resource", key: "opening_days" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "IDENTITY_DISTRIBUTION_NOT_FOUND",
+    "IDENTITY_ORGANIZATION_NOT_FOUND",
+    "IDENTITY_OUTLET_MEMBERSHIP_REQUIRED",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: OrganizationOpeningDaysGetParams, options?: RequestOptions]; readonly result: APIPromise<T.OpeningDays> },
+} as const satisfies Operation<[params: OrganizationOpeningDaysGetParams, options?: RequestOptions], APIPromise<T.OpeningDays>, OrganizationOpeningDaysGetErrorCode>;
+
 export type OutletGetParams = {
   /**
    * When true, include a lightweight owner object (id, name, profile image).
@@ -228,7 +285,7 @@ export type OpeningDaysGetParams = {
    */
   from: string;
   /**
-   * Last local date, included; at most 62 days from from.
+   * Last local date, included; at most 62 dates, both ends included.
    */
   to: string;
   /**
