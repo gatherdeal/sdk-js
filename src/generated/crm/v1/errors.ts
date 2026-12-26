@@ -93,6 +93,7 @@ export const problems = {
   [delegatedAccessCodes[14]]: { status: 403, retryable: false, details: { reason: ["string"] } },
   [delegatedAccessCodes[15]]: { status: 403, retryable: false, details: { reason: ["string"] } },
   [delegatedAccessCodes[16]]: { status: 401, retryable: false, details: { contract_version: ["number"] } },
+  FEATURE_NOT_ENTITLED: { status: 403, retryable: false, details: { missing_features: ["array"] } },
   FEED_RESYNC_REQUIRED: { status: 410, retryable: false },
   FINDINGS_BLOCKED: { status: 409, retryable: false, details: { findings: ["array"] } },
   FORBIDDEN: { status: 403, retryable: false },
@@ -138,6 +139,7 @@ export type ProblemDetails = {
   CRM_LEAD_TRANSITION_INVALID: T.LeadTransitionInvalidDetails;
   CRM_SALES_PIPELINE_STAGE_LIMIT: T.SalesPipelineStageLimitDetails;
   CRM_SEGMENT_LIMIT_REACHED: T.SegmentLimitDetails;
+  FEATURE_NOT_ENTITLED: T.FeatureNotEntitledDetails;
   PAGINATION_CURSOR_INVALID: T.PaginationCursorInvalidDetails;
   PAGINATION_PARAMS_INVALID: T.PaginationParamsInvalidDetails;
   QUOTA_EXCEEDED: T.QuotaExceededDetails;
