@@ -6,9 +6,9 @@ import type * as T from "./types.js";
 
 /** Every problem code the operations of this API version declare. */
 export const problems = {
-  APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED: { status: 409, retryable: false, details: { reason: ["string"], resource_id: ["string"] } },
+  APPOINTMENT_ADDITIONAL_STAFF_NOT_ALLOWED: { status: 409, retryable: false, details: { reason: ["string"] } },
   APPOINTMENT_ADMISSION_IN_PROGRESS: { status: 503, retryable: true },
-  APPOINTMENT_ASSIGNED_PERFORMER_UNAVAILABLE: { status: 422, retryable: false, details: { label: ["string"], resource_id: ["string"] } },
+  APPOINTMENT_ASSIGNED_PERFORMER_UNAVAILABLE: { status: 422, retryable: false, details: { label: ["string"] } },
   APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE: { status: 409, retryable: false, details: { reason: ["string"] } },
   APPOINTMENT_BOOKING_ATTENDEE_ALREADY_BOOKED: { status: 409, retryable: false },
   APPOINTMENT_BOOKING_CONTACT_NOT_FOUND: { status: 422, retryable: false },
@@ -21,6 +21,8 @@ export const problems = {
   APPOINTMENT_BOOKING_SESSION_FULL: { status: 409, retryable: false },
   APPOINTMENT_BOOKING_SESSION_NOT_JOINABLE: { status: 422, retryable: false },
   APPOINTMENT_BOOKING_TERMS_CHANGED: { status: 409, retryable: false, details: { price: ["object"] } },
+  APPOINTMENT_CONTACT_MERGED: { status: 409, retryable: false, details: { merged_into: ["string"] } },
+  APPOINTMENT_CONTACT_MERGE_UNRESOLVED: { status: 409, retryable: false },
   APPOINTMENT_CUSTOMER_ACTION_NOT_OFFERED: { status: 403, retryable: false, details: { action: ["string"] } },
   APPOINTMENT_CUSTOMER_UPCOMING_LIMIT: { status: 409, retryable: false, details: { limit: ["number"] } },
   APPOINTMENT_MAKEUP_ALREADY_USED: { status: 409, retryable: false, details: { pointer: ["string"] } },
@@ -92,6 +94,7 @@ export type ProblemDetails = {
   APPOINTMENT_AVAILABILITY_SLOT_UNAVAILABLE: T.AvailabilitySlotUnavailableDetails;
   APPOINTMENT_BOOKING_NOT_CANCELLABLE: T.AdmissionRefusalDetails;
   APPOINTMENT_BOOKING_TERMS_CHANGED: T.AcceptedTermsOutput;
+  APPOINTMENT_CONTACT_MERGED: T.ContactMergedDetails;
   APPOINTMENT_CUSTOMER_ACTION_NOT_OFFERED: T.CustomerActionDetails;
   APPOINTMENT_CUSTOMER_UPCOMING_LIMIT: T.CustomerUpcomingLimitDetails;
   APPOINTMENT_MAKEUP_ALREADY_USED: T.MakeupRefusalDetails;

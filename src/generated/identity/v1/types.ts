@@ -52,8 +52,8 @@ export interface BusinessHoursDay {
 }
 
 /**
- * BusinessHoursInterval is a half-open local-time interval within one day.
- * Midnight-crossing openings are split into intervals on consecutive days.
+ * An opening period within one local day includes the start time but excludes
+ * the end time. Hours that cross midnight are split across consecutive days.
  */
 export interface BusinessHoursIntervalOutput {
   /**
@@ -151,7 +151,8 @@ export interface Group {
 export type LocalizedText = Record<string, string>;
 
 /**
- * OpeningDay is what applies on one local date.
+ * Opening hours for one local date. When `intervals` is empty, the location
+ * is closed if `level` is present. Otherwise, no hours were specified.
  */
 export interface OpeningDay {
   /**
@@ -174,7 +175,7 @@ export interface OpeningDay {
 }
 
 /**
- * OpeningDays is what applies on each date of a requested range.
+ * Opening hours for each local date in the requested range, in date order.
  */
 export interface OpeningDays {
   /**
@@ -189,7 +190,7 @@ export interface OpeningDays {
 }
 
 /**
- * OpeningHoursHoliday names the public holiday a special day answers.
+ * The ID and name of the public holiday associated with this special day.
  */
 export interface OpeningHoursHoliday {
   /**
@@ -203,7 +204,8 @@ export interface OpeningHoursHoliday {
 }
 
 /**
- * OpeningHoursSpecialDay is a dated statement that replaces the normal week.
+ * For the specified dates, the organization or outlet closes, sets special
+ * hours, or explicitly follows its normal weekly schedule.
  */
 export interface OpeningHoursSpecialDay {
   /**

@@ -1274,6 +1274,76 @@ export const broadcastsUpdate = {
   "~types": undefined as unknown as { readonly args: [broadcastId: string, params?: BroadcastUpdateParams, options?: RequestOptions]; readonly result: APIPromise<T.Broadcast> },
 } as const satisfies Operation<[broadcastId: string, params?: BroadcastUpdateParams, options?: RequestOptions], APIPromise<T.Broadcast>, BroadcastUpdateErrorCode>;
 
+export type ChatMessageFetchMediaParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type ChatMessageFetchMediaResponse = {
+  /**
+   * The media's current state.
+   */
+  media?: T.ChatMessageMedia;
+  /**
+   * The chat message.
+   */
+  message_id: string;
+};
+export type ChatMessageFetchMediaErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "UNAVAILABLE"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_FILE_NO_OWNER"
+  | "WHATSAPP_GROUP_INBOX_OFF"
+  | "WHATSAPP_MEDIA_NOT_FOUND"
+  | "WHATSAPP_MEDIA_QUEUE_FULL"
+  | "WHATSAPP_MEDIA_UNAVAILABLE"
+  | "WHATSAPP_MESSAGE_NOT_FOUND";
+export const chatMessagesFetchMedia = {
+  id: "whatsapp.chat_messages.fetch_media",
+  method: "POST",
+  path: "/v1/chat-messages/{message_id}/fetch-media",
+  positional: "message_id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["message_id", "status"] },
+  result: { kind: "object" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "UNAVAILABLE",
+    "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_FILE_NO_OWNER",
+    "WHATSAPP_GROUP_INBOX_OFF",
+    "WHATSAPP_MEDIA_NOT_FOUND",
+    "WHATSAPP_MEDIA_QUEUE_FULL",
+    "WHATSAPP_MEDIA_UNAVAILABLE",
+    "WHATSAPP_MESSAGE_NOT_FOUND",
+  ],
+  "~types": undefined as unknown as { readonly args: [messageId: string, params?: ChatMessageFetchMediaParams, options?: KeyedRequestOptions]; readonly result: APIPromise<ChatMessageFetchMediaResponse> },
+} as const satisfies Operation<[messageId: string, params?: ChatMessageFetchMediaParams, options?: KeyedRequestOptions], APIPromise<ChatMessageFetchMediaResponse>, ChatMessageFetchMediaErrorCode>;
+
 export type ChatMessageGetParams = {
   /**
    * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
@@ -1543,6 +1613,113 @@ export const chatsList = {
   "~types": undefined as unknown as { readonly args: [params: ChatListParams, options?: RequestOptions]; readonly result: PagePromise<T.Chat> },
 } as const satisfies Operation<[params: ChatListParams, options?: RequestOptions], PagePromise<T.Chat>, ChatListErrorCode>;
 
+export type ChatMemberListParams = {
+  /**
+   * The chat whose members to list.
+   */
+  chat_id: string;
+  /**
+   * Page number (1-based). Selects page mode; mutually exclusive with after
+   * and before.
+   */
+  page?: number;
+  /**
+   * Items per page. Defaults to 20, max 100 (larger values are clamped and
+   * echoed as page_size).
+   */
+  limit?: number;
+  /**
+   * Opaque cursor: the page after this position. Pass a previous response's
+   * next_cursor.
+   */
+  after?: string;
+  /**
+   * Opaque cursor: the page before this position. Pass a previous response's
+   * prev_cursor.
+   */
+  before?: string;
+  /**
+   * Whether to count matching rows. Default: exact in page mode, none in
+   * cursor mode.
+   */
+  total?: T.TotalMode;
+  /**
+   * Comma-separated sort fields, e.g. "name" or "-create_at,name". Each field
+   * sorts ascending unless prefixed with "-" for descending.
+   */
+  sort?: string;
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type ChatMemberListErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "PAGINATION_CURSOR_INVALID"
+  | "PAGINATION_PARAMS_INVALID"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_CHAT_NOT_FOUND";
+export const chatsMembersList = {
+  id: "whatsapp.chats.members.list",
+  method: "GET",
+  path: "/v1/chats/{chat_id}/members",
+  parameters: [
+    { member: "chat_id", name: "chat_id", in: "path", required: true, encoding: "scalar" },
+    { member: "page", name: "page", in: "query", required: false, encoding: "scalar" },
+    { member: "limit", name: "limit", in: "query", required: false, encoding: "scalar" },
+    { member: "after", name: "after", in: "query", required: false, encoding: "scalar" },
+    { member: "before", name: "before", in: "query", required: false, encoding: "scalar" },
+    { member: "total", name: "total", in: "query", required: false, encoding: "scalar" },
+    { member: "sort", name: "sort", in: "query", required: false, encoding: "scalar" },
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["members", "status"] },
+  result: { kind: "page", key: "members", pagination: {
+    pageParam: "page",
+    pageSizeParam: "limit",
+    afterParam: "after",
+    beforeParam: "before",
+    totalParam: "total",
+    defaultPageSize: 20,
+    maxPageSize: 100,
+    maxOffset: 10000,
+    resultField: "members",
+    itemsField: "data",
+    pageField: "page",
+    pageSizeField: "page_size",
+    hasNextPageField: "has_next_page",
+    hasPrevPageField: "has_prev_page",
+    nextCursorField: "next_cursor",
+    prevCursorField: "prev_cursor",
+    totalItemsField: "total_items",
+    totalPagesField: "total_pages",
+  } },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "PAGINATION_CURSOR_INVALID",
+    "PAGINATION_PARAMS_INVALID",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+    "WHATSAPP_CHAT_NOT_FOUND",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: ChatMemberListParams, options?: RequestOptions]; readonly result: PagePromise<T.ChatMember> },
+} as const satisfies Operation<[params: ChatMemberListParams, options?: RequestOptions], PagePromise<T.ChatMember>, ChatMemberListErrorCode>;
+
 export type ChatMessageListParams = {
   /**
    * The chat whose messages to list.
@@ -1649,6 +1826,196 @@ export const chatsMessagesList = {
   ],
   "~types": undefined as unknown as { readonly args: [params: ChatMessageListParams, options?: RequestOptions]; readonly result: PagePromise<T.ChatMessage> },
 } as const satisfies Operation<[params: ChatMessageListParams, options?: RequestOptions], PagePromise<T.ChatMessage>, ChatMessageListErrorCode>;
+
+export type GroupRequestCreateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.CreateGroupRequestParam;
+export type GroupRequestCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "CONFLICT"
+  | "FORBIDDEN"
+  | "IDEMPOTENCY_KEY_CONFLICT"
+  | "IDEMPOTENCY_KEY_REQUIRED"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "REVIEW_CHANGED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_LOGGED_OUT"
+  | "WHATSAPP_AGENT_NOT_FOUND"
+  | "WHATSAPP_AGENT_NOT_READY"
+  | "WHATSAPP_CHAT_NOT_FOUND"
+  | "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED"
+  | "WHATSAPP_GROUP_ADMIN_REQUIRED"
+  | "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED"
+  | "WHATSAPP_GROUP_REQUEST_BUSY"
+  | "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED"
+  | "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED";
+export const groupRequestsCreate = {
+  id: "whatsapp.group_requests.create",
+  method: "POST",
+  path: "/v1/group-requests",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 201, body: "json", required: ["group_request", "status"] },
+  result: { kind: "resource", key: "group_request" },
+  idempotency: "keyed",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_KEY_CONFLICT",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "REVIEW_CHANGED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_LOGGED_OUT",
+    "WHATSAPP_AGENT_NOT_FOUND",
+    "WHATSAPP_AGENT_NOT_READY",
+    "WHATSAPP_CHAT_NOT_FOUND",
+    "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+    "WHATSAPP_GROUP_ADMIN_REQUIRED",
+    "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+    "WHATSAPP_GROUP_REQUEST_BUSY",
+    "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+    "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: GroupRequestCreateParams, options?: KeyedRequestOptions]; readonly result: APIPromise<T.GroupRequestReceipt> },
+} as const satisfies Operation<[params: GroupRequestCreateParams, options?: KeyedRequestOptions], APIPromise<T.GroupRequestReceipt>, GroupRequestCreateErrorCode>;
+
+export type GroupRequestGetParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+};
+export type GroupRequestGetErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_GROUP_REQUEST_NOT_FOUND";
+export const groupRequestsGet = {
+  id: "whatsapp.group_requests.get",
+  method: "GET",
+  path: "/v1/group-requests/{group_request_id}",
+  positional: "group_request_id",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "none",
+  success: { status: 200, body: "json", required: ["group_request", "status"] },
+  result: { kind: "resource", key: "group_request" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+    "WHATSAPP_GROUP_REQUEST_NOT_FOUND",
+  ],
+  "~types": undefined as unknown as { readonly args: [groupRequestId: string, params?: GroupRequestGetParams, options?: RequestOptions]; readonly result: APIPromise<T.GroupRequest> },
+} as const satisfies Operation<[groupRequestId: string, params?: GroupRequestGetParams, options?: RequestOptions], APIPromise<T.GroupRequest>, GroupRequestGetErrorCode>;
+
+export type GroupRequestPreviewCreateParams = {
+  /**
+   * Outlet the request acts in. It must be an outlet the credential may use; omit it to use every such outlet.
+   */
+  outlet_id?: string;
+} & T.PreviewCreateGroupRequestParam;
+export type GroupRequestPreviewCreateResponse = {
+  /**
+   * Display labels excluded from the digest.
+   */
+  labels: T.GroupRequestLabels;
+  /**
+   * Facts to confirm before performing the operation.
+   */
+  review: T.GroupRequestReview;
+  /**
+   * Additional fields to include with the confirmed write.
+   */
+  write_inputs: T.GroupRequestWriteInputs;
+};
+export type GroupRequestPreviewCreateErrorCode =
+  | DelegatedAccessErrorCode
+  | "BAD_REQUEST"
+  | "CLIENT_UPGRADE_REQUIRED"
+  | "FORBIDDEN"
+  | "INTERNAL_ERROR"
+  | "RATE_LIMITED"
+  | "REVIEW_CHANGED"
+  | "UNAUTHORIZED"
+  | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_LOGGED_OUT"
+  | "WHATSAPP_AGENT_NOT_FOUND"
+  | "WHATSAPP_AGENT_NOT_READY"
+  | "WHATSAPP_CHAT_NOT_FOUND"
+  | "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED"
+  | "WHATSAPP_GROUP_ADMIN_REQUIRED"
+  | "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED"
+  | "WHATSAPP_GROUP_REQUEST_BUSY"
+  | "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED"
+  | "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED";
+export const groupRequestsPreviewCreate = {
+  id: "whatsapp.group_requests.preview_create",
+  method: "POST",
+  path: "/v1/group-requests/preview",
+  parameters: [
+    { member: "outlet_id", name: "outlet_id", in: "query", required: false, encoding: "scalar" },
+  ],
+  body: "required",
+  success: { status: 200, body: "json", required: ["labels", "review", "status", "write_inputs"] },
+  result: { kind: "object" },
+  idempotency: "safe",
+  authentication: "required",
+  organizationKeys: true,
+  errors: [
+    ...delegatedAccessCodes,
+    "BAD_REQUEST",
+    "CLIENT_UPGRADE_REQUIRED",
+    "FORBIDDEN",
+    "INTERNAL_ERROR",
+    "RATE_LIMITED",
+    "REVIEW_CHANGED",
+    "UNAUTHORIZED",
+    "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_LOGGED_OUT",
+    "WHATSAPP_AGENT_NOT_FOUND",
+    "WHATSAPP_AGENT_NOT_READY",
+    "WHATSAPP_CHAT_NOT_FOUND",
+    "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+    "WHATSAPP_GROUP_ADMIN_REQUIRED",
+    "WHATSAPP_GROUP_REQUESTS_UNSUPPORTED",
+    "WHATSAPP_GROUP_REQUEST_BUSY",
+    "WHATSAPP_GROUP_REQUEST_LIMIT_REACHED",
+    "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",
+  ],
+  "~types": undefined as unknown as { readonly args: [params: GroupRequestPreviewCreateParams, options?: RequestOptions]; readonly result: APIPromise<GroupRequestPreviewCreateResponse> },
+} as const satisfies Operation<[params: GroupRequestPreviewCreateParams, options?: RequestOptions], APIPromise<GroupRequestPreviewCreateResponse>, GroupRequestPreviewCreateErrorCode>;
 
 export type MessageTemplateCreateParams = T.CreateMessageTemplateParam;
 export type MessageTemplateCreateErrorCode =
@@ -1971,10 +2338,20 @@ export type MessageCreateErrorCode =
   | "INTERNAL_ERROR"
   | "RATE_LIMITED"
   | "UNAUTHORIZED"
+  | "UNAVAILABLE"
   | "VALIDATION_FAILED"
+  | "WHATSAPP_AGENT_FILE_NO_OWNER"
   | "WHATSAPP_AGENT_LOGGED_OUT"
   | "WHATSAPP_AGENT_NOT_READY"
   | "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED"
+  | "WHATSAPP_CHAT_NOT_FOUND"
+  | "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED"
+  | "WHATSAPP_FILE_NOT_FOUND"
+  | "WHATSAPP_FILE_NOT_READY"
+  | "WHATSAPP_FILE_TOO_LARGE"
+  | "WHATSAPP_FILE_TYPE_MISMATCH"
+  | "WHATSAPP_FILE_UNAVAILABLE"
+  | "WHATSAPP_GROUP_INBOX_OFF"
   | "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED"
   | "WHATSAPP_MESSAGE_PRIORITY_NOT_ALLOWED"
   | "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED"
@@ -2008,10 +2385,20 @@ export const messagesCreate = {
     "INTERNAL_ERROR",
     "RATE_LIMITED",
     "UNAUTHORIZED",
+    "UNAVAILABLE",
     "VALIDATION_FAILED",
+    "WHATSAPP_AGENT_FILE_NO_OWNER",
     "WHATSAPP_AGENT_LOGGED_OUT",
     "WHATSAPP_AGENT_NOT_READY",
     "WHATSAPP_AGENT_PENDING_MESSAGES_LIMIT_REACHED",
+    "WHATSAPP_CHAT_NOT_FOUND",
+    "WHATSAPP_CHAT_OPERATION_NOT_ALLOWED",
+    "WHATSAPP_FILE_NOT_FOUND",
+    "WHATSAPP_FILE_NOT_READY",
+    "WHATSAPP_FILE_TOO_LARGE",
+    "WHATSAPP_FILE_TYPE_MISMATCH",
+    "WHATSAPP_FILE_UNAVAILABLE",
+    "WHATSAPP_GROUP_INBOX_OFF",
     "WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED",
     "WHATSAPP_MESSAGE_PRIORITY_NOT_ALLOWED",
     "WHATSAPP_MESSAGE_RUNTIME_UNSUPPORTED",

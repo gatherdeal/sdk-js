@@ -702,6 +702,10 @@ export interface AgentExecution {
    */
   task_revision?: number;
   /**
+   * Time the run text was deleted in UTC.
+   */
+  text_deleted_at?: string;
+  /**
    * Trigger.
    */
   trigger: AgentTrigger;
@@ -886,7 +890,7 @@ export interface AgentInstruction {
   organization_id?: string;
   revision_id: string | null;
   scope: AgentLayerScope;
-  sections: AgentInstructionSectionOutput[];
+  sections?: AgentInstructionSectionOutput[];
   /**
    * The staff member a staff handbook belongs to. Organization-wide and
    * per-user briefs are operator (system-tier) briefs.
@@ -979,7 +983,7 @@ export interface AgentLayerSkill {
   description?: string;
   id: string;
   kind: AgentSkillKind;
-  name: string;
+  name?: string;
   number: number;
   organization_id: string;
   revision_id: string | null;
@@ -1184,7 +1188,7 @@ export interface AgentStaff {
   agent_key: string;
   avatar_file_id: string | null;
   create_at: string;
-  display_name: string;
+  display_name?: string;
   duty_binding?: AgentBindingBrief;
   duty_binding_id: string | null;
   /**
@@ -1222,7 +1226,7 @@ export interface AgentStaffHandbook {
   content_hash?: string;
   number: number;
   revision_id: string | null;
-  sections: AgentInstructionSectionOutput[];
+  sections?: AgentInstructionSectionOutput[];
 }
 
 /**
@@ -1232,7 +1236,7 @@ export interface AgentStaffPersona {
   content_hash?: string;
   number: number;
   revision_id: string | null;
-  sections: AgentStaffPersonaSectionOutput[];
+  sections?: AgentStaffPersonaSectionOutput[];
 }
 
 /**
@@ -1299,6 +1303,10 @@ export interface AgentStep {
    * (metadata); absent on a step recorded before it existed.
    */
   intent_state?: IntentState;
+  /**
+   * Tool result withheld by reader permissions.
+   */
+  is_result_withheld?: boolean;
   /**
    * Whether the result came from a simulated tool call.
    */
@@ -1673,6 +1681,10 @@ export interface AgentTraceStep {
    */
   intent_state?: IntentState;
   /**
+   * Tool result withheld by reader permissions.
+   */
+  is_result_withheld?: boolean;
+  /**
    * Kind.
    */
   kind: AgentStepKind;
@@ -1872,6 +1884,10 @@ export interface AgentTraceTurnDetail {
    */
   system_skill_names?: string[];
   /**
+   * Time the run text was deleted in UTC.
+   */
+  text_deleted_at?: string;
+  /**
    * Trigger kind.
    */
   trigger_kind: AgentTrigger;
@@ -2005,6 +2021,10 @@ export interface AgentTurn {
    * System skills available for the turn.
    */
   system_skill_names?: string[];
+  /**
+   * Time the run text was deleted in UTC.
+   */
+  text_deleted_at?: string;
   /**
    * Trigger kind.
    */
@@ -2423,7 +2443,7 @@ export interface ExecutionContextDocOutput {
 /**
  * Identifies a feature using <service_code>.<feature_code>.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
 
 /**
  * Features the organization’s plan must include to use this operation.
@@ -2498,7 +2518,7 @@ export type GuardrailSurface = "history" | "input" | "output" | (string & {});
 /**
  * Why the conversation was handed to staff.
  */
-export type HandoffCause = "agent_requested" | "guardrail_history" | "guardrail_input" | "guardrail_output" | "guardrail_scope" | "limit_exceeded" | "runtime_error" | (string & {});
+export type HandoffCause = "agent_requested" | "guardrail_history" | "guardrail_input" | "guardrail_output" | "guardrail_scope" | "limit_exceeded" | "model_call_interrupted" | "runtime_error" | (string & {});
 
 /**
  * Details of a handoff to staff, including its cause and any associated
@@ -3923,6 +3943,10 @@ export interface PublishedSimulationHistoryItem {
    */
   status: AgentExecutionStatus;
   /**
+   * Time the run text was deleted in UTC.
+   */
+  text_deleted_at?: string;
+  /**
    * Time the execution was last updated.
    */
   update_at: string;
@@ -3981,6 +4005,10 @@ export interface PublishedSimulationResult {
    */
   status: AgentExecutionStatus;
   /**
+   * Time the run text was deleted in UTC.
+   */
+  text_deleted_at?: string;
+  /**
    * Current page of turns in sequence order.
    */
   turns: PublishedSimulationTurn[];
@@ -4023,6 +4051,10 @@ export interface PublishedSimulationTurn {
    * Current turn state.
    */
   status: AgentTurnStatus;
+  /**
+   * Time the run text was deleted in UTC.
+   */
+  text_deleted_at?: string;
 }
 
 export interface PutPublishedChangesetInstructionParam {
@@ -4293,7 +4325,7 @@ export interface SimulationAllowanceDetails {
    */
   limit: number;
   /**
-   * UTC allowance period that is exhausted.
+   * Exhausted period in the organization's time zone.
    */
   period: string;
   /**
