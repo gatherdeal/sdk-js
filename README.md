@@ -105,7 +105,8 @@ await client.whatsapp.broadcastSuppressions.create({ to: "+12025550126" });
 
 Await a call to get its typed result. Resource, parameter, and operation-specific
 response types are available from `@gatherdeal/sdk/appointment`,
-`@gatherdeal/sdk/crm`, `@gatherdeal/sdk/identity`, and `@gatherdeal/sdk/whatsapp`.
+`@gatherdeal/sdk/crm`, `@gatherdeal/sdk/identity`, `@gatherdeal/sdk/storage`, and
+`@gatherdeal/sdk/whatsapp`.
 
 **Resource**
 
