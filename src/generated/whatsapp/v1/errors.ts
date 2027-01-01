@@ -36,6 +36,7 @@ export const problems = {
   PRECONDITION_FAILED: { status: 412, retryable: false },
   PRECONDITION_REQUIRED: { status: 428, retryable: false },
   RATE_LIMITED: { status: 429, retryable: true, details: {} },
+  REVIEW_CHANGED: { status: 409, retryable: false },
   UNAUTHORIZED: { status: 401, retryable: false },
   UNAVAILABLE: { status: 503, retryable: true },
   VALIDATION_FAILED: { status: 422, retryable: false },
@@ -55,6 +56,13 @@ export const problems = {
   WHATSAPP_BROADCAST_STATE_CONFLICT: { status: 409, retryable: false, details: { status: ["string"] } },
   WHATSAPP_BROADCAST_SUPPRESSION_NOT_FOUND: { status: 404, retryable: false },
   WHATSAPP_CHAT_NOT_FOUND: { status: 404, retryable: false, details: { chat_id: ["string"] } },
+  WHATSAPP_CHAT_OPERATION_NOT_ALLOWED: { status: 409, retryable: false, details: { chat_id: ["string"], reason: ["string"] } },
+  WHATSAPP_GROUP_ADMIN_REQUIRED: { status: 409, retryable: false },
+  WHATSAPP_GROUP_INBOX_OFF: { status: 409, retryable: false, details: { chat_id: ["string"], level: ["string"] } },
+  WHATSAPP_GROUP_REQUESTS_UNSUPPORTED: { status: 409, retryable: false },
+  WHATSAPP_GROUP_REQUEST_BUSY: { status: 429, retryable: true },
+  WHATSAPP_GROUP_REQUEST_LIMIT_REACHED: { status: 429, retryable: true, details: { limit: ["number"], requested: ["number"], used: ["number"] } },
+  WHATSAPP_GROUP_REQUEST_NOT_FOUND: { status: 404, retryable: false },
   WHATSAPP_MESSAGE_NOT_FOUND: { status: 404, retryable: false },
   WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED: { status: 409, retryable: false, details: { reason: ["string"], target_id: ["string"] } },
   WHATSAPP_MESSAGE_PRIORITY_NOT_ALLOWED: { status: 403, retryable: false },
@@ -89,6 +97,9 @@ export type ProblemDetails = {
   WHATSAPP_BROADCAST_SENDER_UNAVAILABLE: T.BroadcastSenderUnavailableDetails;
   WHATSAPP_BROADCAST_STATE_CONFLICT: T.BroadcastStateConflictDetails;
   WHATSAPP_CHAT_NOT_FOUND: T.ChatNotFoundDetails;
+  WHATSAPP_CHAT_OPERATION_NOT_ALLOWED: T.ChatOperationNotAllowedDetails;
+  WHATSAPP_GROUP_INBOX_OFF: T.GroupInboxOffDetails;
+  WHATSAPP_GROUP_REQUEST_LIMIT_REACHED: T.GroupRequestLimitDetails;
   WHATSAPP_MESSAGE_OPERATION_NOT_ALLOWED: T.MessageOperationNotAllowedDetails;
   WHATSAPP_MESSAGE_TARGET_NOT_FOUND: T.MessageTargetDetails;
   WHATSAPP_MESSAGE_TARGET_NOT_SENT: T.MessageTargetDetails;

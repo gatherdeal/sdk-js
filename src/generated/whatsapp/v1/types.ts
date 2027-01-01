@@ -45,6 +45,10 @@ export interface Agent {
    */
   id: string;
   /**
+   * Whether to keep group messages. Null inherits the outlet or organization setting.
+   */
+  is_group_inbox_enabled: boolean | null;
+  /**
    * Whether the agent is reserved for platform use; visible only to platform operators.
    */
   is_system?: boolean;
@@ -84,7 +88,7 @@ export interface Agent {
   phone_last_seen_at?: string;
   /**
    * The agent's revision, an opaque quoted entity tag. Send it in If-Match
-   * to update the agent; it changes when the outlet assignment changes.
+   * to update the agent; it changes when the outlet or group inbox override changes.
    */
   revision: string;
   /**
@@ -726,6 +730,10 @@ export interface Chat {
    */
   ephemeral_seconds: number;
   /**
+   * Group details and inbox settings. Absent for direct chats.
+   */
+  group?: ChatGroup;
+  /**
    * The group JID, "<id>@g.us"; absent for a direct chat.
    */
   group_jid?: string;
@@ -758,6 +766,76 @@ export interface Chat {
    * The direct counterpart; absent for a group.
    */
   user?: ChatParty;
+}
+
+export interface ChatGroup {
+  /**
+   * The WhatsApp JID of the parent community. Absent when the group has no known parent community.
+   */
+  community_jid?: string;
+  /**
+   * When the group was created on WhatsApp. Absent when WhatsApp supplies no creation time.
+   */
+  create_at?: string;
+  /**
+   * The group's WhatsApp description. Absent when empty or unknown.
+   */
+  description?: string;
+  /**
+   * The effective group inbox setting and its source, even before the first group sync.
+   */
+  inbox: GroupInbox;
+  /**
+   * Whether only admins can send messages. Absent when unknown.
+   */
+  is_announce_only?: boolean;
+  /**
+   * Whether only admins can edit group information. Absent when unknown.
+   */
+  is_locked?: boolean;
+  /**
+   * The agent account's membership status. Absent before the first group sync.
+   */
+  membership?: GroupMembership;
+  /**
+   * The agent account's role in the group. Absent when the account has left or its role is unknown.
+   */
+  role?: GroupRole;
+  /**
+   * When the service last synced the group. Absent before the first sync.
+   */
+  synced_at?: string;
+}
+
+export interface ChatMember {
+  /**
+   * The ID of this membership in the group.
+   */
+  id: string;
+  /**
+   * Whether the member is the agent's own WhatsApp account.
+   */
+  is_self: boolean;
+  /**
+   * The member's WhatsApp privacy ID (LID). Absent when WhatsApp supplies only a phone JID.
+   */
+  lid?: string;
+  /**
+   * The member's WhatsApp phone JID. Absent when WhatsApp supplies only a LID.
+   */
+  phone?: string;
+  /**
+   * The name the member sets on WhatsApp. Absent when unknown.
+   */
+  push_name?: string;
+  /**
+   * The member's role in the group.
+   */
+  role: GroupRole;
+  /**
+   * The WhatsApp user ID that appears as sender.id on messages. Absent when no user matches the member's LID.
+   */
+  user_id?: string;
 }
 
 /**
@@ -857,6 +935,22 @@ export interface ChatNotFoundDetails {
    */
   chat_id: string;
 }
+
+export interface ChatOperationNotAllowedDetails {
+  /**
+   * The chat the operation names.
+   */
+  chat_id: string;
+  /**
+   * Why the operation is refused.
+   */
+  reason: ChatOperationRefusal;
+}
+
+/**
+ * Why an operation on a chat is refused.
+ */
+export type ChatOperationRefusal = "announce_only" | "no_messages" | "not_member" | "phone_inactive" | "unaddressable" | (string & {});
 
 /**
  * ChatParty is one WhatsApp user as the agent's account sees them.
@@ -1957,14 +2051,66 @@ export interface CreateBroadcastSuppressionParam {
   to: string;
 }
 
+export type CreateGroupRequestParam = {
+  /**
+   * Members to add to an existing group.
+   */
+  add_members?: GroupAddMembers | null;
+  /**
+   * Agent, name and initial members for a new group.
+   */
+  create?: GroupCreate | null;
+  /**
+   * Digest returned by preview. If supplied, changed facts prevent the write.
+   */
+  expected_review_digest?: string;
+  /**
+   * New name for an existing group.
+   */
+  rename?: GroupRename | null;
+  /**
+   * Operation to perform. Supply only the matching object.
+   */
+  type: GroupRequestTypeParam;
+} & ({
+  add_members: GroupAddMembers;
+  create?: never;
+  /**
+   * Digest returned by preview. If supplied, changed facts prevent the write.
+   */
+  expected_review_digest?: string;
+  rename?: never;
+  type: "add_members";
+} | {
+  add_members?: never;
+  create: GroupCreate;
+  /**
+   * Digest returned by preview. If supplied, changed facts prevent the write.
+   */
+  expected_review_digest?: string;
+  rename?: never;
+  type: "create";
+} | {
+  add_members?: never;
+  create?: never;
+  /**
+   * Digest returned by preview. If supplied, changed facts prevent the write.
+   */
+  expected_review_digest?: string;
+  rename: GroupRename;
+  type: "rename";
+});
+
 export type CreateMessageParam = {
   /**
-   * The agent to send from. Required for organization-scoped requests
-   * unless reply_to_id or an operation names a chat message, whose agent
-   * it then must be. Authorized requests without an organization may omit
-   * it to select an available sender.
+   * The sending agent. When a chat or message determines the agent,
+   * an optional agent_id must match. Organization phone sends require it.
    */
   agent_id?: string;
+  /**
+   * The destination for a text or template. Excludes to, strategy and reply_to_id.
+   */
+  chat_id?: string;
   /**
    * The edit, for an edit operation.
    */
@@ -1994,14 +2140,14 @@ export type CreateMessageParam = {
    */
   purpose?: SendPurposeParam;
   /**
-   * Reaction, edit and revoke change an earlier message in a direct
+   * Reaction, edit and revoke change an earlier message in a
    * chat. Edit and revoke apply to the agent's own messages and require
    * whatsapp.message.write.
    */
   reaction?: MessageReaction | null;
   /**
-   * Makes a text or template send a reply quoting that chat message (a
-   * direct chat only); quoting a received message also requires
+   * Makes a text or template send a reply quoting that chat message.
+   * Quoting a received message also requires
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
@@ -2015,7 +2161,7 @@ export type CreateMessageParam = {
    */
   send_window?: SendWindow | null;
   /**
-   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
    * an operation, which send to the message's chat.
    */
   strategy?: SendMessageStrategy;
@@ -2028,9 +2174,8 @@ export type CreateMessageParam = {
    */
   text?: MessageText | null;
   /**
-   * The recipient. Required unless reply_to_id or an operation (reaction,
-   * edit, revoke) names a chat message: the send then goes to that
-   * message's chat, and to, if given, must be that chat's phone.
+   * Required for phone sends. For replies and operations an optional
+   * phone must match the chat. Omit it when specifying chat_id.
    */
   to?: string | null;
   /**
@@ -2039,12 +2184,14 @@ export type CreateMessageParam = {
   type: CreateMessageType;
 } & (({
   /**
-   * The agent to send from. Required for organization-scoped requests
-   * unless reply_to_id or an operation names a chat message, whose agent
-   * it then must be. Authorized requests without an organization may omit
-   * it to select an available sender.
+   * The sending agent. When a chat or message determines the agent,
+   * an optional agent_id must match. Organization phone sends require it.
    */
   agent_id?: string;
+  /**
+   * The destination for a text or template. Excludes to, strategy and reply_to_id.
+   */
+  chat_id?: string;
   edit: MessageEdit;
   /**
    * After this time the service stops trying to send the message and it
@@ -2072,8 +2219,8 @@ export type CreateMessageParam = {
   purpose?: SendPurposeParam;
   reaction?: never;
   /**
-   * Makes a text or template send a reply quoting that chat message (a
-   * direct chat only); quoting a received message also requires
+   * Makes a text or template send a reply quoting that chat message.
+   * Quoting a received message also requires
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
@@ -2084,27 +2231,28 @@ export type CreateMessageParam = {
    */
   send_window?: SendWindow | null;
   /**
-   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
    * an operation, which send to the message's chat.
    */
   strategy?: SendMessageStrategy;
   template?: never;
   text?: never;
   /**
-   * The recipient. Required unless reply_to_id or an operation (reaction,
-   * edit, revoke) names a chat message: the send then goes to that
-   * message's chat, and to, if given, must be that chat's phone.
+   * Required for phone sends. For replies and operations an optional
+   * phone must match the chat. Omit it when specifying chat_id.
    */
   to?: string | null;
   type: "edit";
 }) | ({
   /**
-   * The agent to send from. Required for organization-scoped requests
-   * unless reply_to_id or an operation names a chat message, whose agent
-   * it then must be. Authorized requests without an organization may omit
-   * it to select an available sender.
+   * The sending agent. When a chat or message determines the agent,
+   * an optional agent_id must match. Organization phone sends require it.
    */
   agent_id?: string;
+  /**
+   * The destination for a text or template. Excludes to, strategy and reply_to_id.
+   */
+  chat_id?: string;
   edit?: never;
   /**
    * After this time the service stops trying to send the message and it
@@ -2132,8 +2280,8 @@ export type CreateMessageParam = {
   purpose?: SendPurposeParam;
   reaction: MessageReaction;
   /**
-   * Makes a text or template send a reply quoting that chat message (a
-   * direct chat only); quoting a received message also requires
+   * Makes a text or template send a reply quoting that chat message.
+   * Quoting a received message also requires
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
@@ -2144,27 +2292,28 @@ export type CreateMessageParam = {
    */
   send_window?: SendWindow | null;
   /**
-   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
    * an operation, which send to the message's chat.
    */
   strategy?: SendMessageStrategy;
   template?: never;
   text?: never;
   /**
-   * The recipient. Required unless reply_to_id or an operation (reaction,
-   * edit, revoke) names a chat message: the send then goes to that
-   * message's chat, and to, if given, must be that chat's phone.
+   * Required for phone sends. For replies and operations an optional
+   * phone must match the chat. Omit it when specifying chat_id.
    */
   to?: string | null;
   type: "reaction";
 }) | ({
   /**
-   * The agent to send from. Required for organization-scoped requests
-   * unless reply_to_id or an operation names a chat message, whose agent
-   * it then must be. Authorized requests without an organization may omit
-   * it to select an available sender.
+   * The sending agent. When a chat or message determines the agent,
+   * an optional agent_id must match. Organization phone sends require it.
    */
   agent_id?: string;
+  /**
+   * The destination for a text or template. Excludes to, strategy and reply_to_id.
+   */
+  chat_id?: string;
   edit?: never;
   /**
    * After this time the service stops trying to send the message and it
@@ -2192,8 +2341,8 @@ export type CreateMessageParam = {
   purpose?: SendPurposeParam;
   reaction?: never;
   /**
-   * Makes a text or template send a reply quoting that chat message (a
-   * direct chat only); quoting a received message also requires
+   * Makes a text or template send a reply quoting that chat message.
+   * Quoting a received message also requires
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
@@ -2204,27 +2353,28 @@ export type CreateMessageParam = {
    */
   send_window?: SendWindow | null;
   /**
-   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
    * an operation, which send to the message's chat.
    */
   strategy?: SendMessageStrategy;
   template?: never;
   text?: never;
   /**
-   * The recipient. Required unless reply_to_id or an operation (reaction,
-   * edit, revoke) names a chat message: the send then goes to that
-   * message's chat, and to, if given, must be that chat's phone.
+   * Required for phone sends. For replies and operations an optional
+   * phone must match the chat. Omit it when specifying chat_id.
    */
   to?: string | null;
   type: "revoke";
 }) | ({
   /**
-   * The agent to send from. Required for organization-scoped requests
-   * unless reply_to_id or an operation names a chat message, whose agent
-   * it then must be. Authorized requests without an organization may omit
-   * it to select an available sender.
+   * The sending agent. When a chat or message determines the agent,
+   * an optional agent_id must match. Organization phone sends require it.
    */
   agent_id?: string;
+  /**
+   * The destination for a text or template. Excludes to, strategy and reply_to_id.
+   */
+  chat_id?: string;
   edit?: never;
   /**
    * After this time the service stops trying to send the message and it
@@ -2252,8 +2402,8 @@ export type CreateMessageParam = {
   purpose?: SendPurposeParam;
   reaction?: never;
   /**
-   * Makes a text or template send a reply quoting that chat message (a
-   * direct chat only); quoting a received message also requires
+   * Makes a text or template send a reply quoting that chat message.
+   * Quoting a received message also requires
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
@@ -2264,27 +2414,28 @@ export type CreateMessageParam = {
    */
   send_window?: SendWindow | null;
   /**
-   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
    * an operation, which send to the message's chat.
    */
   strategy?: SendMessageStrategy;
   template: SendMessageTemplate;
   text?: never;
   /**
-   * The recipient. Required unless reply_to_id or an operation (reaction,
-   * edit, revoke) names a chat message: the send then goes to that
-   * message's chat, and to, if given, must be that chat's phone.
+   * Required for phone sends. For replies and operations an optional
+   * phone must match the chat. Omit it when specifying chat_id.
    */
   to?: string | null;
   type: "template";
 }) | ({
   /**
-   * The agent to send from. Required for organization-scoped requests
-   * unless reply_to_id or an operation names a chat message, whose agent
-   * it then must be. Authorized requests without an organization may omit
-   * it to select an available sender.
+   * The sending agent. When a chat or message determines the agent,
+   * an optional agent_id must match. Organization phone sends require it.
    */
   agent_id?: string;
+  /**
+   * The destination for a text or template. Excludes to, strategy and reply_to_id.
+   */
+  chat_id?: string;
   edit?: never;
   /**
    * After this time the service stops trying to send the message and it
@@ -2312,8 +2463,8 @@ export type CreateMessageParam = {
   purpose?: SendPurposeParam;
   reaction?: never;
   /**
-   * Makes a text or template send a reply quoting that chat message (a
-   * direct chat only); quoting a received message also requires
+   * Makes a text or template send a reply quoting that chat message.
+   * Quoting a received message also requires
    * whatsapp.chat.read.
    */
   reply_to_id?: string;
@@ -2324,16 +2475,15 @@ export type CreateMessageParam = {
    */
   send_window?: SendWindow | null;
   /**
-   * How the recipient phone is resolved; not allowed with reply_to_id or
+   * How the recipient phone is resolved; not allowed with chat_id, reply_to_id or
    * an operation, which send to the message's chat.
    */
   strategy?: SendMessageStrategy;
   template?: never;
   text: MessageText;
   /**
-   * The recipient. Required unless reply_to_id or an operation (reaction,
-   * edit, revoke) names a chat message: the send then goes to that
-   * message's chat, and to, if given, must be that chat's phone.
+   * Required for phone sends. For replies and operations an optional
+   * phone must match the chat. Omit it when specifying chat_id.
    */
   to?: string | null;
   type: "text";
@@ -2422,6 +2572,231 @@ export interface Group {
   rules?: Array<Rule | null> | null;
 }
 
+export interface GroupAddMembers {
+  /**
+   * Existing group to receive the members.
+   */
+  chat_id: string;
+  /**
+   * One to 20 distinct E.164 numbers, excluding the agent's own number.
+   */
+  members: string[];
+}
+
+export interface GroupCreate {
+  /**
+   * Agent that will create the group.
+   */
+  agent_id: string;
+  /**
+   * One to 20 distinct E.164 numbers, excluding the agent's own number.
+   */
+  members: string[];
+  /**
+   * Group name, 1 to 25 characters after trimming.
+   */
+  name: string;
+}
+
+export interface GroupInbox {
+  /**
+   * Whether the inbox records group messages.
+   */
+  is_enabled: boolean;
+  /**
+   * The level that sets the effective value, or default when no level overrides it.
+   */
+  source: GroupInboxSource;
+}
+
+export interface GroupInboxOffDetails {
+  /**
+   * The ID of the group chat whose inbox is disabled.
+   */
+  chat_id: string;
+  /**
+   * The level that disables the inbox for this chat (agent, outlet or organization).
+   */
+  level: GroupInboxSource;
+}
+
+export type GroupInboxSource = "agent" | "default" | "organization" | "outlet" | (string & {});
+
+export interface GroupMemberReview {
+  /**
+   * True when the organization blocks contact with this number. The agent will skip it.
+   */
+  is_suppressed: boolean;
+  /**
+   * Requested phone number in compact E.164 form.
+   */
+  phone: string;
+}
+
+export type GroupMemberStatus = "added" | "not_added" | "pending" | "unknown" | (string & {});
+
+export type GroupMembership = "joined" | "left" | (string & {});
+
+export interface GroupRename {
+  /**
+   * Existing group to rename.
+   */
+  chat_id: string;
+  /**
+   * New name, 1 to 25 characters after trimming.
+   */
+  name: string;
+}
+
+export interface GroupRequest {
+  /**
+   * Agent that received the request.
+   */
+  agent_id: string;
+  /**
+   * Target chat. For a create, available only after confirmed success.
+   */
+  chat_id?: string;
+  /**
+   * Time the service accepted this request.
+   */
+  create_at: string;
+  /**
+   * Reason the request failed or could not be confirmed.
+   */
+  error?: GroupRequestError;
+  /**
+   * ID returned when the request was accepted.
+   */
+  id: string;
+  /**
+   * Individual outcomes in request order. Empty for a rename.
+   */
+  members: GroupRequestMember[];
+  /**
+   * Requested group name. Read the chat for its current name.
+   */
+  name?: string;
+  /**
+   * Poll while pending. Completed means WhatsApp accepted the operation, even if no member joined.
+   * Failed means nothing changed. Unknown may still settle. Check the app or list the agent's chats before trying again. A new key can create a duplicate group.
+   */
+  status: GroupRequestStatus;
+  /**
+   * Operation requested on the group.
+   */
+  type: GroupRequestType;
+  /**
+   * Time of the last request update.
+   */
+  update_at: string;
+}
+
+export interface GroupRequestError {
+  /**
+   * Stable reason code. New codes may appear.
+   */
+  code: string;
+  /**
+   * Explanation of the outcome.
+   */
+  detail: string;
+  /**
+   * Numeric refusal returned by WhatsApp, when supplied.
+   */
+  provider_code?: number;
+}
+
+export interface GroupRequestLabels {
+  /**
+   * Display name of the agent.
+   */
+  agent_name: string;
+  /**
+   * Current group name when known.
+   */
+  chat_name?: string;
+  /**
+   * Name requested for a create or rename.
+   */
+  requested_name?: string;
+}
+
+export interface GroupRequestLimitDetails {
+  /**
+   * Maximum number of members, creates or renames in 24 hours.
+   */
+  limit: number;
+  /**
+   * Units this request would consume.
+   */
+  requested: number;
+  /**
+   * Units accepted during the previous 24 hours.
+   */
+  used: number;
+}
+
+export interface GroupRequestMember {
+  /**
+   * Reason the member was skipped, refused or unconfirmed.
+   */
+  error?: GroupRequestError;
+  /**
+   * Requested phone number in compact E.164 form.
+   */
+  phone: string;
+  /**
+   * Whether the member was added. Unknown means there is no confirmation for this number.
+   */
+  status: GroupMemberStatus;
+}
+
+export interface GroupRequestReceipt {
+  /**
+   * Request ID to use when polling for the result.
+   */
+  id: string;
+  /**
+   * Current status. Poll while pending. After unknown, check chats first. A new key can create a duplicate group.
+   */
+  status: GroupRequestStatus;
+}
+
+export interface GroupRequestReview {
+  /**
+   * Agent that will perform the operation.
+   */
+  agent_id: string;
+  /**
+   * Existing group for an add or rename.
+   */
+  chat_id?: string;
+  /**
+   * Requested numbers and their eligibility. Empty for a rename.
+   */
+  members: GroupMemberReview[];
+  /**
+   * Operation that will run on the account.
+   */
+  type: GroupRequestType;
+}
+
+export type GroupRequestStatus = "completed" | "failed" | "pending" | "unknown" | (string & {});
+
+export type GroupRequestType = "add_members" | "create" | "rename" | (string & {});
+
+export type GroupRequestTypeParam = "add_members" | "create" | "rename";
+
+export interface GroupRequestWriteInputs {
+  /**
+   * Pass this digest with the write to require the reviewed facts.
+   */
+  expected_review_digest: string;
+}
+
+export type GroupRole = "admin" | "member" | "superadmin" | (string & {});
+
 /**
  * MediaMeta describes a media file with metadata such as its size or MIME type.
  */
@@ -2466,6 +2841,10 @@ export interface Message {
    * The broadcast the message was sent for.
    */
   broadcast_id?: string;
+  /**
+   * The destination of a chat-addressed send.
+   */
+  chat_id?: string;
   /**
    * When the message was accepted.
    */
@@ -2553,8 +2932,7 @@ export interface Message {
    */
   text?: MessageTextOutput;
   /**
-   * The recipient phone; absent for an operation in a chat whose
-   * counterpart has no known phone.
+   * The recipient phone, absent for groups and phone-less direct chats.
    */
   to?: string;
   /**
@@ -2592,7 +2970,7 @@ export interface MessageError {
    */
   detail: string;
   /**
-   * Dispatch authority refusal, when applicable.
+   * Dispatch refusal, when applicable.
    */
   reason?: SendFailureReason;
 }
@@ -2637,7 +3015,7 @@ export interface MessageOperationNotAllowedDetails {
 /**
  * Why an operation on a chat message is refused.
  */
-export type MessageOperationRefusal = "group_chat" | "not_own" | "not_text" | "revoked" | "unaddressable" | "window_closed" | (string & {});
+export type MessageOperationRefusal = "announce_only" | "not_member" | "not_own" | "not_text" | "revoked" | "unaddressable" | "window_closed" | (string & {});
 
 /**
  * MessageReaction sets the agent's reaction on a chat message.
@@ -2861,6 +3239,40 @@ export interface Party {
    */
   self?: boolean;
 }
+
+export type PreviewCreateGroupRequestParam = {
+  /**
+   * Members to add to an existing group.
+   */
+  add_members?: GroupAddMembers | null;
+  /**
+   * Agent, name and initial members for a new group.
+   */
+  create?: GroupCreate | null;
+  /**
+   * New name for an existing group.
+   */
+  rename?: GroupRename | null;
+  /**
+   * Operation to perform. Supply only the matching object.
+   */
+  type: GroupRequestTypeParam;
+} & ({
+  add_members: GroupAddMembers;
+  create?: never;
+  rename?: never;
+  type: "add_members";
+} | {
+  add_members?: never;
+  create: GroupCreate;
+  rename?: never;
+  type: "create";
+} | {
+  add_members?: never;
+  create?: never;
+  rename: GroupRename;
+  type: "rename";
+});
 
 export interface PreviewMessageTemplateParam {
   /**
@@ -3300,6 +3712,10 @@ export interface TemplateVariantParam {
 export type TotalMode = "exact" | "none";
 
 export interface UpdateAgentParam {
+  /**
+   * Whether to keep group messages. Null inherits the outlet or organization setting.
+   */
+  is_group_inbox_enabled?: boolean | null;
   /**
    * Outlet to assign the agent to; null removes the assignment.
    */

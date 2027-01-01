@@ -69,7 +69,7 @@ export const operations = {
     /**
      * Update an agent.
      *
-     * Changes or clears a WhatsApp agent's outlet assignment and returns the updated agent. Use when reassigning an agent or removing its outlet assignment.
+     * Updates the outlet assignment or group inbox override of a WhatsApp agent. Use null to clear an assignment or inherit the group inbox setting.
      *
      * Requires the permissions `whatsapp.agent.update`.
      *
@@ -248,6 +248,18 @@ export const operations = {
      * Use `for await` to iterate over all results.
      */
     list: op.chatsList,
+    members: {
+      /**
+       * List chat members.
+       *
+       * Lists members visible to the caller in one WhatsApp chat. Use when reviewing the group membership of a known conversation.
+       *
+       * Requires the permissions `whatsapp.chat.read`.
+       *
+       * Use `for await` to iterate over all results.
+       */
+      list: op.chatsMembersList,
+    },
     messages: {
       /**
        * List chat messages.
@@ -260,6 +272,34 @@ export const operations = {
        */
       list: op.chatsMessagesList,
     },
+  },
+  groupRequests: {
+    /**
+     * Create a group request.
+     *
+     * Create a WhatsApp group, add members or rename a group. Use a unique idempotency key for each intended change. Reuse the same key to retrieve its current status without repeating the operation.
+     *
+     * A retry returns the current state of the same resource.
+     *
+     * Requires the permissions `whatsapp.chat.write`.
+     */
+    create: op.groupRequestsCreate,
+    /**
+     * Get a group request.
+     *
+     * Returns the current request and each member's outcome. Poll while pending.
+     *
+     * Requires one of the permissions `whatsapp.chat.read`, `whatsapp.chat.write`.
+     */
+    get: op.groupRequestsGet,
+    /**
+     * Preview Create Group Request
+     *
+     * Checks the group change and identifies suppressed members without contacting WhatsApp.
+     *
+     * Requires the permissions `whatsapp.chat.write`.
+     */
+    previewCreate: op.groupRequestsPreviewCreate,
   },
   messageTemplates: {
     /**

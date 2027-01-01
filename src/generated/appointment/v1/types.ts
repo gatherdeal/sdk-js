@@ -106,9 +106,9 @@ export interface AdditionalStaffNotAllowedDetails {
    */
   reason: AdditionalStaffRefusal;
   /**
-   * Id of the staff member the refusal is about, where one was named.
+   * Id of the staff member the refusal is about. Absent when it is not about one.
    */
-  resource_id: string;
+  resource_id?: string;
 }
 
 export type AdditionalStaffRefusal = "already_on_booking" | "handover_outside" | "no_person_requirement" | "not_eligible" | "not_on_demand" | "phases_interrupted" | "several_people_needed" | "several_person_requirements" | "staff_open" | "staff_unknown" | "takes_over_unavailable" | "too_many" | (string & {});
@@ -116,7 +116,8 @@ export type AdditionalStaffRefusal = "already_on_booking" | "handover_outside" |
 export interface Admission {
   /**
    * booked: expected. checked_in: arrived. attended: recorded as attended. no_show: did not arrive.
-   * cancelled: the place was given up. voided: it was recorded by mistake and withdrawn.
+   * left_early: arrived and left before the end. cancelled: the place was given up. voided: it was recorded by
+   * mistake and withdrawn.
    */
   attendance_state: AttendanceState;
   /**
@@ -365,6 +366,36 @@ export interface AppointmentPersonOverlapWarning {
 }
 
 /**
+ * The finding APPOINTMENT_SPACE_CAPACITY. Never localized; clients render copy from code and details.
+ */
+export interface AppointmentSpaceCapacityFinding {
+  code: "APPOINTMENT_SPACE_CAPACITY";
+  details: ConstraintDetails;
+  enforcement: FindingEnforcement;
+  /**
+   * Opaque identity of the finding as evaluated; a caller allowed to confirm echoes it with code.
+   */
+  fingerprint: string;
+  governed_by?: FindingGovernedBy;
+  subject: ConstraintSubject;
+}
+
+/**
+ * The finding APPOINTMENT_SPACE_OVERLAP. Never localized; clients render copy from code and details.
+ */
+export interface AppointmentSpaceOverlapFinding {
+  code: "APPOINTMENT_SPACE_OVERLAP";
+  details: ConstraintDetails;
+  enforcement: FindingEnforcement;
+  /**
+   * Opaque identity of the finding as evaluated; a caller allowed to confirm echoes it with code.
+   */
+  fingerprint: string;
+  governed_by?: FindingGovernedBy;
+  subject: ConstraintSubject;
+}
+
+/**
  * The finding APPOINTMENT_STAFF_CAPACITY. Never localized; clients render copy from code and details.
  */
 export interface AppointmentStaffCapacityFinding {
@@ -381,16 +412,16 @@ export interface AppointmentStaffCapacityFinding {
 
 export interface AssignedPerformerDetails {
   /**
-   * Name of that person.
+   * Name of that person. Empty for a customer.
    */
   label: string;
   /**
-   * Id of the person resource that cannot be named.
+   * Id of the person resource that cannot be named. Absent for a customer, who is not told.
    */
-  resource_id: string;
+  resource_id?: string;
 }
 
-export type AttendanceState = "attended" | "booked" | "cancelled" | "checked_in" | "no_show" | "voided" | (string & {});
+export type AttendanceState = "attended" | "booked" | "cancelled" | "checked_in" | "left_early" | "no_show" | "voided" | (string & {});
 
 export interface Availability {
   /**
@@ -633,7 +664,8 @@ export interface Booking {
    * waitlisted: waiting for a place; no time is held. pending: waiting to be confirmed until pending_expires_at.
    * Then, until the service closes it, it may still read pending, but its time is offered again and it cannot
    * be moved. confirmed: agreed and expected. checked_in: the customer arrived. completed: attendance recorded
-   * and booking closed. no_show: the customer did not arrive. cancelled. voided: recorded by mistake and
+   * and booking closed. no_show: the customer did not arrive. left_early: the customer
+   * arrived and left before the end. cancelled. voided: recorded by mistake and
    * withdrawn; not a cancellation.
    */
   status: BookingStatus;
@@ -642,7 +674,7 @@ export interface Booking {
    */
   terms: AcceptedTermsOutput;
   /**
-   * The visit this booking is one service of. Absent for a booking on its own.
+   * The visit this booking is one service or one guest of. Absent for a booking on its own.
    */
   visit?: VisitRef;
   /**
@@ -767,9 +799,9 @@ export interface BookingPlace {
   quantity: number;
 }
 
-export type BookingStatus = "cancelled" | "checked_in" | "completed" | "confirmed" | "no_show" | "pending" | "voided" | "waitlisted" | (string & {});
+export type BookingStatus = "cancelled" | "checked_in" | "completed" | "confirmed" | "left_early" | "no_show" | "pending" | "voided" | "waitlisted" | (string & {});
 
-export type BookingStatusParam = "cancelled" | "checked_in" | "completed" | "confirmed" | "no_show" | "pending" | "voided" | "waitlisted";
+export type BookingStatusParam = "cancelled" | "checked_in" | "completed" | "confirmed" | "left_early" | "no_show" | "pending" | "voided" | "waitlisted";
 
 /**
  * A finding of cancelBooking, discriminated by code: one of APPOINTMENT_CANCEL_CUTOFF.
@@ -787,9 +819,14 @@ export interface CancelBookingRequest {
    */
   expected_version: number;
   /**
-   * Why it is cancelled. The customer may see it.
+   * Why it is cancelled, in the caller's words. The customer may see it. Send
+   * this or reason_code.
    */
-  reason: string;
+  reason?: string;
+  /**
+   * A preset reason, worded in the customer's language. Send this or reason.
+   */
+  reason_code?: CancelReasonCode;
   /**
    * Who asked for the cancellation: the customer or the business. Never claim the customer did when
    * they did not.
@@ -883,6 +920,11 @@ export interface CancelBookingReview {
   time_zone: string;
 }
 
+/**
+ * CancelReasonCode is a preset cancellation reason, worded for whoever reads it.
+ */
+export type CancelReasonCode = "customer_request" | "customer_unwell" | "duplicate_booking" | "rescheduled_elsewhere" | "staff_unavailable";
+
 export interface CancelWriteInputs {
   /**
    * Ties the cancellation to the preview. A delegated login or an API key has
@@ -949,10 +991,17 @@ export interface ConstraintSubject {
 
 export type ConstraintSubjectKind = "booking" | "occurrence" | "offering" | "person" | "resource" | (string & {});
 
+export interface ContactMergedDetails {
+  /**
+   * ID of the surviving CRM contact.
+   */
+  merged_into: string;
+}
+
 /**
- * A finding of createBooking, discriminated by code: one of APPOINTMENT_CLOSED_EXCEPTION, APPOINTMENT_CUSTOMER_OVERLAP, APPOINTMENT_HORIZON, APPOINTMENT_LEAD, APPOINTMENT_OFF_GRID, APPOINTMENT_OUTSIDE_HOURS, APPOINTMENT_PERSON_OVERLAP, APPOINTMENT_STAFF_CAPACITY.
+ * A finding of createBooking, discriminated by code: one of APPOINTMENT_CLOSED_EXCEPTION, APPOINTMENT_CUSTOMER_OVERLAP, APPOINTMENT_HORIZON, APPOINTMENT_LEAD, APPOINTMENT_OFF_GRID, APPOINTMENT_OUTSIDE_HOURS, APPOINTMENT_PERSON_OVERLAP, APPOINTMENT_SPACE_CAPACITY, APPOINTMENT_STAFF_CAPACITY.
  */
-export type CreateBookingFinding = AppointmentClosedExceptionFinding | AppointmentCustomerOverlapFinding | AppointmentHorizonFinding | AppointmentLeadFinding | AppointmentOffGridFinding | AppointmentOutsideHoursFinding | AppointmentPersonOverlapFinding | AppointmentStaffCapacityFinding;
+export type CreateBookingFinding = AppointmentClosedExceptionFinding | AppointmentCustomerOverlapFinding | AppointmentHorizonFinding | AppointmentLeadFinding | AppointmentOffGridFinding | AppointmentOutsideHoursFinding | AppointmentPersonOverlapFinding | AppointmentSpaceCapacityFinding | AppointmentStaffCapacityFinding;
 
 export interface CreateBookingRequest {
   /**
@@ -1358,7 +1407,7 @@ export type Engagement = "exclusive" | "shareable" | (string & {});
  * "crm.access". An operation that requires a feature outside the organization's
  * plan is refused, and the refusal names the missing features.
  */
-export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "ecommerce.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | (string & {});
+export type FeatureKey = "agentic.access" | "appointment.access" | "billing.access" | "commission.access" | "crm.access" | "form.access" | "inference.access" | "inventory.access" | "knowledge.access" | "marketing.access" | "messaging.access" | "pages.access" | "pos.access" | "workflow.access" | (string & {});
 
 /**
  * Details of the FEATURE_NOT_ENTITLED error.
@@ -1998,9 +2047,14 @@ export interface PreviewBookingParam {
 
 export interface PreviewCancelBookingParam {
   /**
-   * Why it is cancelled. The customer may see it.
+   * Why it is cancelled, in the caller's words. The customer may see it. Send
+   * this or reason_code.
    */
-  reason: string;
+  reason?: string;
+  /**
+   * A preset reason, worded in the customer's language. Send this or reason.
+   */
+  reason_code?: CancelReasonCode;
   /**
    * Who asked for the cancellation: the customer or the business.
    */
@@ -2160,9 +2214,9 @@ export interface RecordBookingWriteInputs {
 }
 
 /**
- * A finding of recordPastBooking, discriminated by code: one of APPOINTMENT_CLOSED_EXCEPTION, APPOINTMENT_CUSTOMER_OVERLAP, APPOINTMENT_HORIZON, APPOINTMENT_LEAD, APPOINTMENT_OFF_GRID, APPOINTMENT_OUTSIDE_HOURS, APPOINTMENT_PERSON_OVERLAP, APPOINTMENT_STAFF_CAPACITY.
+ * A finding of recordPastBooking, discriminated by code: one of APPOINTMENT_CLOSED_EXCEPTION, APPOINTMENT_CUSTOMER_OVERLAP, APPOINTMENT_HORIZON, APPOINTMENT_LEAD, APPOINTMENT_OFF_GRID, APPOINTMENT_OUTSIDE_HOURS, APPOINTMENT_PERSON_OVERLAP, APPOINTMENT_SPACE_CAPACITY, APPOINTMENT_STAFF_CAPACITY.
  */
-export type RecordPastBookingFinding = AppointmentClosedExceptionFinding | AppointmentCustomerOverlapFinding | AppointmentHorizonFinding | AppointmentLeadFinding | AppointmentOffGridFinding | AppointmentOutsideHoursFinding | AppointmentPersonOverlapFinding | AppointmentStaffCapacityFinding;
+export type RecordPastBookingFinding = AppointmentClosedExceptionFinding | AppointmentCustomerOverlapFinding | AppointmentHorizonFinding | AppointmentLeadFinding | AppointmentOffGridFinding | AppointmentOutsideHoursFinding | AppointmentPersonOverlapFinding | AppointmentSpaceCapacityFinding | AppointmentStaffCapacityFinding;
 
 export interface RecordPastBookingRequest {
   /**
@@ -2247,9 +2301,9 @@ export interface RecordedPlace {
 }
 
 /**
- * A finding of rescheduleBooking, discriminated by code: one of APPOINTMENT_CANCEL_CUTOFF, APPOINTMENT_CLOSED_EXCEPTION, APPOINTMENT_CUSTOMER_OVERLAP, APPOINTMENT_HORIZON, APPOINTMENT_LEAD, APPOINTMENT_OFF_GRID, APPOINTMENT_OUTSIDE_HOURS, APPOINTMENT_PERSON_OVERLAP, APPOINTMENT_STAFF_CAPACITY.
+ * A finding of rescheduleBooking, discriminated by code: one of APPOINTMENT_CANCEL_CUTOFF, APPOINTMENT_CLOSED_EXCEPTION, APPOINTMENT_CUSTOMER_OVERLAP, APPOINTMENT_HORIZON, APPOINTMENT_LEAD, APPOINTMENT_OFF_GRID, APPOINTMENT_OUTSIDE_HOURS, APPOINTMENT_PERSON_OVERLAP, APPOINTMENT_SPACE_CAPACITY, APPOINTMENT_SPACE_OVERLAP, APPOINTMENT_STAFF_CAPACITY.
  */
-export type RescheduleBookingFinding = AppointmentCancelCutoffFinding | AppointmentClosedExceptionFinding | AppointmentCustomerOverlapFinding | AppointmentHorizonFinding | AppointmentLeadFinding | AppointmentOffGridFinding | AppointmentOutsideHoursFinding | AppointmentPersonOverlapFinding | AppointmentStaffCapacityFinding;
+export type RescheduleBookingFinding = AppointmentCancelCutoffFinding | AppointmentClosedExceptionFinding | AppointmentCustomerOverlapFinding | AppointmentHorizonFinding | AppointmentLeadFinding | AppointmentOffGridFinding | AppointmentOutsideHoursFinding | AppointmentPersonOverlapFinding | AppointmentSpaceCapacityFinding | AppointmentSpaceOverlapFinding | AppointmentStaffCapacityFinding;
 
 export interface RescheduleBookingRequest {
   /**
@@ -2591,6 +2645,13 @@ export interface Valuestring {
 }
 
 /**
+ * What the bookings of a visit are: services (what one customer has in one
+ * arrival) or guests (one booking for each of several people booked together, at
+ * one time unless a guest was moved).
+ */
+export type VisitKind = "guests" | "services" | (string & {});
+
+/**
  * VisitRef is where a booking stands in its visit.
  */
 export interface VisitRef {
@@ -2604,19 +2665,24 @@ export interface VisitRef {
   id: string;
   /**
    * Whether the customer has arrived for the visit. A booking of an arrived visit stays confirmed until
-   * it is completed.
+   * it is completed. Always false for guests, who are checked in one by one.
    */
   is_arrived: boolean;
   /**
-   * Services of the visit that are pending, confirmed or checked in.
+   * What the bookings of the visit are: services of one customer, or guests booked together.
+   */
+  kind: VisitKind;
+  /**
+   * Bookings of the visit that are pending, confirmed or checked in.
    */
   open_count: number;
   /**
-   * Place of this booking among the counted services, by start, from 1. Absent for a cancelled or voided one.
+   * Place of this booking among the counted services, by start, from 1. Absent for a cancelled or voided one,
+   * and for guests, who are served side by side.
    */
   position?: number;
   /**
-   * Services of the visit that are not cancelled or voided.
+   * Bookings of the visit that are not cancelled or voided: one for each service, or for each guest.
    */
   service_count: number;
 }
