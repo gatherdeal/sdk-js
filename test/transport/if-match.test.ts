@@ -7,7 +7,7 @@ import { rejection, reply } from "../helpers.js";
 import { setup } from "./fixtures.js";
 
 const { conditional, ...write } = dealsUpdate;
-const optionalWrite = { ...write, optionalConditional: conditional } as unknown as
+const optionalWrite = { ...write, idempotency: "none", optionalConditional: conditional } as unknown as
   Operation<[id: string, params?: undefined, options?: { ifMatch?: string }], Promise<unknown>>;
 const updated = () => reply(200, { revision: '"r2"' });
 

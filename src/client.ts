@@ -6,6 +6,7 @@ import type { ErrorGuard } from "./generated/operation.js";
 import type * as identity from "./identity.js";
 import { operations, problems, service } from "./internal.js";
 import { isBrowserLike, readAPIKey } from "./runtime.js";
+import type * as storage from "./storage.js";
 import { checkRetries, checkTimeout, isHeaderToken, MAX_KEY_LENGTH, type TransportConfig } from "./transport.js";
 import { VERSION } from "./version.js";
 import type * as whatsapp from "./whatsapp.js";
@@ -104,6 +105,7 @@ export class GatherDeal {
   readonly appointment: ServiceClient<typeof operations.appointment, appointment.ProblemCode, appointment.ProblemDetails>;
   readonly crm: CRMClient;
   readonly identity: ServiceClient<typeof operations.identity, identity.ProblemCode, identity.ProblemDetails>;
+  readonly storage: ServiceClient<typeof operations.storage, storage.ProblemCode, storage.ProblemDetails>;
   readonly whatsapp: ServiceClient<typeof operations.whatsapp, whatsapp.ProblemCode, whatsapp.ProblemDetails>;
 
   readonly #options: Omit<ClientOptions, "apiKey" | "accessToken" | "defaultHeaders">;
@@ -164,6 +166,9 @@ export class GatherDeal {
     });
     this.identity = bindService<typeof operations.identity, identity.ProblemCode, identity.ProblemDetails>(
       operations.identity, "identity", bindingFor("identity"),
+    );
+    this.storage = bindService<typeof operations.storage, storage.ProblemCode, storage.ProblemDetails>(
+      operations.storage, "storage", bindingFor("storage"),
     );
     this.whatsapp = bindService<typeof operations.whatsapp, whatsapp.ProblemCode, whatsapp.ProblemDetails>(
       operations.whatsapp, "whatsapp", bindingFor("whatsapp"),

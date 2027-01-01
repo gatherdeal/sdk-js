@@ -15,7 +15,7 @@ export const operations = {
     /**
      * Dismiss Contact Duplicate
      *
-     * Dismisses an open duplicate candidate and records the review evidence.
+     * Dismisses an open duplicate candidate and records the reason and the review evidence.
      *
      * Requires one of the permissions `crm.contact_duplicate.write`, `crm.contact_merge.write`.
      */
@@ -31,7 +31,7 @@ export const operations = {
     /**
      * List contact duplicates.
      *
-     * Lists open contact duplicate candidates for review.
+     * Lists contact duplicate candidates for review, the open ones unless status asks for resolved ones.
      *
      * Requires one of the permissions `crm.contact_duplicate.read`, `crm.contact_merge.read`.
      *
@@ -319,9 +319,11 @@ export const operations = {
     /**
      * Update a contact.
      *
-     * Updates the supplied fields of an existing contact. Use when correcting or changing details of a known contact.
+     * Updates the supplied fields of an existing contact. The ETag response header carries the contact's new revision. Use when correcting or changing details of a known contact.
      *
      * Requires the permissions `crm.contact.write`.
+     *
+     * Optionally pass the revision from `crm.contacts.get` as the `ifMatch` request option. A stale revision fails with `PRECONDITION_FAILED`: read again, reapply the change, and retry.
      */
     update: op.contactsUpdate,
   },
@@ -379,7 +381,7 @@ export const operations = {
     /**
      * Update a deal.
      *
-     * Updates a deal's stage, priority, type or remark, using its current revision. Use when moving a deal through its pipeline or changing those details.
+     * Updates a deal's name, stage, priority, type or remark, using its current revision. Use when moving a deal through its pipeline or changing those details.
      *
      * Requires the permissions `crm.deal.read`, `crm.deal.write`.
      *
@@ -391,7 +393,7 @@ export const operations = {
     /**
      * Subscribe Events
      *
-     * Requires one of the permissions `crm.contact.read`, `crm.contact_snapshot.read`, `crm.deal.read`, `crm.deal_snapshot.read`, `crm.segment.read`.
+     * Requires one of the permissions `crm.contact.read`, `crm.contact_snapshot.read`, `crm.deal.read`, `crm.deal_snapshot.read`, `crm.segment.read`, `crm.task.read`.
      *
      * Send credentials only in the Authorization header.
      *
@@ -451,6 +453,16 @@ export const operations = {
   },
   leads: {
     /**
+     * Batch Update Leads
+     *
+     * Changes the status, invalid reason or owner of up to 100 leads in a single atomic batch, each by the rules of a single lead update. Use to assign several leads or mark several invalid.
+     *
+     * Requires the permissions `crm.lead.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    batchUpdate: op.leadsBatchUpdate,
+    /**
      * Claim Lead
      *
      * Takes an unowned lead for the caller. Claiming a lead the caller already owns succeeds; a lead owned by someone else is refused.
@@ -483,7 +495,7 @@ export const operations = {
     /**
      * List lead details.
      *
-     * Lists leads at the caller's permitted outlets, newest first or by need with sort=attention, with status, owner, contact resolution and phone. A linked contact's ID, name and phone are returned only to a caller who may read that contact. Use when finding leads to work.
+     * Lists leads at the caller's permitted outlets, newest first, by need with sort=attention or by submission time with sort=submitted_at, with status, owner, contact resolution and phone. A linked contact's ID, name and phone are returned, and searched by q, only for a caller who may read that contact. Use when finding leads to work.
      *
      * Requires the permissions `crm.lead.read`.
      *
@@ -639,6 +651,16 @@ export const operations = {
   },
   tasks: {
     /**
+     * Batch Update Tasks
+     *
+     * Completes, reopens, cancels, reschedules or reassigns up to 100 follow-up tasks in a single atomic batch, each with an optional note of what happened. Use when the same act applies to several tasks.
+     *
+     * Requires the permissions `crm.task.write`.
+     *
+     * Organization API keys are not accepted.
+     */
+    batchUpdate: op.tasksBatchUpdate,
+    /**
      * Cancel Task
      *
      * Cancels an open follow-up task. Use it when the follow-up is no longer needed.
@@ -651,7 +673,7 @@ export const operations = {
     /**
      * Complete Task
      *
-     * Completes an open task and records the completion actor and time. Use it when the follow-up work is finished.
+     * Completes an open task and records the completion actor and time, saving what happened when outcome_note is sent. Use it when the follow-up work is finished.
      *
      * Requires the permissions `crm.task.write`.
      *

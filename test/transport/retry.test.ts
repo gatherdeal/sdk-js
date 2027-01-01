@@ -5,10 +5,13 @@ import {
   InternalServerError, InvalidResponseError, OutcomeUnknownError, PreconditionFailedError,
 } from "../../src/index.js";
 import { outletsGet } from "../../src/generated/identity/v1/operations.js";
-import { contactsCreate, dealsUpdate } from "../../src/generated/crm/v1/operations.js";
+import { contactsCreate, dealsUpdate as keyedDealsUpdate } from "../../src/generated/crm/v1/operations.js";
 import { messageTemplatesPreview } from "../../src/generated/whatsapp/v1/operations.js";
 import { problem, rejection, reply } from "../helpers.js";
 import { setup } from "./fixtures.js";
+
+// A conditional write without an idempotency key: its outcome can be unknown.
+const dealsUpdate = { ...keyedDealsUpdate, idempotency: "none" as const };
 
 const hang = () => new Promise<never>(() => undefined);
 const revision = '"r1"';

@@ -1,6 +1,6 @@
 {
   "name": "@gatherdeal/sdk",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "GatherDeal API client for browsers, Node.js, Bun, Deno and Cloudflare Workers.",
   "license": "Apache-2.0",
   "repository": {
@@ -24,6 +24,7 @@
       "crm": ["./dist/crm.d.cts"],
       "form": ["./dist/form.d.cts"],
       "identity": ["./dist/identity.d.cts"],
+      "storage": ["./dist/storage.d.cts"],
       "whatsapp": ["./dist/whatsapp.d.cts"],
       "internal": ["./dist/internal.d.cts"]
     }
@@ -81,6 +82,16 @@
       "require": {
         "types": "./dist/identity.d.cts",
         "default": "./dist/identity.cjs"
+      }
+    },
+    "./storage": {
+      "import": {
+        "types": "./dist/storage.d.ts",
+        "default": "./dist/storage.js"
+      },
+      "require": {
+        "types": "./dist/storage.d.cts",
+        "default": "./dist/storage.cjs"
       }
     },
     "./whatsapp": {

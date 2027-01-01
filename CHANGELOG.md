@@ -1,11 +1,42 @@
 # Changelog
 
-## Unreleased
+## 0.13.0
 
 ### Added
 
-- Writes that take a revision optionally: `ifMatch` sends `If-Match`, and
-  leaving it out sends the write without it.
+- `client.storage.files.upload` creates a file and returns where to `PUT` its
+  bytes, and `.read` returns the state of files and their download URLs. Types
+  are in `@gatherdeal/sdk/storage`.
+- `client.whatsapp.chatMessages.create` sends `audio`, `document`, `image` and
+  `video` messages from a storage `file_id`, and takes `chat_id` to send to a
+  chat. `chatMessages.fetchMedia` fetches the file of a chat message.
+- `client.whatsapp.chats.members.list`, and
+  `client.whatsapp.groupRequests.previewCreate`, `.create` and `.get`.
+- `client.crm.leads.batchUpdate` and `client.crm.tasks.batchUpdate`, and a
+  `crm.task.changed` event in the CRM event feed.
+- `client.crm.tasks.complete` can record an outcome note and contact.
+- `client.identity.organizations.openingDays.get`.
+- More filters on CRM lists of contacts, contact duplicates, contact merges,
+  deals, leads, segments and tasks.
+- `client.crm.contacts.update` takes an optional `ifMatch`. Without it the
+  write applies whatever the current revision is.
+
+### Changed
+
+- **Breaking:** `FeatureKey` no longer lists `ecommerce.access`.
+- **Breaking:** `MessageOperationRefusal` no longer lists `group_chat`.
+- **Breaking:** `resource_id` is optional in the
+  `AdditionalStaffNotAllowedDetails` and `AssignedPerformerDetails` types.
+- **Breaking:** `client.crm.deals.update` sends an idempotency key, so it is
+  retried with the same key and `ifMatch`, and a failure whose outcome is
+  unknown is no longer an `OutcomeUnknownError`: you get the connection or API
+  error. To repeat it, pass the same `idempotencyKey`.
+- These CRM writes send an idempotency key, accept `idempotencyKey` and are
+  retried again: `contactTagGroups.update`, `contacts.update`,
+  `fieldDefinitions.update` and `.unarchive`, `leads.claim` and `.update`, and
+  `segments.update`. `fieldDefinitions.archive` sends one too.
+- Booking statuses and attendance states can be `left_early`, and CRM writes
+  can fail with `FEATURE_NOT_ENTITLED`.
 
 ## 0.12.0
 

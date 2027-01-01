@@ -8,7 +8,7 @@
  */
 
 /** Number of this file: a higher one holds everything a lower one does. */
-export const descriptorVersion = 2 as const;
+export const descriptorVersion = 3 as const;
 
 /** How a parameter value travels. */
 export type ParameterEncoding =
@@ -86,6 +86,8 @@ export interface Operation<Args extends readonly unknown[] = readonly unknown[],
   /** Atomic batch write: chunk by maxItems; a BATCH_REJECTED lists items with these codes by index. */
   readonly batch?: { readonly verb: string; readonly maxItems: number; readonly itemErrors: readonly string[] };
   readonly conditional?: { readonly read: string };
+  /** A write that takes ifMatch but does not require it. */
+  readonly optionalConditional?: { readonly read: string };
   /** "none": the runtime sends no credential, whatever the client holds. */
   readonly authentication: "required" | "optional" | "none";
   readonly organizationKeys: boolean;
@@ -126,6 +128,9 @@ export interface KeyedRequestOptions extends RequestOptions { idempotencyKey?: s
 
 /** Options for a write requiring a revision from a read. */
 export interface ConditionalRequestOptions extends RequestOptions { ifMatch: string }
+
+/** Options for a write that accepts, but does not require, a revision from a read. */
+export interface OptionalConditionalRequestOptions extends RequestOptions { ifMatch?: string }
 
 /** The params slot of an operation without request members. */
 export type EmptyParams = Record<string, never>;

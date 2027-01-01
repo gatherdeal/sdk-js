@@ -123,7 +123,7 @@ export const operations = {
     /**
      * Get an effective week.
      *
-     * Returns the opening hours of seven days as they apply, with closures, extra openings and time off taken into account. Existing bookings are not considered: use availability to find free times.
+     * Returns the opening hours of seven days as they apply, with closures and time off taken into account. Existing bookings are not considered: use availability to find free times.
      *
      * Requires one of the permissions `appointment.availability.read`, `appointment.booking.read`, `appointment.schedule.read`.
      */
