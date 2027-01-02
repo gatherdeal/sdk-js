@@ -1,11 +1,11 @@
 {
   "format_version": 1,
-  "set": "sha256:d13d190dcd5116d96a046c42e2358eb8079e15e5b5585e8fb2a7f6d1849819a4",
+  "set": "sha256:c9317b09922e94d3fd42875b34cb3291c6a35b649cb67d2b249d54758568e9df",
   "services": [
     {
       "service": "agentic",
       "version": "v1",
-      "contract_sha256": "b930f05f15651413b4ac89e6d5fe2920469ada8cb0d37bd0555608fa9d5f1c66",
+      "contract_sha256": "fb72414f124a9c998cfc94a2e573c650f8ac5e1641cb931c3cfef0a820d116ac",
       "public_ids": [
         "agentic.agent_activity_metrics.get",
         "agentic.agent_activity_metrics.turns.list",
@@ -66,7 +66,7 @@
     {
       "service": "appointment",
       "version": "v1",
-      "contract_sha256": "1d85759477aa65edf9c4e66769046c6ff8bd6baee50f40b550accaab1228c069",
+      "contract_sha256": "16ff5cafa01fe8ac5c99179ed0779bc6693c50b78b0f2dcddc1cba96444e6cc9",
       "public_ids": [
         "appointment.availability.get",
         "appointment.bookings.cancel",
@@ -92,7 +92,7 @@
     {
       "service": "crm",
       "version": "v1",
-      "contract_sha256": "16d8272bef5c1a68df55097154d72a9593401f8484dd6a48535169f4cfb9cc43",
+      "contract_sha256": "e7b846aa29b07d830f127f034f75df2ad2d8b0360e8dc8f67d058cdc7b43d592",
       "public_ids": [
         "crm.contact_duplicates.dismiss",
         "crm.contact_duplicates.get",
@@ -191,7 +191,7 @@
     {
       "service": "identity",
       "version": "v1",
-      "contract_sha256": "149af9beb353868a8e845f9b8f11ab00a3a8c3a32b10651a8cbed485740fd479",
+      "contract_sha256": "b4167cc0416780c2378705491993650cd3c33bd4f9d468b8a275fe19bd7696d2",
       "public_ids": [
         "identity.organizations.opening_days.get",
         "identity.outlets.get",
@@ -276,8 +276,8 @@
     },
     {
       "path": "agentic/v1/types.ts",
-      "sha256": "cac919184a50457c0f1a10b59ff77a923e5125ef736e99d4968e8b428961c748",
-      "size": 94480
+      "sha256": "7c64d62aefd5bcce5a241338d59247cd1b33648f1c840b9ac0be00687b8b73e1",
+      "size": 94500
     },
     {
       "path": "appointment/v1/errors.ts",
@@ -296,8 +296,8 @@
     },
     {
       "path": "appointment/v1/types.ts",
-      "sha256": "1732034f69b5419f2a129b55e998952c2ace1c9571d923cd43176039560c7854",
-      "size": 78307
+      "sha256": "35421476f8b3c1caa06d1e47c900054ac3f19d45051eb678c11b78035ba2d80b",
+      "size": 78751
     },
     {
       "path": "crm/v1/errors.ts",
@@ -316,8 +316,8 @@
     },
     {
       "path": "crm/v1/types.ts",
-      "sha256": "b71c66464c5da1a6425114c42d203ae02ada490def5c1a0ccd6f8b541cca443a",
-      "size": 99174
+      "sha256": "01854c0a6a0ac0075cb863151374c5d68184e9d3886cc3c3068725625449a535",
+      "size": 100807
     },
     {
       "path": "form/v1/errors.ts",
@@ -356,8 +356,8 @@
     },
     {
       "path": "identity/v1/types.ts",
-      "sha256": "33aaeb73fa157ee5dd7d39400c47e79c88550a025e57424182e060f0f62589bb",
-      "size": 16571
+      "sha256": "69612c911c8b1a3f40800628e68648fc58ba8cf51fd916fc832c788a1f33308a",
+      "size": 16536
     },
     {
       "path": "operation.ts",
