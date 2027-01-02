@@ -23,8 +23,8 @@ export interface BatchAddSegmentMembershipItem {
 }
 
 /**
- * BatchCreateContactItem is one contact of contacts.batch_create: the single
- * create's fields without the profile image and attributes.
+ * One contact in contacts.batch_create. It accepts the same fields as a single
+ * contact creation request except the profile image and attributes.
  */
 export interface BatchCreateContactItem {
   /**
@@ -63,8 +63,8 @@ export interface BatchCreateContactItem {
 }
 
 /**
- * BatchCreateContactLogItem is one note of contact_logs.batch_create: the
- * single create's fields without attachments.
+ * One note in contact_logs.batch_create. It accepts the same fields as a single
+ * note except attachments.
  */
 export interface BatchCreateContactLogItem {
   /**
@@ -91,7 +91,7 @@ export interface BatchCreateContactLogItem {
 }
 
 /**
- * BatchCreateContactTagItem is one definition of contact_tags.batch_create.
+ * Definition of one tag to create in contact_tags.batch_create.
  */
 export interface BatchCreateContactTagItem {
   /**
@@ -143,7 +143,7 @@ export interface BatchRemoveSegmentMembershipItem {
 }
 
 /**
- * BatchUpdateLeadItem is the body of one lead update.
+ * Changes to one lead in a batch update.
  */
 export interface BatchUpdateLeadItem {
   /**
@@ -165,8 +165,8 @@ export interface BatchUpdateLeadItem {
 }
 
 /**
- * BatchUpdateTaskItem is the body of one task change: either action, or at least
- * one of due_at, remind_at and assignee_user_id.
+ * Changes to one task in a batch update. Provide either action or at least one
+ * of due_at, remind_at and assignee_user_id, but not both.
  */
 export interface BatchUpdateTaskItem {
   /**
@@ -264,7 +264,7 @@ export interface CRMContactMergeValuesDroppedFinding {
 export type CRMEvent = ContactCreated | ContactDeleted | ContactMergedEvent | ContactUpdated | DealCreated | DealDeleted | DealUpdated | SegmentMembershipCreated | SegmentMembershipDeleted | SegmentMembershipUpdated | TaskChangedEvent;
 
 /**
- * ChoiceOptionLabel is the label of one option of a choice field.
+ * Display label for one option in a choice field.
  */
 export interface ChoiceOptionLabel {
   /**
@@ -278,7 +278,7 @@ export interface ChoiceOptionLabel {
 }
 
 /**
- * ChoiceOptionLabel is the label of one option of a choice field.
+ * Display label for one option in a choice field.
  */
 export interface ChoiceOptionLabelOutput {
   /**
@@ -341,12 +341,12 @@ export type ConsentPurposeParam = "marketing" | "utility";
 export type ContactAuditActorKind = "organization" | "service" | "system" | "user" | (string & {});
 
 /**
- * ContactCallOutcome is what came of a logged call.
+ * Outcome of a call recorded in the contact log.
  */
 export type ContactCallOutcome = "answered" | "left_message" | "no_answer" | "wrong_number" | (string & {});
 
 /**
- * ContactCallOutcome is what came of a logged call.
+ * Outcome of a call recorded in the contact log.
  */
 export type ContactCallOutcomeParam = "answered" | "left_message" | "no_answer" | "wrong_number";
 
@@ -399,9 +399,13 @@ export interface ContactDuplicate {
    */
   dismiss_reason?: ContactDuplicateDismissReason;
   /**
-   * Recorded evidence for manual review.
+   * Compatibility text for older clients.
    */
   evidence: string;
+  /**
+   * The newest 100 entries for this pair, ordered from oldest to newest.
+   */
+  evidence_entries: ContactDuplicateEvidence[];
   /**
    * Record identifier.
    */
@@ -425,13 +429,17 @@ export interface ContactDuplicate {
 }
 
 /**
- * ContactDuplicateContact shows one contact of a pair as it is stored now.
+ * Current details of one contact in a possible duplicate pair.
  */
 export interface ContactDuplicateContact {
   /**
    * The contact was deleted with its data.
    */
   is_erased?: boolean;
+  /**
+   * No name; `name` holds a fallback.
+   */
+  is_name_missing?: boolean;
   /**
    * The caller may not see this contact.
    */
@@ -447,14 +455,50 @@ export interface ContactDuplicateContact {
 }
 
 /**
- * ContactDuplicateDismissReason is why staff say two contacts are not the same person.
+ * Why staff determined that the two contacts represent different people.
  */
 export type ContactDuplicateDismissReason = "number_changed_owner" | "other" | "same_name_only" | "shared_detail" | (string & {});
 
 /**
- * ContactDuplicateDismissReason is why staff say two contacts are not the same person.
+ * Why staff determined that the two contacts represent different people.
  */
 export type ContactDuplicateDismissReasonParam = "number_changed_owner" | "other" | "same_name_only" | "shared_detail";
+
+/**
+ * One observation or staff response about a possible duplicate.
+ */
+export interface ContactDuplicateEvidence {
+  /**
+   * Identifier of the phone claim that remained active.
+   */
+  kept_claim_id?: string;
+  /**
+   * Original evidence that could not be separated into facts and notes.
+   */
+  legacy_text?: string;
+  /**
+   * Details the two contacts shared when the scan found the pair.
+   */
+  matches?: ContactDuplicateReason[];
+  /**
+   * Why this entry was recorded.
+   */
+  reason: ContactDuplicateEvidenceReason;
+  /**
+   * Identifier of the phone claim that was released.
+   */
+  released_claim_id?: string;
+  /**
+   * Identifier of the person who resolved the phone claim conflict.
+   */
+  resolver_id?: string;
+  /**
+   * Note written by the staff member who reviewed the pair.
+   */
+  staff_note?: string;
+}
+
+export type ContactDuplicateEvidenceReason = "legacy_text" | "phone_remediation" | "scan_match" | "staff_note" | (string & {});
 
 export type ContactDuplicateReason = "channel_alias" | "channel_phone" | "messaging_relink" | "same_email" | "same_name_birthday" | "same_phone" | (string & {});
 
@@ -571,22 +615,22 @@ export interface ContactIdentifierNotApplicableDetails {
 }
 
 /**
- * ContactIdentifierType names a sealed platform-defined identifier.
+ * Type of contact identifier from the fixed set defined by the platform.
  */
 export type ContactIdentifierType = "my_brn" | "my_lhdn_tin" | "my_nric" | "my_passport" | (string & {});
 
 /**
- * ContactKind represents the kind of contact (personal vs company).
+ * Whether the contact is a person or a company.
  */
 export type ContactKind = "company" | "personal" | (string & {});
 
 /**
- * ContactKind represents the kind of contact (personal vs company).
+ * Whether the contact is a person or a company.
  */
 export type ContactKindParam = "company" | "personal";
 
 /**
- * ContactLinkConflict is an account without a contact that waits for staff.
+ * A customer account with no linked contact, awaiting a staff decision.
  */
 export interface ContactLinkConflict {
   /**
@@ -650,13 +694,13 @@ export interface ContactLinkConflict {
 }
 
 /**
- * ContactLinkConflictCause is why an account has no contact.
+ * Why the customer account has no linked contact.
  */
 export type ContactLinkConflictCause = "further_phone" | "linked_before" | "no_head_office" | "no_phone" | "phone_occupied" | "unlinked" | (string & {});
 
 /**
- * ContactLinkResolution is what staff decided about the person behind the new
- * account.
+ * Whether staff identified the account holder as the same person as the
+ * existing contact or a different person.
  */
 export type ContactLinkResolution = "different_person" | "same_person";
 
@@ -704,12 +748,12 @@ export interface ContactLog {
 }
 
 /**
- * ContactLogKind is what a contact's log entry records.
+ * Whether the contact log entry records a note or a call.
  */
 export type ContactLogKind = "call" | "note" | (string & {});
 
 /**
- * ContactLogKind is what a contact's log entry records.
+ * Whether the contact log entry records a note or a call.
  */
 export type ContactLogKindParam = "call" | "note";
 
@@ -781,18 +825,22 @@ export interface ContactMerge {
 }
 
 /**
- * ContactMergeArea names who holds records of a contact.
+ * Service that holds records for the contact.
  */
-export type ContactMergeArea = "agentic" | "appointment" | "billing" | "crm" | "marketing" | "messaging" | (string & {});
+export type ContactMergeArea = "agentic" | "appointment" | "billing" | "crm" | "marketing" | "messaging" | "workflow" | (string & {});
 
 /**
- * ContactMergeContact shows one contact of a merge as it is stored now.
+ * Current details of one of the two contacts involved in the merge.
  */
 export interface ContactMergeContact {
   /**
    * The contact was deleted with its data.
    */
   is_erased?: boolean;
+  /**
+   * No name; `name` holds a fallback.
+   */
+  is_name_missing?: boolean;
   /**
    * The caller may not see this contact.
    */
@@ -804,7 +852,7 @@ export interface ContactMergeContact {
 }
 
 /**
- * ContactMergeContactDetails names the contact a merge refusal is about.
+ * The contact that caused the merge request to be refused.
  */
 export interface ContactMergeContactDetails {
   /**
@@ -814,7 +862,7 @@ export interface ContactMergeContactDetails {
 }
 
 /**
- * ContactMergeDroppedValue names a value a merge does not keep, never the value.
+ * Identifies a value the merge discards without revealing the value itself.
  */
 export interface ContactMergeDroppedValue {
   /**
@@ -844,8 +892,8 @@ export interface ContactMergeDroppedValue {
 }
 
 /**
- * ContactMergeFindingDetails is what a merge finding shows; its code decides
- * which list is set.
+ * Details of a merge finding. The finding code determines which list is
+ * present: outlets that gain access or values the merge discards.
  */
 export interface ContactMergeFindingDetails {
   /**
@@ -881,8 +929,9 @@ export interface ContactMergeIdentifierConflictDetails {
 }
 
 /**
- * ContactMergeLateCheck tells staff whether records reached the merged contact
- * after the gate looked. It is information, not a safety mechanism.
+ * Shows whether records reached the contact being merged away after the
+ * pre-merge check. This check only reports late arrivals; it does not prevent
+ * them.
  */
 export interface ContactMergeLateCheck {
   /**
@@ -923,7 +972,8 @@ export interface ContactMergeLateCheckService {
 }
 
 /**
- * ContactMergeLateCheckStatus is what the late check found in one service.
+ * Result of checking one service for records that arrived after the pre-merge
+ * check.
  */
 export type ContactMergeLateCheckStatus = "clear" | "needs_attention" | "not_checked" | (string & {});
 
@@ -959,14 +1009,14 @@ export interface ContactMergeParticipant {
 }
 
 /**
- * ContactMergeParticipantReason is why a participant is failed or rejected.
+ * Why a participating service failed to complete the merge or rejected it.
  */
 export type ContactMergeParticipantReason = "fenced" | "job_exhausted" | "pending_exhausted" | (string & {});
 
 export type ContactMergeParticipantStatus = "accepted" | "applied" | "failed" | "pending" | "rejected" | (string & {});
 
 /**
- * ContactMergeRequester is who asked for a merge.
+ * The user or organization API key that requested the merge.
  */
 export interface ContactMergeRequester {
   /**
@@ -980,19 +1030,19 @@ export interface ContactMergeRequester {
 }
 
 /**
- * ContactMergeRequesterKind is who asked for a merge.
+ * Whether a user or an organization API key requested the merge.
  */
 export type ContactMergeRequesterKind = "organization_key" | "user" | (string & {});
 
-export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "marketing" | "messaging" | "pos" | (string & {});
+export type ContactMergeService = "agentic" | "appointment" | "billing" | "commission" | "marketing" | "messaging" | "pos" | "workflow" | (string & {});
 
 /**
- * ContactMergeSide names one of the two contacts of a merge.
+ * Whether the contact survives the merge or is merged into the other contact.
  */
 export type ContactMergeSide = "loser" | "survivor" | (string & {});
 
 /**
- * ContactMergeSide names one of the two contacts of a merge.
+ * Whether the contact survives the merge or is merged into the other contact.
  */
 export type ContactMergeSideParam = "loser" | "survivor";
 
@@ -1001,7 +1051,8 @@ export type ContactMergeStatus = "blocked" | "completed" | "pending" | (string &
 export type ContactMergeStatusParam = "blocked" | "completed" | "pending";
 
 /**
- * ContactMergeSubject is the ordered pair a merge finding is about.
+ * The two contacts in a merge finding, in order: the contact to keep and the
+ * contact to merge into it.
  */
 export interface ContactMergeSubject {
   /**
@@ -1022,18 +1073,18 @@ export interface ContactMergeUnavailableDetails {
 }
 
 /**
- * ContactMergeValueKind names where a value is kept on a contact.
+ * Part of the contact record that holds the value.
  */
 export type ContactMergeValueKind = "company" | "customer_share" | "field" | "identifier" | "profile" | "relationship" | "statement_link" | (string & {});
 
 /**
- * ContactMergeValueKind names where a value is kept on a contact.
+ * Part of the contact record that holds the value.
  */
 export type ContactMergeValueKindParam = "company" | "customer_share" | "field" | "identifier" | "profile" | "relationship" | "statement_link";
 
 /**
- * ContactMergeValueResolution picks the contact whose value stays when both
- * hold a different one. Without a choice the survivor's stays.
+ * Selects which contact's value to keep when the two values differ. By default,
+ * the surviving contact keeps its own value.
  */
 export interface ContactMergeValueResolution {
   /**
@@ -1055,7 +1106,7 @@ export interface ContactMergeValueResolution {
 }
 
 /**
- * ContactMergedDetails identifies the surviving contact for CRM_CONTACT_MERGED.
+ * The surviving contact to use when the server returns CRM_CONTACT_MERGED.
  */
 export interface ContactMergedDetails {
   /**
@@ -1069,8 +1120,9 @@ export interface ContactMergedDetails {
 }
 
 /**
- * ContactMergedEvent replaces a deletion for a merged loser. Only readers of both
- * ends receive merged_into_id; loser-only readers invalidate by ID and revision.
+ * Sent instead of a deletion when a contact is merged into another. Only
+ * readers of both contacts receive merged_into_id. If you can read only the
+ * contact that was merged away, invalidate it using its ID and revision.
  */
 export interface ContactMergedEvent {
   data: FeedMerged;
@@ -1171,12 +1223,12 @@ export interface ContactSnapshot {
 }
 
 /**
- * ContactTagAddOutcome is what contact_tag_assignments.batch_add did to one pair.
+ * Whether the contact gained the tag or already had it.
  */
 export type ContactTagAddOutcome = "added" | "unchanged" | (string & {});
 
 /**
- * ContactTagAddResult reports one pair of contact_tag_assignments.batch_add.
+ * Result of contact_tag_assignments.batch_add for one contact and tag.
  */
 export interface ContactTagAddResult {
   /**
@@ -1282,12 +1334,12 @@ export interface ContactTag {
 }
 
 /**
- * ContactTagRemoveOutcome is what contact_tag_assignments.batch_remove did to one pair.
+ * Whether the tag was removed or was already absent from the contact.
  */
 export type ContactTagRemoveOutcome = "removed" | "unchanged" | (string & {});
 
 /**
- * ContactTagRemoveResult reports one pair of contact_tag_assignments.batch_remove.
+ * Result of contact_tag_assignments.batch_remove for one contact and tag.
  */
 export interface ContactTagRemoveResult {
   /**
@@ -1347,6 +1399,11 @@ export interface Contact {
    * Contact identifier.
    */
   id: string;
+  /**
+   * The contact has no name; `name` is then a fallback to replace with a
+   * translated text.
+   */
+  is_name_missing?: boolean;
   /**
    * Whether the contact is linked to a verified account.
    */
@@ -1959,13 +2016,17 @@ export interface Deal {
 }
 
 /**
- * DealContact is a contact linked to a deal.
+ * A contact linked to the deal.
  */
 export interface DealContact {
   /**
    * Linked contact.
    */
   contact_id: string;
+  /**
+   * No name; `name` holds a fallback.
+   */
+  is_name_missing?: boolean;
   /**
    * Contact's current name.
    */
@@ -1989,7 +2050,8 @@ export interface DealDeleted {
 }
 
 /**
- * DealListItem is a deal in a list, with what its card shows beside it.
+ * A deal summary with its main contact, next follow-up, stage entry time and
+ * latest note or call time when available.
  */
 export interface DealSummary {
   /**
@@ -2097,7 +2159,7 @@ export interface DealSummary {
 }
 
 /**
- * DealNextTask is the next open follow-up of a deal.
+ * The next open follow-up task for the deal.
  */
 export interface DealNextTask {
   /**
@@ -2264,13 +2326,17 @@ export interface DelegatedAccessUnsupportedDetails {
 
 export interface DismissContactDuplicateParam {
   /**
-   * Free text for the record; required without a reason and with reason other.
+   * Compatibility spelling of staff_note. Send only one.
    */
   evidence?: string;
   /**
    * Why the two contacts are not the same person.
    */
   reason?: ContactDuplicateDismissReasonParam;
+  /**
+   * Required without a reason and with reason other.
+   */
+  staff_note?: string;
 }
 
 export interface EmailFieldSpec {
@@ -2366,7 +2432,7 @@ export interface FeedMerged {
 }
 
 /**
- * FieldDefinition is a tenant-defined field as discovery returns it.
+ * A custom field defined by the organization, as returned by field discovery.
  */
 export interface FieldDefinition {
   /**
@@ -2419,18 +2485,18 @@ export interface FieldDefinitionLimitDetails {
 }
 
 /**
- * FieldObjectType names an object type that carries tenant-defined fields.
+ * Type of record that supports fields defined by the organization.
  */
 export type FieldObjectType = "contact" | (string & {});
 
 /**
- * FieldObjectType names an object type that carries tenant-defined fields.
+ * Type of record that supports fields defined by the organization.
  */
 export type FieldObjectTypeParam = "contact";
 
 /**
- * FieldSchema is the consistent set of an object type's definitions at one
- * schema revision.
+ * A consistent snapshot of the field definitions for one object type at a
+ * single schema revision.
  */
 export interface FieldSchema {
   /**
@@ -2509,8 +2575,8 @@ export interface GroupParam {
 }
 
 /**
- * IdentifierInput holds the sensitive identifiers to set on create. Needs
- * crm.contact_identifier.write; responses never carry the values.
+ * Sensitive identifiers to set when creating a contact. Requires
+ * crm.contact_identifier.write. The response never includes the values.
  */
 export interface IdentifierParam {
   /**
@@ -2532,8 +2598,8 @@ export interface IdentifierParam {
 }
 
 /**
- * IdentifierPatchInput is the merge patch of the identifiers: a value sets its
- * type and a member null clears it.
+ * Changes to a contact's identifiers. Supply a value to set an identifier, send
+ * null to clear it, or omit it to leave it unchanged.
  */
 export interface IdentifierPatchParam {
   /**
@@ -2555,12 +2621,13 @@ export interface IdentifierPatchParam {
 }
 
 /**
- * IdentifierResolution names the contact whose identifier value survives the merge.
+ * The contact whose identifier value the merge keeps.
  */
 export type IdentifierResolution = "loser" | "survivor";
 
 /**
- * IdentifierResolutions is the client's choice per identifier type.
+ * Your choice of which contact's value to keep for each conflicting identifier
+ * type.
  */
 export interface IdentifierResolutions {
   /**
@@ -2582,8 +2649,8 @@ export interface IdentifierResolutions {
 }
 
 /**
- * IdentifierState is a type's applicability to one contact: applicable,
- * insufficient_data or not_applicable.
+ * Whether this identifier type applies to the contact: applicable,
+ * insufficient_data or not_applicable. This does not indicate access rights.
  */
 export type IdentifierState = "applicable" | "insufficient_data" | "not_applicable" | (string & {});
 
@@ -2756,7 +2823,7 @@ export interface LeadAlreadyOwnedDetails {
 }
 
 /**
- * LeadContact is what the visitor submitted. It is unverified.
+ * Unverified contact details submitted by the visitor.
  */
 export interface LeadContact {
   /**
@@ -2778,6 +2845,10 @@ export interface LeadContactRef {
    * Contact identifier.
    */
   id: string;
+  /**
+   * No name; `name` holds a fallback.
+   */
+  is_name_missing?: boolean;
   /**
    * Contact's current name.
    */
@@ -2900,17 +2971,19 @@ export type LeadInvalidReason = "duplicate" | "not_interested" | "other" | "spam
 export type LeadInvalidReasonParam = "duplicate" | "not_interested" | "other" | "spam" | "unreachable";
 
 /**
- * LeadOutcome is what came of contacting a lead once.
+ * Result of one attempt to contact the lead.
  */
 export type LeadOutcome = "call_back" | "interested" | "no_answer" | "not_interested" | "not_valid" | (string & {});
 
 /**
- * LeadResolution is the contact state of a lead, apart from its sales status.
+ * How the lead relates to a contact: linked to an existing contact, associated
+ * with a newly created one, or unresolved. This is independent of sales status.
  */
 export type LeadResolution = "created" | "linked" | "unresolved" | (string & {});
 
 /**
- * LeadResolution is the contact state of a lead, apart from its sales status.
+ * How the lead relates to a contact: linked to an existing contact, associated
+ * with a newly created one, or unresolved. This is independent of sales status.
  */
 export type LeadResolutionParam = "created" | "linked" | "unresolved";
 
@@ -2932,7 +3005,8 @@ export interface LeadTransitionInvalidDetails {
 }
 
 /**
- * LeadUTM is the campaign of the submission. It never goes into diagnostics.
+ * Campaign parameters for the submission. These are never included in
+ * diagnostics.
  */
 export interface LeadUTM {
   /**
@@ -3031,7 +3105,7 @@ export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "E
 export type OperatorParam = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
 /**
- * OutletRequiredDetails locates the outlet a request must name.
+ * Where the request must specify an outlet.
  */
 export interface OutletRequiredDetails {
   /**
@@ -3153,7 +3227,7 @@ export interface PatchOpReplace {
 }
 
 /**
- * PersonGender records the contact's reported gender.
+ * The contact's reported gender.
  */
 export type PersonGender = "female" | "male" | "non_binary" | "other" | "prefer_not_to_say" | (string & {});
 
@@ -3328,7 +3402,7 @@ export interface RecordContactExternalEventParam {
 }
 
 /**
- * ReferenceNotFoundDetails locates a failed reference supplied in the request.
+ * Where the request refers to a resource that could not be found.
  */
 export interface ReferenceNotFoundDetails {
   /**
@@ -3387,7 +3461,7 @@ export interface ResolveOutletContactParam {
    */
   match: ContactResolvePhoneMatch;
   /**
-   * Name for a new person. Defaults to Unnamed contact.
+   * Name for a new person; without one the contact has no name (is_name_missing).
    */
   name?: string;
   /**
@@ -3417,34 +3491,34 @@ export interface RuleParam {
 }
 
 /**
- * SalesPipelineDealLostReason is optional even for lost deals classified in bulk.
+ * Reason the deal was lost. Optional even when marking deals as lost in bulk.
  */
 export type SalesPipelineDealLostReason = "competitor" | "no_response" | "not_a_fit" | "other" | "price" | "timing" | (string & {});
 
 /**
- * SalesPipelineDealPriority is the urgency level applied to a deal.
+ * How urgently the deal needs attention.
  */
 export type SalesPipelineDealPriority = "high" | "low" | "medium" | (string & {});
 
 /**
- * SalesPipelineDealPriority is the urgency level applied to a deal.
+ * How urgently the deal needs attention.
  */
 export type SalesPipelineDealPriorityParam = "high" | "low" | "medium";
 
 /**
- * SalesPipelineDealType distinguishes new acquisitions from
- * existing-customer expansion deals.
+ * Whether the deal is to acquire a new customer or expand business with an
+ * existing one.
  */
 export type SalesPipelineDealType = "existing" | "new" | (string & {});
 
 /**
- * SalesPipelineDealType distinguishes new acquisitions from
- * existing-customer expansion deals.
+ * Whether the deal is to acquire a new customer or expand business with an
+ * existing one.
  */
 export type SalesPipelineDealTypeParam = "existing" | "new";
 
 /**
- * SalesPipelineOutcome is set by the stage and copied to each deal on placement.
+ * Outcome assigned to each deal when it enters this stage: open, won or lost.
  */
 export type SalesPipelineOutcome = "lost" | "open" | "won" | (string & {});
 
@@ -3519,9 +3593,8 @@ export interface Segment {
 }
 
 /**
- * SegmentConsent is the optional consent clause of a dynamic segment. It is a
- * membership filter, not proof of consent: senders re-check consent at send
- * time.
+ * Optional consent filter for membership in a dynamic segment. Membership is
+ * not proof of consent. Senders check consent again at send time.
  */
 export interface SegmentConsent {
   /**
@@ -3539,9 +3612,8 @@ export interface SegmentConsent {
 }
 
 /**
- * SegmentConsent is the optional consent clause of a dynamic segment. It is a
- * membership filter, not proof of consent: senders re-check consent at send
- * time.
+ * Optional consent filter for membership in a dynamic segment. Membership is
+ * not proof of consent. Senders check consent again at send time.
  */
 export interface SegmentConsentOutput {
   /**
@@ -3559,28 +3631,26 @@ export interface SegmentConsentOutput {
 }
 
 /**
- * SegmentConsentRule: exclude_denied means "not denied": it keeps every
- * contact that is not withdrawn or objected, consent unknown included, and
- * never means consented. require_granted keeps contacts whose status is
- * granted.
+ * How consent affects membership. exclude_denied keeps contacts unless their
+ * status is withdrawn or objected. It includes unknown consent and does not
+ * imply consent. require_granted keeps only contacts whose status is granted.
  */
 export type SegmentConsentRule = "exclude_denied" | "require_granted" | (string & {});
 
 /**
- * SegmentConsentRule: exclude_denied means "not denied": it keeps every
- * contact that is not withdrawn or objected, consent unknown included, and
- * never means consented. require_granted keeps contacts whose status is
- * granted.
+ * How consent affects membership. exclude_denied keeps contacts unless their
+ * status is withdrawn or objected. It includes unknown consent and does not
+ * imply consent. require_granted keeps only contacts whose status is granted.
  */
 export type SegmentConsentRuleParam = "exclude_denied" | "require_granted";
 
 /**
- * SegmentCriteriaAccess says whether the reader may see a segment's criteria.
+ * Whether the caller can view the segment's membership criteria.
  */
 export type SegmentCriteriaAccess = "full" | "restricted" | (string & {});
 
 /**
- * SegmentEvaluationState is set on dynamic segments only.
+ * Status of membership evaluation. Set only for dynamic segments.
  */
 export type SegmentEvaluationState = "current" | "invalid" | "pending" | (string & {});
 
@@ -3596,12 +3666,12 @@ export interface SegmentLimitDetails {
 }
 
 /**
- * SegmentMembershipAddOutcome is what segment_memberships.batch_add did to one pair.
+ * Whether the contact joined the segment or was already a member.
  */
 export type SegmentMembershipAddOutcome = "added" | "unchanged" | (string & {});
 
 /**
- * SegmentMembershipAddResult reports one pair of segment_memberships.batch_add.
+ * Result of segment_memberships.batch_add for one contact and segment.
  */
 export interface SegmentMembershipAddResult {
   /**
@@ -3611,8 +3681,8 @@ export interface SegmentMembershipAddResult {
 }
 
 /**
- * SegmentMembershipCause is why the member entered. It is fixed at insert and
- * repeated unchanged when the row is re-emitted.
+ * Why the contact joined the segment. This reason is fixed when the contact
+ * joins and stays the same in later events for that membership.
  */
 export type SegmentMembershipCause = "criteria_change" | "data_change" | "initial_evaluation" | "manual" | (string & {});
 
@@ -3633,12 +3703,12 @@ export interface SegmentMembershipDeleted {
 }
 
 /**
- * SegmentMembershipRemoveOutcome is what segment_memberships.batch_remove did to one pair.
+ * Whether the contact left the segment or was not a member to begin with.
  */
 export type SegmentMembershipRemoveOutcome = "removed" | "unchanged" | (string & {});
 
 /**
- * SegmentMembershipRemoveResult reports one pair of segment_memberships.batch_remove.
+ * Result of segment_memberships.batch_remove for one contact and segment.
  */
 export interface SegmentMembershipRemoveResult {
   /**
@@ -3894,8 +3964,8 @@ export interface TaskActor {
 }
 
 /**
- * TaskCapabilities exposes the update authorization shared by editing and
- * status transitions. Lifecycle checks still apply.
+ * Whether the caller has permission to edit the task or change its status. The
+ * task's current state may still prevent a change.
  */
 export interface TaskCapabilities {
   /**
@@ -3917,7 +3987,8 @@ export interface TaskChangedEvent {
 }
 
 /**
- * TaskSignal names a follow-up task that changed; read it through GET /v1/tasks/{id}.
+ * Identifies a follow-up task that changed. Read the task with GET
+ * /v1/tasks/{id}.
  */
 export interface TaskSignal {
   /**

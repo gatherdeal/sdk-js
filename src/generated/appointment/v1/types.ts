@@ -73,7 +73,7 @@ export interface AcceptedTermsOutput {
 }
 
 /**
- * AdditionalStaffEntry is one person to serve beside the main person.
+ * A staff member who works alongside the main staff member or takes over during the appointment.
  */
 export interface AdditionalStaffEntry {
   /**
@@ -91,7 +91,7 @@ export interface AdditionalStaffEntry {
 }
 
 /**
- * AdditionalStaffMode is how an added person serves.
+ * Whether the additional staff member serves for the whole appointment or takes over partway through it.
  */
 export type AdditionalStaffMode = "takes_over" | "together";
 
@@ -724,7 +724,7 @@ export interface BookingAllocation {
 }
 
 /**
- * BookingFinding is a rule that a booking preview finds broken.
+ * A rule the proposed booking violates and whether you can proceed.
  */
 export interface BookingFinding {
   /**
@@ -747,7 +747,7 @@ export interface BookingFinding {
 }
 
 /**
- * BookingFindingDetails is the time a finding of a booking preview is about.
+ * The time interval checked when the booking preview found a rule violation.
  */
 export interface BookingFindingDetails {
   /**
@@ -761,7 +761,7 @@ export interface BookingFindingDetails {
 }
 
 /**
- * BookingGuest names a customer whose record the caller may not read.
+ * The display name of a customer whose record you do not have permission to read.
  */
 export interface BookingGuest {
   /**
@@ -772,17 +772,18 @@ export interface BookingGuest {
 
 /**
  * What a message to the customer is about. `upcoming` is the reminder, sent some
- * time before the start; the others are sent when the change happens.
+ * time before the start, and `after_service` is sent some days after a completed
+ * booking; the others are sent when the change happens.
  */
-export type BookingMessageKind = "cancelled" | "changed" | "confirmed" | "created" | "rescheduled" | "upcoming" | "waitlist_closed" | "waitlist_offer" | "waitlisted" | (string & {});
+export type BookingMessageKind = "after_service" | "cancelled" | "changed" | "confirmed" | "created" | "rescheduled" | "upcoming" | "waitlist_closed" | "waitlist_offer" | "waitlisted" | (string & {});
 
 /**
- * BookingOrigin says how a booking entered the system.
+ * Whether the booking was made normally or recorded by an administrator after the appointment ended.
  */
 export type BookingOrigin = "normal" | "recorded" | (string & {});
 
 /**
- * BookingPlace is one group of places of a new booking.
+ * A group of places of the same seat type in a new booking.
  */
 export interface BookingPlace {
   /**
@@ -835,7 +836,7 @@ export interface CancelBookingRequest {
 }
 
 /**
- * CancelBookingReview holds the facts of a cancellation.
+ * The booking to cancel, who requested the cancellation and which notifications may follow.
  */
 export interface CancelBookingReview {
   /**
@@ -921,7 +922,7 @@ export interface CancelBookingReview {
 }
 
 /**
- * CancelReasonCode is a preset cancellation reason, worded for whoever reads it.
+ * A preset cancellation reason. The wording depends on who reads it. Send either this code or a free-text reason, not both.
  */
 export type CancelReasonCode = "customer_request" | "customer_unwell" | "duplicate_booking" | "rescheduled_elsewhere" | "staff_unavailable";
 
@@ -1042,7 +1043,7 @@ export interface CreateBookingRequest {
 }
 
 /**
- * CreateBookingReview holds the facts of a booking about to be made.
+ * Details of the proposed booking to review before creating it.
  */
 export interface CreateBookingReview {
   /**
@@ -1466,7 +1467,7 @@ export interface MakeupRefusalDetails {
 }
 
 /**
- * MoveBookingReview holds the facts of a move.
+ * The current booking and the proposed changes to review before moving it.
  */
 export interface MoveBookingReview {
   /**
@@ -1612,7 +1613,7 @@ export interface MoveWriteInputs {
 }
 
 /**
- * NoMessageReason says why no message is queued for the customer.
+ * Why no message will be queued for the customer.
  */
 export type NoMessageReason = "no_channel" | "nothing_changed" | "status_messages_off" | "waitlisted" | (string & {});
 
@@ -1972,7 +1973,7 @@ export interface PlaceClassRequiredDetails {
 }
 
 /**
- * PlaceSelection is a number of places of one seat type.
+ * The number of places selected for one seat type.
  */
 export interface PlaceSelection {
   /**
@@ -2203,8 +2204,7 @@ export interface RateLimitedDetails {
 }
 
 /**
- * RecordBookingWriteInputs is what a caller adds to its own inputs to record
- * what the preview showed.
+ * Include the terms returned by the preview when recording the appointment. If the terms have changed, the request is refused.
  */
 export interface RecordBookingWriteInputs {
   /**
@@ -2255,7 +2255,7 @@ export interface RecordPastBookingRequest {
 export type RecordPastBookingWarning = AppointmentClosedExceptionWarning | AppointmentCustomerOverlapWarning | AppointmentOffGridWarning | AppointmentOutsideHoursWarning | AppointmentPersonOverlapWarning;
 
 /**
- * RecordedDestination is the on-demand destination of a recorded appointment.
+ * The on-demand service performed, when it started, how long it lasted and which staff and resources were involved.
  */
 export interface RecordedDestination {
   /**
@@ -2291,7 +2291,7 @@ export interface RecordedDestination {
 export type RecordedOutcome = "attended" | "no_show";
 
 /**
- * RecordedPlace is the one place of a recorded appointment.
+ * The single place for a completed appointment. Set quantity to 1.
  */
 export interface RecordedPlace {
   /**
@@ -2476,7 +2476,7 @@ export interface ResourceLocalized {
 }
 
 /**
- * ReviewLabel names one id of a review.
+ * The display name for an ID in the booking review.
  */
 export interface ReviewLabel {
   /**
@@ -2490,7 +2490,7 @@ export interface ReviewLabel {
 }
 
 /**
- * ReviewedMessage is a message that will be queued for a customer.
+ * A message that will be queued for a customer if you proceed.
  */
 export interface ReviewedMessage {
   /**
@@ -2508,7 +2508,7 @@ export interface ReviewedMessage {
 }
 
 /**
- * ReviewedStaff is one person serving beside the main person of a review.
+ * An additional staff member shown in the preview and when they serve.
  */
 export interface ReviewedStaff {
   /**
@@ -2604,7 +2604,7 @@ export interface SentTermsOutput {
 }
 
 /**
- * StaffMode is how an added person shares the booking with its main person.
+ * Whether the additional staff member serves for the whole appointment or takes over partway through it.
  */
 export type StaffMode = "takes_over" | "together" | (string & {});
 
@@ -2652,7 +2652,7 @@ export interface Valuestring {
 export type VisitKind = "guests" | "services" | (string & {});
 
 /**
- * VisitRef is where a booking stands in its visit.
+ * The visit this booking belongs to and its position in the visit, when applicable.
  */
 export interface VisitRef {
   /**

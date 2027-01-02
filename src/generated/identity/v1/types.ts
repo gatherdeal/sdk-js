@@ -85,7 +85,7 @@ export interface ClientUpgradeRequiredDetails {
 }
 
 /**
- * Conjunction represents a logical operator used to combine filter Rule values.
+ * How to combine filter conditions: `AND` requires all, `OR` requires at least one.
  */
 export type Conjunction = "AND" | "OR";
 
@@ -132,7 +132,7 @@ export interface DelegatedAccessUnsupportedDetails {
 }
 
 /**
- * Group combines `rules` and nested `groups` using `conjunction` (`AND` or
+ * Combine `rules` and nested `groups` using `conjunction` (`AND` or
  * `OR`). Set `negated` to true to reverse the result of the whole group.
  *
  * To filter by related resources, set `edge` to the relationship name and
@@ -239,7 +239,7 @@ export interface OpeningHoursSpecialDay {
 }
 
 /**
- * Operator represents a comparison operator used in a filter Rule.
+ * Comparison to apply to the field in a filter condition.
  */
 export type Operator = "BETWEEN" | "CONTAINS" | "CONTAINS_FOLD" | "DWITHIN" | "ENDS_WITH" | "ENDS_WITH_FOLD" | "EQ" | "EQ_FOLD" | "GT" | "GTE" | "HAS_ALL" | "HAS_ANY" | "IN" | "IS_NOT_NULL" | "IS_NULL" | "LT" | "LTE" | "NEQ" | "NOT_IN" | "STARTS_WITH" | "STARTS_WITH_FOLD";
 
@@ -448,7 +448,7 @@ export interface PaginationParamsInvalidDetails {
 export type PaginationParamsReason = "offset_too_large" | "selector_conflict" | "sort_not_seekable" | "sort_unknown" | "total_invalid" | (string & {});
 
 /**
- * Quantifier controls how a filter group matches related resources when
+ * How a filter group matches related resources when
  * `edge` is set. Use `SOME` for at least one match, `EVERY` for all, or `NONE`
  * for no matches. Only resources you can read count.
  */
@@ -496,7 +496,7 @@ export interface RateLimitedDetails {
 }
 
 /**
- * Rule is a single filter condition. Set `field` to the field name and `op`
+ * A single filter condition. Set `field` to the field name and `op`
  * to the comparison operator. Supply a JSON `value` if the operator takes one.
  */
 export interface Rule {
@@ -506,7 +506,7 @@ export interface Rule {
 }
 
 /**
- * SpecialDayKind says what a special day does to its dates.
+ * How a special day changes opening hours on the selected dates.
  */
 export type SpecialDayKind = "closed" | "hours" | "regular" | (string & {});
 
